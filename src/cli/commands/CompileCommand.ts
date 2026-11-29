@@ -164,19 +164,13 @@ export class CompileCommand {
     }
 
     /**
-     * The directory the output of a file goes to: `--out-dir`, or the same place under `dist/` the file has under `src/`.
-     *
+     * Where the output of a file goes: `--out-dir`, or its place under `src/` mirrored under `dist/`.
      * @private
-     * @param {File} file - The .chord file.
-     * @param {CompilerConfig} config - Layout of the project the file belongs to.
-     * @param {GlobalCLIOptions} options - Parsed Commander options.
-     * @returns {string}
      */
     private targetDirOf(file: File, config: CompilerConfig, options: GlobalCLIOptions): string {
         if (options.outDir) return path.resolve(options.outDir);
 
         const relativePath = path.relative(config.projectRoot.resolve(FileSystem.SOURCE_DIR), file.absolutePath);
-
         return path.join(config.distDir, path.dirname(relativePath));
     }
 
@@ -263,11 +257,7 @@ export class CompileCommand {
 
     /**
      * Triggers the execution of the output bundle via Runner.
-     *
      * @private
-     * @param {CompilerConfig} config - Layout of the project.
-     * @param {GlobalCLIOptions} options - Parsed Commander options.
-     * @returns {Promise<void>}
      */
     private async executeTarget(config: CompilerConfig, options: GlobalCLIOptions): Promise<void> {
         const { input, distDir, projectRoot } = config;
@@ -275,8 +265,7 @@ export class CompileCommand {
             ? path.join(distDir, 'index.js')
             : path.join(this.targetDirOf(input, config, options), `${input.baseName}.js`);
 
-        const runner = new RunCommand();
-        await runner.execute(runTarget, { projectRoot });
+        await new RunCommand().execute(runTarget, { projectRoot });
     }
 
     /**
