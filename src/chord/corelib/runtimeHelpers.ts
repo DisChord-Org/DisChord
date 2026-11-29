@@ -33,7 +33,7 @@ export const runtimeHelpersModule: SharedModule = {
     path: 'lib/runtimeHelpers.js',
     content: `
     import { appendFile, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
-    import { dirname } from 'node:path';
+    import { basename, dirname, extname, isAbsolute, join, normalize, resolve } from 'node:path';
 
     async function chordEsDe(ruta, test) {
         try {
@@ -77,6 +77,38 @@ export const runtimeHelpersModule: SharedModule = {
 
     export function chordExisteDirectorio(ruta) {
         return chordEsDe(ruta, info => info.isDirectory());
+    }
+
+    export function chordUnirRuta(...partes) {
+        return join(...partes);
+    }
+
+    export function chordNombreRuta(ruta) {
+        return basename(ruta);
+    }
+
+    export function chordNombreBaseRuta(ruta) {
+        return basename(ruta, extname(ruta));
+    }
+
+    export function chordExtensionRuta(ruta) {
+        return extname(ruta);
+    }
+
+    export function chordDirectorioRuta(ruta) {
+        return dirname(ruta);
+    }
+
+    export function chordNormalizarRuta(ruta) {
+        return normalize(ruta);
+    }
+
+    export function chordAbsolutaRuta(ruta) {
+        return resolve(ruta);
+    }
+
+    export function chordEsAbsolutaRuta(ruta) {
+        return isAbsolute(ruta);
     }
 
     export function chordElegir(list) {

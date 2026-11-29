@@ -1,0 +1,8 @@
+var unida tipo texto es Ruta.unir("datos", "notas", "a.txt")
+var nombre tipo texto es Ruta.nombre(unida)
+var base tipo texto es Ruta.nombreBase(unida)
+var extension tipo texto es Ruta.extension(unida)
+var carpeta tipo texto es Ruta.directorio(unida)
+var limpia tipo texto es Ruta.normalizar("datos/../datos//a.txt")
+var completa tipo texto es Ruta.absoluta(unida)
+var esAbsoluta tipo booleano es Ruta.esAbsoluta(completa)

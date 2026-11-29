@@ -15,6 +15,7 @@ import { fechaClass } from "./classes/Fecha";
 import { aleatorioClass } from "./classes/Aleatorio";
 import { archivoClass } from "./classes/Archivo";
 import { directorioClass } from "./classes/Directorio";
+import { rutaClass } from "./classes/Ruta";
 
 export { ClassesEnum };
 
@@ -42,6 +43,7 @@ export const corelib = {
         [ClassesEnum.Aleatorio]: aleatorioClass,
         [ClassesEnum.Archivo]: archivoClass,
         [ClassesEnum.Directorio]: directorioClass,
+        [ClassesEnum.Ruta]: rutaClass,
     },
     functions: {
         esperar: 'chordEsperar'
