@@ -1,0 +1,8 @@
+Directorio.crear("datos")
+Archivo.escribir("datos/a.txt", "hola")
+Archivo.agregar("datos/a.txt", " mundo")
+
+var contenido tipo texto es Archivo.leer("datos/a.txt")
+var hayArchivo tipo booleano es Archivo.existe("datos/a.txt")
+var hayDirectorio tipo booleano es Directorio.existe("datos")
+var nombres tipo texto[] es Directorio.listar("datos")

@@ -15,6 +15,7 @@ DisChord is a programming language that replaces symbolic operators with natural
 - **Natural operators and logic:** `mas`, `menos`, `por`, `entre`, `y`, `o`, `no`, `igual`, `mayor`, `menor`.
 - **Optional static types:** annotate with `tipo` and `->`; the compiler checks them before generating code.
 - **Discord bots with almost no boilerplate:** commands, events, messages, buttons, embeds and channels.
+- **Files and directories from the language:** `Archivo` (`leer`, `escribir`, `agregar`, `existe`) and `Directorio` (`listar`, `crear`, `existe`), asynchronous and typed.
 - **Zero-config transpilation** to JavaScript (ES Modules).
 
 ---

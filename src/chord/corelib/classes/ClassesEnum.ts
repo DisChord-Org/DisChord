@@ -14,5 +14,7 @@ export enum ClassesEnum {
     Promesa = 'Promesa',
     Expresion = 'Expresion',
     Fecha = 'Fecha',
-    Aleatorio = 'Aleatorio'
+    Aleatorio = 'Aleatorio',
+    Archivo = 'Archivo',
+    Directorio = 'Directorio'
 }

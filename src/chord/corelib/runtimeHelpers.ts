@@ -10,7 +10,11 @@ export const iterableHelper = 'chordIterable';
  * declared `@asincrono`, a call to one of these is emitted with `await`.
  * @type {ReadonlySet<string>}
  */
-export const asyncRuntimeHelperNames: ReadonlySet<string> = new Set([ 'chordEsperar' ]);
+export const asyncRuntimeHelperNames: ReadonlySet<string> = new Set([
+    'chordEsperar',
+    'chordLeerArchivo', 'chordEscribirArchivo', 'chordAgregarArchivo', 'chordExisteArchivo',
+    'chordListarDirectorio', 'chordCrearDirectorio', 'chordExisteDirectorio'
+]);
 
 /**
  * The shared runtime helpers module: raw JavaScript for the helpers that have no one-to-one JavaScript
@@ -28,8 +32,51 @@ export const asyncRuntimeHelperNames: ReadonlySet<string> = new Set([ 'chordEspe
 export const runtimeHelpersModule: SharedModule = {
     path: 'lib/runtimeHelpers.js',
     content: `
+    import { appendFile, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+    import { dirname } from 'node:path';
+
+    async function chordEsDe(ruta, test) {
+        try {
+            return test(await stat(ruta));
+        } catch (error) {
+            if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return false;
+
+            throw error;
+        }
+    }
+
     export function chordEsperar(ms) {
         return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    export function chordLeerArchivo(ruta) {
+        return readFile(ruta, 'utf-8');
+    }
+
+    export async function chordEscribirArchivo(ruta, contenido) {
+        await mkdir(dirname(ruta), { recursive: true });
+        await writeFile(ruta, contenido, 'utf-8');
+    }
+
+    export async function chordAgregarArchivo(ruta, contenido) {
+        await mkdir(dirname(ruta), { recursive: true });
+        await appendFile(ruta, contenido, 'utf-8');
+    }
+
+    export function chordExisteArchivo(ruta) {
+        return chordEsDe(ruta, info => info.isFile());
+    }
+
+    export function chordListarDirectorio(ruta) {
+        return readdir(ruta);
+    }
+
+    export async function chordCrearDirectorio(ruta) {
+        await mkdir(ruta, { recursive: true });
+    }
+
+    export function chordExisteDirectorio(ruta) {
+        return chordEsDe(ruta, info => info.isDirectory());
     }
 
     export function chordElegir(list) {
@@ -117,5 +164,5 @@ export const runtimeHelpersModule: SharedModule = {
  * @type {ReadonlySet<string>}
  */
 export const runtimeHelperNames: ReadonlySet<string> = new Set(
-    [ ...runtimeHelpersModule.content.matchAll(/export function (\w+)/g) ].map(match => match[1])
+    [ ...runtimeHelpersModule.content.matchAll(/export (?:async )?function (\w+)/g) ].map(match => match[1])
 );

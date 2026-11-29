@@ -13,6 +13,8 @@ import { promesaClass } from "./classes/Promesa";
 import { expresionClass } from "./classes/Expresion";
 import { fechaClass } from "./classes/Fecha";
 import { aleatorioClass } from "./classes/Aleatorio";
+import { archivoClass } from "./classes/Archivo";
+import { directorioClass } from "./classes/Directorio";
 
 export { ClassesEnum };
 
@@ -38,6 +40,8 @@ export const corelib = {
         [ClassesEnum.Expresion]: expresionClass,
         [ClassesEnum.Fecha]: fechaClass,
         [ClassesEnum.Aleatorio]: aleatorioClass,
+        [ClassesEnum.Archivo]: archivoClass,
+        [ClassesEnum.Directorio]: directorioClass,
     },
     functions: {
         esperar: 'chordEsperar'
