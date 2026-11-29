@@ -90,8 +90,8 @@ export class Program {
         this.program
             .argument('[entry]', 'Ruta al archivo .chord o directorio del proyecto', '.')
             .option('--no-run', 'Compila el proyecto sin ejecutar el bot resultante')
-            .option('--check', 'Comprueba el proyecto (análisis y generación) sin escribir archivos ni ejecutar')
-            .option('--stdin', 'Lee el código de un archivo desde la entrada estándar, en lugar del disco (solo comprueba, no escribe)')
+            .option('--check', 'Comprueba análisis y generación sin escribir archivos ni ejecutar: todo el proyecto si la entrada es un directorio, solo ese archivo si es un archivo')
+            .option('--stdin', 'Lee el código de un archivo desde la entrada estándar, en lugar del disco.')
             .option('--stdin-filepath <ruta>', 'Archivo .chord al que corresponde el código de --stdin (puede no existir aún, pero su directorio sí)')
             .option('--emit <fase>', 'Imprime los tokens o el árbol sintáctico de un archivo como JSON, sin compilar (tokens | ast)', Program.parseEmit)
             .option('--json', 'Imprime el resultado como JSON (diagnósticos) y omite los mensajes de progreso')

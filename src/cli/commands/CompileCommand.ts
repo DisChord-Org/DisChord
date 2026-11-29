@@ -101,7 +101,7 @@ export class CompileCommand {
         // after the cleanup, which also drops directories left empty
         extraDirectories.forEach(directory => Directory.create(directory));
 
-        if (options.run) await this.executeTarget(config);
+        if (options.run) await this.executeTarget(config, options);
 
         return undefined;
     }
@@ -153,10 +153,7 @@ export class CompileCommand {
         const relativeFile = file.relativeTo(config.projectRoot.absolutePath);
         this.log(options, `Compilando: ${relativeFile}`);
 
-        const relativePath = path.relative(config.projectRoot.resolve(FileSystem.SOURCE_DIR), file.absolutePath);
-        const targetDir = options.outDir
-            ? path.resolve(options.outDir)
-            : path.join(config.distDir, path.dirname(relativePath));
+        const targetDir = this.targetDirOf(file, config, options);
 
         try {
             const compiled = new FileCompiler(options).compile(file, config, targetDir);
@@ -164,6 +161,23 @@ export class CompileCommand {
         } catch (error) {
             throw BaseChordError.attachFile(error, file);
         }
+    }
+
+    /**
+     * The directory the output of a file goes to: `--out-dir`, or the same place under `dist/` the file has under `src/`.
+     *
+     * @private
+     * @param {File} file - The .chord file.
+     * @param {CompilerConfig} config - Layout of the project the file belongs to.
+     * @param {GlobalCLIOptions} options - Parsed Commander options.
+     * @returns {string}
+     */
+    private targetDirOf(file: File, config: CompilerConfig, options: GlobalCLIOptions): string {
+        if (options.outDir) return path.resolve(options.outDir);
+
+        const relativePath = path.relative(config.projectRoot.resolve(FileSystem.SOURCE_DIR), file.absolutePath);
+
+        return path.join(config.distDir, path.dirname(relativePath));
     }
 
     /**
@@ -252,11 +266,14 @@ export class CompileCommand {
      *
      * @private
      * @param {CompilerConfig} config - Layout of the project.
+     * @param {GlobalCLIOptions} options - Parsed Commander options.
      * @returns {Promise<void>}
      */
-    private async executeTarget(config: CompilerConfig): Promise<void> {
+    private async executeTarget(config: CompilerConfig, options: GlobalCLIOptions): Promise<void> {
         const { input, distDir, projectRoot } = config;
-        const runTarget = path.join(distDir, input instanceof Directory ? 'index.js' : `${input.baseName}.js`);
+        const runTarget = input instanceof Directory
+            ? path.join(distDir, 'index.js')
+            : path.join(this.targetDirOf(input, config, options), `${input.baseName}.js`);
 
         const runner = new RunCommand();
         await runner.execute(runTarget, { projectRoot });
