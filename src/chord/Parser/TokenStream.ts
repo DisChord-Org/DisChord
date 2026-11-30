@@ -9,6 +9,23 @@ import { ErrorLevel } from "../../errors/types";
  * @template {string} T - The token type union constraint, extending string.
  */
 export class TokenStream<T extends string> {
+    /**
+     * Token types that look like a word but are not a reserved word whose own text can be reused: the
+     * identifiers, and the literals the lexer resolves from a word (`verdadero`, `indefinido`, ...),
+     * whose own value doesn't survive in a form that can be reused.
+     */
+    private static readonly NOT_A_KEYWORD: ReadonlySet<string> = new Set([
+        TokenType.IDENTIFICADOR, TokenType.BOOLEANO, TokenType.TEXTO, TokenType.NUMERO, TokenType.BIGINT, TokenType.Decorador, TokenType.Indefinido
+    ]);
+
+    /**
+     * @param {Token<string>} token - The token to check.
+     * @returns {boolean} `true` if it is a reserved word written as a plain word.
+     */
+    public static isKeywordWord (token: Token<string>): boolean {
+        return !TokenStream.NOT_A_KEYWORD.has(token.type) && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(token.value);
+    }
+
     constructor(
         private tokens: Token<T>[],
         private current: number = 0
@@ -125,9 +142,13 @@ export class TokenStream<T extends string> {
                 : `Esperaba un elemento de tipo '${expected.join(' o ')}'`;
         }
 
+        const found = expected.length === 1 && expected[0] === TokenType.IDENTIFICADOR && TokenStream.isKeywordWord(token)
+            ? `'${token.value}' es una palabra reservada del lenguaje`
+            : `En su lugar se encontró '${token.value}'`;
+
         throw new ChordError({
             phase: ErrorLevel.Parser,
-            message: token.type === TokenType.EOF ? `${customMessage}. (El archivo termina antes)` : `${customMessage}. (En su lugar se encontró '${token.value}')`,
+            message: token.type === TokenType.EOF ? `${customMessage}. (El archivo termina antes)` : `${customMessage}. (${found})`,
             location: token.location
         });
     }

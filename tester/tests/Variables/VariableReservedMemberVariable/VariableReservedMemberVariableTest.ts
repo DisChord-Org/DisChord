@@ -18,5 +18,5 @@ export class VariableReservedMemberVariableTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "Se debe especificar un nombre para la variable.";
+    public readonly expectedError: string = "Se debe especificar un nombre para la variable. ('en' es una palabra reservada del lenguaje)";
 }

@@ -1,5 +1,6 @@
 import { ASTNode, BaseNode, LiteralNode, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
 import { Parser } from "./Parser";
+import { TokenStream } from "./TokenStream";
 
 /**
  * Abstract base for the Delegation Pattern in the DisChord/Chord Parser.
@@ -9,15 +10,6 @@ import { Parser } from "./Parser";
  * It provides a proxy interface to the parent Parser's state and utility methods.
  */
 export abstract class SubParser<T extends string, N extends BaseNode<T>> {
-    /**
-     * Token types that look like a word but can't be taken as a member name: literals the lexer
-     * resolves from a word (`verdadero`, `indefinido`, ...), whose own value doesn't survive in
-     * a form that can be reused.
-     */
-    private static readonly NON_RECOVERABLE_MEMBER_NAMES: ReadonlySet<string> = new Set([
-        TokenType.IDENTIFICADOR, TokenType.BOOLEANO, TokenType.TEXTO, TokenType.NUMERO, TokenType.BIGINT, TokenType.Decorador, TokenType.Indefinido
-    ]);
-
     /**
      * @param parent - Reference to the orchestrator Parser instance (Chord or DisChord).
      */
@@ -74,7 +66,7 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
      * @returns `true` if it is a keyword written as a plain word.
      */
     protected isReservedMemberName(token: Token<T>): boolean {
-        return !SubParser.NON_RECOVERABLE_MEMBER_NAMES.has(token.type) && /^[a-zA-Z][a-zA-Z0-9_]*$/.test(token.value);
+        return TokenStream.isKeywordWord(token);
     }
 
     /**
