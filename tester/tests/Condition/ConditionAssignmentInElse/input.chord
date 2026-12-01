@@ -1,0 +1,6 @@
+var x es 1
+si (x igual 1) {
+    consola.imprimir(x)
+} ademas si (x es 2) {
+    consola.imprimir(x)
+}

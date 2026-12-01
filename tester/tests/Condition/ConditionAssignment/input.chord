@@ -1,0 +1,4 @@
+var x es 1
+si (x es 5) {
+    consola.imprimir(x)
+}

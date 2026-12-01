@@ -14,6 +14,7 @@ import { ResolveVariableTypesRule } from "./rules/ResolveVariableTypesRule";
 import { ValidateAssignmentTypesRule } from "./rules/ValidateAssignmentTypesRule";
 import { ValidateIndexAccessRule } from "./rules/ValidateIndexAccessRule";
 import { ValidateNoValueUsesRule } from "./rules/ValidateNoValueUsesRule";
+import { ValidateConditionAssignmentsRule } from "./rules/ValidateConditionAssignmentsRule";
 import { ValidateCallTargetsRule } from "./rules/ValidateCallTargetsRule";
 import { ValidateReturnTypesRule } from "./rules/ValidateReturnTypesRule";
 import { ValidateCallArgumentsRule } from "./rules/ValidateCallArgumentsRule";
@@ -92,6 +93,9 @@ export class Analyzer<T extends string, N extends BaseNode<T>> {
 
         // `rango` only as what a `para` goes over, with one or two arguments; before anything types the call.
         ValidateRangeCallsRule,
+
+        // `si (x es 5)` stores, it does not compare: the comparison is `igual`.
+        ValidateConditionAssignmentsRule,
 
         ResolveVariableTypesRule,
 
