@@ -15,6 +15,7 @@ import { ValidateAssignmentTypesRule } from "./rules/ValidateAssignmentTypesRule
 import { ValidateIndexAccessRule } from "./rules/ValidateIndexAccessRule";
 import { ValidateNoValueUsesRule } from "./rules/ValidateNoValueUsesRule";
 import { ValidateConditionAssignmentsRule } from "./rules/ValidateConditionAssignmentsRule";
+import { ValidateUselessStatementsRule } from "./rules/ValidateUselessStatementsRule";
 import { ValidateCallTargetsRule } from "./rules/ValidateCallTargetsRule";
 import { ValidateReturnTypesRule } from "./rules/ValidateReturnTypesRule";
 import { ValidateCallArgumentsRule } from "./rules/ValidateCallArgumentsRule";
@@ -96,6 +97,9 @@ export class Analyzer<T extends string, N extends BaseNode<T>> {
 
         // `si (x es 5)` stores, it does not compare: the comparison is `igual`.
         ValidateConditionAssignmentsRule,
+
+        // A value or an operation on its own does nothing: a missing operator, `igual` for `es`.
+        ValidateUselessStatementsRule,
 
         ResolveVariableTypesRule,
 

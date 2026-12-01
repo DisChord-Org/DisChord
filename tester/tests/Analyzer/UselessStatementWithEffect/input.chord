@@ -1,0 +1,7 @@
+funcion avisar() -> booleano {
+    consola.imprimir("avisado")
+    devolver verdadero
+}
+
+var listo es verdadero
+listo y avisar()
