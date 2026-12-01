@@ -124,6 +124,7 @@ Besides the types, the compiler rejects before generating code:
 - A member that does not exist on a core library value (`t.noExiste()` on a `texto`), with a suggestion; the native JavaScript
   members (`toUpperCase`, `push`) are still allowed.
 - An argument of the wrong type in a call to a core library member such as `Archivo.leer(5)`, or in a `rango`.
+- An assignment where a condition goes (`si (x es 5)`: the comparison is `igual`), and `exportar { x }`, which would be invalid JavaScript.
 - A class member used without `esta`, `rango` with the wrong number of arguments or outside a `para`, a call that returns
   nothing used as a value, and a name the generated code already uses in the file.
 - A command or an event inside `src/` but outside `src/comandos/` or `src/eventos/` (Seyfert would not load it), a text or a block comment that is
