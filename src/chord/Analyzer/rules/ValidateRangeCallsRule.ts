@@ -1,6 +1,7 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode, CallNode, LoopNode, SyntaxFunction, TokenType } from "../../model/types";
 import { isRangeCall } from "../../ast.guards";
+import { PrimitiveDataType } from "../../model/DataType";
 
 /**
  * `rango` is not a function: it is the syntax a `para` turns into a counted loop (see `LoopVisitor`), so it
@@ -33,7 +34,7 @@ export class ValidateRangeCallsRule<T extends string, N extends BaseNode<T>> ext
     }
 
     /**
-     * @throws {DisChordError} If the call is not what a `para` goes over, or has other than one or two arguments.
+     * @throws {DisChordError} If the call is not what a `para` goes over, or has other than one or two arguments, or one that is not a number.
      * @private
      */
     private validate (call: CallNode<T, N>): void {
@@ -50,5 +51,13 @@ export class ValidateRangeCallsRule<T extends string, N extends BaseNode<T>> ext
         if (count < ValidateRangeCallsRule.MinArguments || count > ValidateRangeCallsRule.MaxArguments) {
             this.fail(`'${name}' necesita uno o dos argumentos (el final, o el inicio y el final) y se ${count === 1 ? 'encontró' : 'encontraron'} ${count}`, call);
         }
+
+        call.params.forEach((argument, index) => {
+            const type = this.inferrer.infer(argument);
+
+            if (type && !PrimitiveDataType.Numero.isAssignableFrom(type)) {
+                this.fail(`El argumento ${index + 1} de '${name}' es de tipo '${type.format()}', se esperaba '${PrimitiveDataType.Numero.format()}'`, argument);
+            }
+        });
     }
 }
