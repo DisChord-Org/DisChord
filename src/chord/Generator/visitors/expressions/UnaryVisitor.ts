@@ -32,6 +32,9 @@ export class UnaryVisitor<T extends string, N extends BaseNode<T>> extends SubGe
             return `((v) => v === null ? ${indefinido} : Array.isArray(v) ? ${list} : ${mapping}[typeof v])(${this.parent.visit(node.object)})`;
         }
 
+        // in parentheses so `menos menos x` is not `--x`; the formatter drops the ones not needed
+        if (node.operator === TokenType.Menos) return `-(${this.parent.visit(node.object)})`;
+
         return '';
     }
 }

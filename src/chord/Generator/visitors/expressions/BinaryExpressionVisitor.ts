@@ -50,6 +50,11 @@ export class BinaryExpressionVisitor<T extends string, N extends BaseNode<T>> ex
     public visit(node: BinaryExpressionNode<T, N>): string {
         const operation = BinaryExpressionVisitor.operatorsMap[node.operator] ?? node.operator;
 
-        return `${this.parent.visit(node.left)} ${operation} ${this.parent.visit(node.right)}`;
+        const left = this.parent.visit(node.left);
+
+        // JavaScript does not take a negation as the base of `**` without parentheses
+        const base = node.operator === TokenType.Exponente && left.startsWith('-') ? `(${left})` : left;
+
+        return `${base} ${operation} ${this.parent.visit(node.right)}`;
     }
 }

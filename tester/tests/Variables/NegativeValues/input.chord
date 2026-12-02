@@ -1,0 +1,21 @@
+var a es -1
+var b es menos 2
+var c es 5 menos -1
+var d es [ -1, menos 2 ]
+var e es -a
+var f es menos menos a
+var g es -2 exp 2
+var h es -a exp 2
+var i es 2 exp -1
+var j es -d[0]
+var k es -(a mas 3)
+var l es { x -1
+    y -2 }
+
+funcion negar(n tipo numero) -> numero {
+    devolver -n
+}
+
+para (n en rango(-3, 0)) {
+    consola.imprimir(negar(n))
+}

@@ -1,0 +1,2 @@
+var t tipo [numero, texto] es [1, "a"]
+consola.imprimir(t[-1])

@@ -1,6 +1,6 @@
 import { ChordError } from "../../../errors/ChordError";
 import { ErrorLevel } from "../../../errors/types";
-import { ASTNode, BaseNode, isBinaryOperator, isLiteralToken, ODBMode, ODBNode, TokenType, TokenTypeUnion } from "../../model/types";
+import { ASTNode, BaseNode, isBinaryOperator, isLiteralToken, ODBMode, ODBNode, Token, TokenType, TokenTypeUnion } from "../../model/types";
 import { SubParser } from "../SubParser";
 import { ExpressionParser } from "./Expressions/ExpressionParser";
 
@@ -215,7 +215,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         if (!this.isWord(word)) return false;
         if (next.type === TokenType.R_BRACE || next.type === TokenType.EOF) return false;
         if (next.type === TokenType.Punto || next.type === TokenType.Es) return false;
-        if (isBinaryOperator(next.type)) return false;
+        if (isBinaryOperator(next.type) && !this.startsNegativeValue(word, next)) return false;
 
         if (this.isWord(next) && this.peek(this.parent.cursor + 2).type === TokenType.L_BRACE) return false;
 
@@ -225,6 +225,19 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         if (this.startsStatement(word.type)) return this.isPlainValue(next.type);
 
         return true;
+    }
+
+    /**
+     * Whether a `-` after a key is the sign of its value (`limite -5`) and not a subtraction: it is apart
+     * from the key and stuck to what follows. `a - 5` and `a menos 5` stay code.
+     * @private
+     */
+    private startsNegativeValue (word: Token<T>, sign: Token<T>): boolean {
+        if (sign.value !== '-' || sign.location.line !== word.end.line || sign.location.column <= word.end.column) return false;
+
+        const value = this.peek(this.parent.cursor + 2);
+
+        return value.location.line === sign.end.line && value.location.column === sign.end.column;
     }
 
     /**

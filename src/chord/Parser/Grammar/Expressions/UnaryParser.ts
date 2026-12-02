@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, NoUnaryNode, TokenType, TokenTypeUnion, UnaryNode } from "../../../model/types";
+import { ASTNode, BaseNode, LiteralNode, NoUnaryNode, TokenType, TokenTypeUnion, UnaryNode } from "../../../model/types";
 import { SubParser } from "../../SubParser";
 import { AccessParser } from "./AccessParser";
 
@@ -38,6 +38,35 @@ export class UnaryParser<T extends string, N extends BaseNode<T>> extends SubPar
             });
         }
 
+        // `-x` and `menos x`: the lexer reads `-` and `menos` as the same token
+        if (token.type === TokenType.Menos) {
+            this.consume(TokenType.Menos);
+            return this.negate(this.parse());
+        }
+
         return this.parent.get(AccessParser).parse();
+    }
+
+    /**
+     * The negation of an expression. A number becomes a negative literal, so every check that reads
+     * literals (ranges, limits) sees its sign; anything else is a unary operation.
+     * @private
+     */
+    private negate (argument: ASTNode<T, N>): ASTNode<T, N> {
+        const literal = argument as LiteralNode<T>;
+
+        if (argument.type === TokenType.LITERAL && typeof literal.value === 'number') {
+            return this.createNode<LiteralNode<T>>({
+                type: TokenType.LITERAL,
+                value: -literal.value,
+                raw: `-${literal.raw}`
+            });
+        }
+
+        return this.createNode<UnaryNode<T, N>>({
+            type: TokenType.UNARIO,
+            operator: TokenType.Menos,
+            object: argument
+        });
     }
 }

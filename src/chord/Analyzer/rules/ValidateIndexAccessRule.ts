@@ -4,7 +4,7 @@ import { DataType, PrimitiveDataType, TupleDataType } from "../../model/DataType
 
 /**
  * Rejects the accesses by index that can never be valid:
- * - to a tuple (`par[5]`, read or written) whose literal index lies past its end: a tuple has a fixed
+ * - to a tuple (`par[5]`, `par[-1]`, read or written) whose literal index is negative or past its end: a tuple has a fixed
  *   length. An index that isn't a literal number is not checked, and neither is the access to a list,
  *   whose length isn't known.
  * - to a text (`t["x"]`, `t[1.5]`, `t[clave]` with `clave` a text) with an index that is not an
@@ -57,7 +57,7 @@ export class ValidateIndexAccessRule<T extends string, N extends BaseNode<T>> ex
     }
 
     /**
-     * @throws {DisChordError} If the index is a literal number at or past the end of the tuple.
+     * @throws {DisChordError} If the index is a literal number that is negative, or at or past the end of the tuple.
      * @private
      */
     private validateTupleIndex (access: AccessNodeByIndex<T, N>, receiverType: DataType | undefined): void {
@@ -66,7 +66,7 @@ export class ValidateIndexAccessRule<T extends string, N extends BaseNode<T>> ex
         const position = (access.index as LiteralNode<T>).value;
         if (typeof position !== 'number' || !Number.isInteger(position)) return;
 
-        if (!(receiverType instanceof TupleDataType) || position < receiverType.elements.length) return;
+        if (!(receiverType instanceof TupleDataType) || (position >= 0 && position < receiverType.elements.length)) return;
 
         const length = receiverType.elements.length;
 
