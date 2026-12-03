@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { AccessNodeByIndex, AssignmentNode, ASTNode, BaseNode, FunctionNode, LiteralNode, Symbol, TokenType, VariableNode } from "../../model/types";
+import { AccessNodeByIndex, AssignmentNode, ASTNode, BaseNode, LiteralNode, TokenType } from "../../model/types";
 import { isIdentificatorNode } from "../../ast.guards";
 
 /**
@@ -24,43 +24,10 @@ import { isIdentificatorNode } from "../../ast.guards";
  */
 export class ValidateAssignmentTypesRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
     /**
-     * The variables and parameters declared with a type. An element of a list or tuple is only checked
-     * on assignment through one of these: one whose type was inferred stays free to change, as the
-     * variable itself does.
-     * @private
-     * @readonly
-     */
-    private readonly annotated: Set<Symbol> = new Set();
-
-    /**
      * @override
      */
     check (nodes: ASTNode<T, N>[]): void {
-        this.walkScoped(nodes, current => this.collectAnnotated(current));
         this.walkScoped(nodes, current => this.enter(current));
-    }
-
-    /**
-     * Records the symbol of a variable or parameter that was declared with a type, looked up with its
-     * scope open.
-     * @private
-     */
-    private collectAnnotated (node: ASTNode<T, N>): void {
-        const symbolTable = this.context.symbolTable;
-
-        if (node.type === TokenType.VARIABLE && (node as VariableNode<T, N>).dataType) {
-            const symbol = symbolTable.lookup((node as VariableNode<T, N>).id);
-            if (symbol) this.annotated.add(symbol);
-        }
-
-        if (node.type === TokenType.Funcion) {
-            const fn = node as FunctionNode<T, N>;
-
-            fn.params.forEach((param, index) => {
-                const symbol = fn.paramTypes?.[index] ? symbolTable.lookup(param) : undefined;
-                if (symbol) this.annotated.add(symbol);
-            });
-        }
     }
 
     /**
@@ -108,11 +75,7 @@ export class ValidateAssignmentTypesRule<T extends string, N extends BaseNode<T>
      * @throws {DisChordError} If the assigned value's type isn't assignable to the element's.
      */
     private validateElementAssignment (node: AssignmentNode<T, N>, target: AccessNodeByIndex<T, N>): void {
-        let root: ASTNode<T, N> = target;
-        while (root.type === TokenType.ACCESO_POR_INDICE) root = (root as AccessNodeByIndex<T, N>).object;
-
-        const symbol = isIdentificatorNode(root) ? this.context.symbolTable.lookup(root.value) : undefined;
-        if (!symbol || !this.annotated.has(symbol)) return;
+        if (!this.isHeldByAnnotated(target)) return;
 
         const elementType = this.inferrer.infer(target);
         const assignedType = elementType ? this.inferrer.infer(node.assignment) : undefined;

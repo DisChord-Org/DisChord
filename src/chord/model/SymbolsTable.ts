@@ -155,7 +155,8 @@ export class SymbolTable {
             kind: info.kind || SymbolKind.Variable,
             metadata: {
                 isAsync: info.metadata?.isAsync || false,
-                isStatic: info.metadata?.isStatic || false
+                isStatic: info.metadata?.isStatic || false,
+                annotated: info.metadata?.annotated || false
             },
             dataType: info.dataType,
             signature: info.signature

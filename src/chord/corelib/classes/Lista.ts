@@ -11,7 +11,8 @@ export const listaClass = {
                 {
                     name: 'elementos',
                     type: AnyDataType.Any,
-                    rest: true
+                    rest: true,
+                    receiverElement: true
                 }
             ],
             doc: 'Agrega elementos al final y devuelve la nueva longitud.'
@@ -35,7 +36,8 @@ export const listaClass = {
                 {
                     name: 'elementos',
                     type: AnyDataType.Any,
-                    rest: true
+                    rest: true,
+                    receiverElement: true
                 }
             ],
             doc: 'Agrega elementos al inicio y devuelve la nueva longitud.'
@@ -70,7 +72,8 @@ export const listaClass = {
             params: [
                 {
                     name: 'valor',
-                    type: AnyDataType.Any
+                    type: AnyDataType.Any,
+                    receiverElement: true
                 },
                 {
                     name: 'inicio',
@@ -323,7 +326,8 @@ export const listaClass = {
                 {
                     name: 'elementos',
                     type: AnyDataType.Any,
-                    rest: true
+                    rest: true,
+                    receiverElement: true
                 }
             ],
             doc: 'Inserta elementos desde una posición, como splice: quita la cantidad indicada antes de insertar.'

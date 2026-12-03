@@ -1,0 +1,33 @@
+clase A {
+}
+
+clase B extiende A {
+}
+
+var a tipo cualquiera[] es [1]
+a.agregar("x", verdadero)
+
+var u tipo (numero|texto)[] es [1]
+u.agregar("dos", 3)
+u.agregarInicio("cero")
+
+var m tipo numero[][] es [[1]]
+m.agregar([], [2, 3])
+m[0].agregarInicio(0)
+
+var c tipo A[] es []
+c.agregar(nuevo A(), nuevo B())
+
+var n tipo numero[] es [1]
+n.agregar(n[0], n.longitud, -2)
+
+var i es [1, 2]
+i.agregar("tres")
+
+var v es []
+v.agregar(1, "x")
+
+funcion f(x, l tipo numero[]) {
+    l.agregar(x)
+    n.agregarInicio(x)
+}

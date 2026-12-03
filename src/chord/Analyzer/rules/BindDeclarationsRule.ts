@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { isClassNode, isFunctionNode, isPropertyNode, isVariableNode } from "../../ast.guards";
-import { ASTNode, BaseNode, ClassNode, CompilerMetadataKind, FunctionNode, Location, LoopNode, SymbolKind, TokenType } from "../../model/types";
+import { ASTNode, BaseNode, ClassNode, CompilerMetadataKind, FunctionNode, Location, LoopNode, SymbolKind, TokenType, VariableNode } from "../../model/types";
 import { DataType } from "../../model/DataType";
 
 /**
@@ -44,7 +44,7 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
         if (isClassNode(node)) this.bindClass(node);
         else if (isFunctionNode(node)) this.bindFunction(node);
         else if (node.type === TokenType.BUCLE) this.bindLoopVariable(node as LoopNode<T, N>);
-        else if (isVariableNode(node)) this.declare(node.id, SymbolKind.Variable, node.location);
+        else if (isVariableNode(node)) this.bindVariable(node);
         else if (isPropertyNode(node)) this.context.symbolTable.register(node.id, { name: node.id, kind: SymbolKind.Property, metadata: { isStatic: node.isStatic } }, node.location);
     }
 
@@ -54,6 +54,18 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
      */
     private declare (name: string, kind: SymbolKind, location: Location): void {
         this.context.symbolTable.register(name, { name, kind }, location);
+    }
+
+    /**
+     * Registers a variable, recording whether it was written with a type.
+     * @private
+     */
+    private bindVariable (node: VariableNode<T, N>): void {
+        this.context.symbolTable.register(node.id, {
+            name: node.id,
+            kind: SymbolKind.Variable,
+            metadata: { annotated: node.dataType !== undefined }
+        }, node.location);
     }
 
     /**
@@ -102,6 +114,7 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
             table.register(param, {
                 name: param,
                 kind: SymbolKind.Variable,
+                metadata: { annotated: node.paramTypes?.[index] !== undefined },
                 dataType: node.paramTypes?.[index]
             }, node.location);
         });

@@ -13,6 +13,12 @@ export interface CoreLibParameter {
     readonly optional?: boolean;
     /** Whether it collects every remaining argument. Omitted means `false`. */
     readonly rest?: boolean;
+    /**
+     * Whether the argument is an element of the receiver: on a list declared with a type it must fit the
+     * element type of that list. `type` stays `cualquiera`, so any other list takes anything.
+     * Omitted means `false`.
+     */
+    readonly receiverElement?: boolean;
 }
 
 /**

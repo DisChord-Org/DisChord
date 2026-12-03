@@ -1,4 +1,5 @@
-import { ASTNode, BaseNode, Location } from "../model/types";
+import { AccessNodeByIndex, ASTNode, BaseNode, Location, TokenType } from "../model/types";
+import { isIdentificatorNode } from "../ast.guards";
 import { CompilationContext } from "../model/CompilationContext";
 import { walkAST } from "../walkAST";
 import { BDOValidator } from "./BDOValidator";
@@ -69,6 +70,20 @@ export abstract class AnalysisRule<T extends string, N extends BaseNode<T>> {
      */
     protected createBDOValidator (): BDOValidator<T, N> {
         return new BDOValidator<T, N>((message, location) => this.fail(message, location), node => this.inferrer.infer(node));
+    }
+
+    /**
+     * Whether `target` is a variable or parameter declared with a type, or an element of one
+     * (`matriz[0]`). Only those are held to their element types: one whose type was inferred stays
+     * free to change. Needs the scope of `target` entered.
+     * @protected
+     */
+    protected isHeldByAnnotated (target: ASTNode<T, N>): boolean {
+        let root = target;
+        while (root.type === TokenType.ACCESO_POR_INDICE) root = (root as AccessNodeByIndex<T, N>).object;
+
+        const symbol = isIdentificatorNode(root) ? this.context.symbolTable.lookup(root.value) : undefined;
+        return symbol?.metadata.annotated === true;
     }
 
     /**

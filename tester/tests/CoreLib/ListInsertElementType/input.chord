@@ -1,0 +1,2 @@
+var l tipo numero[] es [1, 2]
+l.insertar(0, 0, "x")

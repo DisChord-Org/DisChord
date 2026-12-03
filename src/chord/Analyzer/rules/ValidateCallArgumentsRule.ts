@@ -2,8 +2,8 @@ import { AnalysisRule } from "../AnalysisRule";
 import { UserMemberResolver } from "../UserMemberResolver";
 import { ASTNode, BaseNode, CallNode, CompilerMetadataKind, Symbol, SymbolKind, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
-import { DataType, PrimitiveDataType } from "../../model/DataType";
-import { CoreLibParameter } from "../../corelib/corelib.types";
+import { ArrayDataType, DataType, PrimitiveDataType } from "../../model/DataType";
+import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
 
 /**
  * Checks the arguments of a call against the signature of the function, method or constructor it
@@ -21,6 +21,11 @@ import { CoreLibParameter } from "../../corelib/corelib.types";
  * A call to a static member of a core library class (`Archivo.leer(5)`) has its arguments checked
  * the same way against the parameters the table lists, when it lists them (the count is not
  * checked: the table does not say which ones are optional beyond the ones it marks).
+ *
+ * A call to a core library method of a list whose parameter takes elements of the receiver
+ * (`lista.agregar(...)`) has those arguments checked against the element type of the list, but
+ * only when the list comes from a variable or parameter declared with a type, as an assignment to
+ * one of its elements is: a list whose type was inferred stays free to change.
  *
  * Walks the tree with the same scopes as the earlier passes, so the types of the locals passed as
  * arguments are resolved.
@@ -44,7 +49,7 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
      * @throws {DisChordError} If an argument's type or the argument count contradicts the signature.
      */
     private validate (call: CallNode<T, N>): void {
-        if (this.validateStatic(call)) return;
+        if (this.validateStatic(call) || this.validateListElements(call)) return;
 
         const resolved = this.resolve(call);
         const signature = resolved?.symbol.signature;
@@ -75,6 +80,23 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
     }
 
     /**
+     * Checks each argument of a call to a core library member against the parameter it is passed to,
+     * the `rest` one taking every argument past the listed ones.
+     * @param expected - The type the argument of a parameter has to fit, or `undefined` to leave it unchecked.
+     * @throws {DisChordError} If an argument does not fit.
+     * @private
+     */
+    private checkCoreLibArguments (call: CallNode<T, N>, { member, qualifiedName }: ResolvedMember, expected: (param: CoreLibParameter) => DataType | undefined): void {
+        const params: readonly CoreLibParameter[] = member.params ?? [];
+        const rest = params.find(param => param.rest);
+
+        call.params.forEach((argument, index) => {
+            const param = params[index] ?? rest;
+            if (param) this.checkArgument(argument, index, qualifiedName, expected(param));
+        });
+    }
+
+    /**
      * Checks the arguments of a call to a static member of a core library class against its parameters.
      * @returns {boolean} `true` if the call is one, so it is not looked up among the file's own declarations.
      * @throws {DisChordError} If an argument's type contradicts the parameter's.
@@ -87,10 +109,32 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
         const resolved = this.context.coreLib.resolveStatic(callee);
         if (!resolved) return false;
 
-        const params: readonly CoreLibParameter[] = resolved.member.params ?? [];
-        const rest = params.find(param => param.rest);
+        this.checkCoreLibArguments(call, resolved, param => param.type);
 
-        call.params.forEach((argument, index) => this.checkArgument(argument, index, resolved.qualifiedName, (params[index] ?? rest)?.type));
+        return true;
+    }
+
+    /**
+     * Checks the arguments a core library method of a list takes as elements of it against the element
+     * type of the list, when the list is held by a variable or parameter declared with a type, or by an
+     * element of one (`matriz[0].agregar(5)`).
+     * @returns {boolean} `true` if the call is to a core library method of a list, so it is not looked up among the file's own declarations.
+     * @throws {DisChordError} If such an argument does not fit the element type.
+     * @private
+     */
+    private validateListElements (call: CallNode<T, N>): boolean {
+        const callee = call.object;
+        if (!isAccessNode(callee)) return false;
+
+        const receiverType = this.inferrer.infer(callee.object);
+        if (!(receiverType instanceof ArrayDataType)) return false;
+
+        const resolved = this.context.coreLib.resolveInstanceMember(callee, receiverType);
+        if (!resolved || resolved.isProperty) return false;
+
+        if (this.isHeldByAnnotated(callee.object)) {
+            this.checkCoreLibArguments(call, resolved, param => param.receiverElement ? receiverType.element : undefined);
+        }
 
         return true;
     }

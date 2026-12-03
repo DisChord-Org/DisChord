@@ -56,6 +56,8 @@ export interface Symbol {
     metadata: {
         isAsync?: boolean;
         isStatic?: boolean;
+        /** Whether it is a variable or parameter written with `tipo`, and not one whose type was inferred or given by a dialect. */
+        annotated?: boolean;
     };
     /**
      * The symbol's resolved type, if any. Unlike `VariableNode.dataType` — which only ever holds

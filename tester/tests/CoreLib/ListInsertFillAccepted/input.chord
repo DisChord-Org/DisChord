@@ -1,0 +1,9 @@
+var l tipo numero[] es [1, 2]
+l.insertar(0, 1)
+l.insertar(0, 0, 3, 4)
+l.llenar(0)
+l.llenar(5, 0, 1)
+
+var i es [1, 2]
+i.insertar(0, 0, "x")
+i.llenar("y")
