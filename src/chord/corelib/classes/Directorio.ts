@@ -1,7 +1,5 @@
 import { ArrayDataType, PrimitiveDataType, VoidDataType } from "../../model/DataType";
 
-const ruta = { name: 'ruta', type: PrimitiveDataType.Texto } as const;
-
 export const directorioClass = {
     methods: {
         listar: {
@@ -9,7 +7,12 @@ export const directorioClass = {
             returns: ArrayDataType.of(PrimitiveDataType.Texto),
             static: true,
             async: true,
-            params: [ ruta ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Devuelve los nombres de lo que hay dentro del directorio.'
         },
         crear: {
@@ -17,7 +20,12 @@ export const directorioClass = {
             returns: VoidDataType.Void,
             static: true,
             async: true,
-            params: [ ruta ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Crea el directorio y las carpetas que falten hasta él; no hace nada si ya existe.'
         },
         existe: {
@@ -25,7 +33,12 @@ export const directorioClass = {
             returns: PrimitiveDataType.Booleano,
             static: true,
             async: true,
-            params: [ ruta ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Indica si existe un directorio en esa ruta.'
         }
     }

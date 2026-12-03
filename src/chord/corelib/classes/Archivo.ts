@@ -1,8 +1,5 @@
 import { PrimitiveDataType, VoidDataType } from "../../model/DataType";
 
-const ruta = { name: 'ruta', type: PrimitiveDataType.Texto } as const;
-const contenido = { name: 'contenido', type: PrimitiveDataType.Texto } as const;
-
 export const archivoClass = {
     methods: {
         leer: {
@@ -10,7 +7,12 @@ export const archivoClass = {
             returns: PrimitiveDataType.Texto,
             static: true,
             async: true,
-            params: [ ruta ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Lee el archivo y devuelve su contenido como texto (UTF-8).'
         },
         escribir: {
@@ -18,7 +20,16 @@ export const archivoClass = {
             returns: VoidDataType.Void,
             static: true,
             async: true,
-            params: [ ruta, contenido ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                },
+                {
+                    name: 'contenido',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Escribe el texto en el archivo, y lo reemplaza si ya existía. Crea las carpetas que falten.'
         },
         agregar: {
@@ -26,7 +37,16 @@ export const archivoClass = {
             returns: VoidDataType.Void,
             static: true,
             async: true,
-            params: [ ruta, contenido ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                },
+                {
+                    name: 'contenido',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Añade el texto al final del archivo, y lo crea si no existe.'
         },
         existe: {
@@ -34,7 +54,12 @@ export const archivoClass = {
             returns: PrimitiveDataType.Booleano,
             static: true,
             async: true,
-            params: [ ruta ],
+            params: [
+                {
+                    name: 'ruta',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
             doc: 'Indica si existe un archivo en esa ruta.'
         }
     }
