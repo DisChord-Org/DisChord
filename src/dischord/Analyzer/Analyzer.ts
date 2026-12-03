@@ -45,7 +45,6 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         SingleWholeFileDeclarationRule,
         ValidateHandlerFolderRule,
         ValidateStartBotRule,
-        ValidateEventRule,
         ValidateCommandRule,
         ValidateCollectorRule,
         ValidateButtonsRule,
@@ -82,6 +81,9 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         // the rejection of declaring a name a command or an event defines only needs the tree, and must run before
         // the binding, which would otherwise report the redeclaration first with its own, less specific message
         this.insertRuleBefore(BindDeclarationsRule, new ValidateInjectedNamesRule(this.context));
+
+        // an unknown event is said before the names inside it are reported as undeclared
+        this.insertRuleBefore(BindDeclarationsRule, new ValidateEventRule(this.context));
 
         DisChordAnalyzer.DisChordRules.forEach(RuleClass => {
             this.rules.push(new RuleClass(this.context));
