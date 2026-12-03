@@ -11,9 +11,9 @@ export class PassParser<T extends string, N extends BaseNode<T>> extends SubPars
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Pasar ];
 
     public parse(): PassLoopNode<T> {
-        this.consume(TokenType.Pasar);
+        const keyword = this.consume(TokenType.Pasar);
         return this.createNode<PassLoopNode<T>>({
             type: TokenType.Pasar
-        });
+        }, keyword);
     }
 }

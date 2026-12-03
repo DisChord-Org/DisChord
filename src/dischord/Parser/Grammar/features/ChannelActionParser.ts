@@ -46,6 +46,6 @@ export default class ChannelActionParser extends SubParser<DisChordNodeType, Dis
             type: DisChordTokenType.ACCION_CANAL,
             action: verb.value as ChannelAction,
             object
-        });
+        }, verb);
     }
 }

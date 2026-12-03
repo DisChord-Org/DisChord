@@ -24,7 +24,7 @@ export abstract class BinaryLevelParser<T extends string, N extends BaseNode<T>>
                 left,
                 operator: operator.type,
                 right
-            });
+            }, left);
         }
 
         return left;

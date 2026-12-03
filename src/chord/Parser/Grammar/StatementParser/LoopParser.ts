@@ -12,7 +12,7 @@ export class LoopParser<T extends string, N extends BaseNode<T>> extends SubPars
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Para, TokenType.En ];
 
     public parse(): LoopNode<T, N> {
-        this.consume(TokenType.Para);
+        const keyword = this.consume(TokenType.Para);
         this.consume(TokenType.L_PAREN, "Después de 'para' se debe abrir una expresión con '(' para definir la variable y el iterable del bucle.");
         
         const variable = this.declare(DeclarationKind.Variable, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar un nombre para la variable del bucle."));
@@ -28,6 +28,6 @@ export class LoopParser<T extends string, N extends BaseNode<T>> extends SubPars
             var: variable,
             iterable,
             body
-        });
+        }, keyword);
     }
 }

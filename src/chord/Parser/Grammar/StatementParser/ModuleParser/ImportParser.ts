@@ -20,7 +20,7 @@ export class ImportParser<T extends string, N extends BaseNode<T>> extends SubPa
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Importar, TokenType.Desde ];
 
     public parse(): ImportNode<T> {
-        this.consume(TokenType.Importar);
+        const keyword = this.consume(TokenType.Importar);
 
         const identificators: string[] = [];
         const isDestructured = this.match(TokenType.L_BRACE);
@@ -48,6 +48,6 @@ export class ImportParser<T extends string, N extends BaseNode<T>> extends SubPa
             identificators,
             path,
             isDestructured
-        });
+        }, keyword);
     }
 }

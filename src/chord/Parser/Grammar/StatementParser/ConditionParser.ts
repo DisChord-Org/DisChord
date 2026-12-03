@@ -12,7 +12,7 @@ export class ConditionParser<T extends string, N extends BaseNode<T>> extends Su
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Si, TokenType.Ademas, TokenType.Sino ];
 
     public parse(): ConditionNode<T, N> {
-        this.consume(TokenType.Si);
+        const keyword = this.consume(TokenType.Si);
 
         this.consume(TokenType.L_PAREN, `Después de 'si' se debe abrir una expresión con '(' para especificar la condición.`);
         const test = this.parent.get(ExpressionParser).parse();
@@ -33,6 +33,6 @@ export class ConditionParser<T extends string, N extends BaseNode<T>> extends Su
             test,
             consequent,
             alternate
-        });
+        }, keyword);
     }
 }

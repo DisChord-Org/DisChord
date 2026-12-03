@@ -1,0 +1,4 @@
+// un evento que no existe
+nuevo evento noExiste {
+    consola.imprimir(1)
+}

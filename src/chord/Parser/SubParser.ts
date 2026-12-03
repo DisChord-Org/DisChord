@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, LiteralNode, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
+import { ASTNode, BaseNode, LiteralNode, Location, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
 import { Parser } from "./Parser";
 import { TokenStream } from "./TokenStream";
 
@@ -58,6 +58,17 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
     }
 
     /**
+     * The token the construct about to be parsed starts with: the current one, or the `nuevo` right
+     * before it when the construct is written after one (`nuevo comando`, `nuevo evento`). Called
+     * before the construct consumes anything.
+     * @returns The token where the construct starts.
+     */
+    protected constructStart(): Token<T> {
+        const previous = this.peek('prev');
+        return previous.type === TokenType.Nuevo ? previous : this.peek();
+    }
+
+    /**
      * Whether a token is a reserved word whose own text can be used as the name of a class member
      * (`funcion en() {}`, `prop entre`), so members can carry the names of the core library's
      * (`Lista.en`). Free functions, variables, parameters and class names don't use this: they keep
@@ -93,23 +104,24 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
 
     /**
      * The `indefinido` literal a declaration holds when it is not given a value (`var x`, `prop x`).
+     * @param start - Where the declaration starts: the literal is not written, so it is located there.
      */
-    protected createUndefinedLiteral(): LiteralNode<T> {
+    protected createUndefinedLiteral(start: { location: Location }): LiteralNode<T> {
         return this.createNode<LiteralNode<T>>({
             type: TokenType.LITERAL,
             value: undefined,
             raw: TokenType.Indefinido
-        });
+        }, start);
     }
 
     /**
-     * Generates an ASTNode using the parent's factory method to ensure 
-     * correct source code location metadata is attached.
+     * Generates an ASTNode using the parent's factory method, located where the construct starts.
      * @param node Omitted Node
+     * @param start - What the construct starts with: its first token, or the node of its left operand.
      * @returns The generated ASTNode
      */
-    protected createNode<NodeType extends ASTNode<T, N>> (node: Omit<NodeType, 'location'>): NodeType {
-        return this.parent.createNode(node);
+    protected createNode<NodeType extends ASTNode<T, N>> (node: Omit<NodeType, 'location'>, start: { location: Location }): NodeType {
+        return this.parent.createNode(node, start);
     }
 
     public get cursor (): number {

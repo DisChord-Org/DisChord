@@ -25,6 +25,7 @@ export default class CollectorParser extends SubParser<DisChordNodeType, DisChor
      * @returns The parsed collector node.
      */
     parse (): CollectorNode {
+        const start = this.constructStart();
         this.consume(DisChordTokenType.Recolector);
 
         const variable = this.parent.get(PrimaryParser).parse();
@@ -34,6 +35,6 @@ export default class CollectorParser extends SubParser<DisChordNodeType, DisChor
             type: DisChordTokenType.CREAR_RECOLECTOR,
             variable,
             methods
-        });
+        }, start);
     }
 }

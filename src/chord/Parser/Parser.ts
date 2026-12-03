@@ -243,19 +243,18 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
     }
 
     /**
-     * Factory utility to instantiate AST nodes binding automatic location tracking metadata relative to the previous token.
+     * Factory utility to instantiate AST nodes, located where the construct starts.
      *
      * @public
      * @template NodeType - The structural node target type extending ASTNode.
-     * @param {Omit<NodeType, 'location'> & { location?: Location }} node - The node structure payload.
-     * @returns {NodeType} The fully built AST node structure decorated with location details.
+     * @param {Omit<NodeType, 'location'>} node - The node structure payload.
+     * @param {{ location: Location }} start - What the construct starts with: its first token (a keyword, a bracket, a name), or the node of its left operand.
+     * @returns {NodeType} The fully built AST node structure, located at its start.
      */
-    public createNode<NodeType extends ASTNode<T, N>> (node: Omit<NodeType, 'location'> & { location?: Location }): NodeType {
-        const token: Token<T> = this.peek('prev');
-
+    public createNode<NodeType extends ASTNode<T, N>> (node: Omit<NodeType, 'location'>, start: { location: Location }): NodeType {
         return {
             ...node,
-            location: token.location
+            location: start.location
         } as NodeType;
     }
 

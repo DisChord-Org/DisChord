@@ -35,6 +35,6 @@ export class LiteralParser<T extends string, N extends BaseNode<T>> extends SubP
             type: TokenType.LITERAL,
             value,
             raw: token.value
-        });
+        }, token);
     }
 }

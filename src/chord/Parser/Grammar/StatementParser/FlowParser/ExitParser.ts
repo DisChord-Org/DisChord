@@ -11,9 +11,9 @@ export class ExitParser<T extends string, N extends BaseNode<T>> extends SubPars
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Salir ];
 
     public parse(): ExitLoopNode<T> {
-        this.consume(TokenType.Salir);
+        const keyword = this.consume(TokenType.Salir);
         return this.createNode<ExitLoopNode<T>>({
             type: TokenType.Salir
-        });
+        }, keyword);
     }
 }

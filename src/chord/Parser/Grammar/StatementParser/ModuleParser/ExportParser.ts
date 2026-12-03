@@ -11,13 +11,13 @@ export class ExportParser<T extends string, N extends BaseNode<T>> extends SubPa
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Exportar ];
 
     public parse(): ExportNode<T, N> {
-        this.consume(TokenType.Exportar);
+        const keyword = this.consume(TokenType.Exportar);
         
         const object = this.parent.parseStatement();
 
         return this.createNode<ExportNode<T, N>>({
             type: TokenType.Exportar,
             object
-        });
+        }, keyword);
     }
 }

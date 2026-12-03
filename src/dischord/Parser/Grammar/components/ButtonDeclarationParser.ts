@@ -33,6 +33,8 @@ export default class ButtonDeclarationParser extends SubParser<DisChordNodeType,
      * @returns {ButtonDeclarationNode} The AST node representing the button value.
      */
     parse (): ButtonDeclarationNode {
+        // the word `boton`, already consumed by the dispatcher
+        const start = this.peek('prev');
         const name = this.declare(DisChordDeclarationKind.Button, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del botón"));
         const body = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
 
@@ -40,6 +42,6 @@ export default class ButtonDeclarationParser extends SubParser<DisChordNodeType,
             type: DisChordTokenType.CREAR_BOTON,
             name,
             body
-        });
+        }, start);
     }
 }

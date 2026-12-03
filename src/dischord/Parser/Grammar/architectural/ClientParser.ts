@@ -23,6 +23,7 @@ export default class ClientParser extends SubParser<DisChordNodeType, DisChordNo
      * @throws {ChordError} If the identifier 'bot' does not immediately follow the 'encender' keyword.
      */
     parse (): StartBotNode {
+        const start = this.constructStart();
         this.consume(DisChordTokenType.Encender);
 
         this.consume(DisChordTokenType.Bot);
@@ -32,6 +33,6 @@ export default class ClientParser extends SubParser<DisChordNodeType, DisChordNo
         return this.createNode<StartBotNode>({
             type: DisChordTokenType.ENCENDER_BOT,
             object: configBody
-        });
+        }, start);
     }
 }

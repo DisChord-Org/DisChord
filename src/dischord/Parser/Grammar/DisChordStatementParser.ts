@@ -1,4 +1,4 @@
-import { NewNode, TokenType, TokenTypeUnion, VariableNode } from '../../../chord/model/types';
+import { NewNode, Token, TokenType, TokenTypeUnion, VariableNode } from '../../../chord/model/types';
 import { SubParser } from '../../../chord/Parser/SubParser';
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from '../../types';
 import { StatementParser } from '../../../chord/Parser/Grammar/StatementParser/StatementParser';
@@ -30,10 +30,10 @@ export default class DisChordStatementParser extends SubParser<DisChordNodeType,
         const token = this.peek();
 
         if (token.type === TokenType.Nuevo) {
-            this.consume(TokenType.Nuevo);
+            const keyword = this.consume(TokenType.Nuevo);
 
             const customStatement = this.parent.parseCustomStatement();
-            if (customStatement) return this.bindReusableName(customStatement);
+            if (customStatement) return this.bindReusableName(customStatement, keyword);
 
             const classShorthand = this.parent.tryParseClassShorthand();
             if (classShorthand) return classShorthand;
@@ -42,7 +42,7 @@ export default class DisChordStatementParser extends SubParser<DisChordNodeType,
             return this.createNode<NewNode<DisChordNodeType, DisChordNode>>({
                 type: TokenType.Nuevo,
                 object: call
-            });
+            }, keyword);
         }
 
         return this.parent.get(StatementParser).parse();
@@ -57,9 +57,11 @@ export default class DisChordStatementParser extends SubParser<DisChordNodeType,
      * The same underlying node reached nested inside another expression (e.g. as a message's
      * `embed` property value, via `PrimaryParser` instead of here) never goes through this
      * method, so it stays a bare expression there rather than being bound to a name.
+     * @param node - The node parsed after `nuevo`.
+     * @param keyword - That `nuevo`, where the binding starts.
      * @private
      */
-    private bindReusableName (node: DisChordASTNode): DisChordASTNode {
+    private bindReusableName (node: DisChordASTNode, keyword: Token<DisChordNodeType>): DisChordASTNode {
         const isComponentDeclaration = UnreservedComponentDeclarations.some(declaration => declaration.nodeType === node.type);
         if (!isComponentDeclaration) return node;
 
@@ -69,6 +71,6 @@ export default class DisChordStatementParser extends SubParser<DisChordNodeType,
             type: TokenType.VARIABLE,
             id: declaration.name,
             value: node
-        });
+        }, keyword);
     }
 }

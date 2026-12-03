@@ -15,7 +15,7 @@ export class ReturnParser<T extends string, N extends BaseNode<T>> extends SubPa
     private static readonly END_OF_STATEMENT: readonly string[] = [ TokenType.R_BRACE, TokenType.Sino, TokenType.Ademas, TokenType.EOF ];
 
     public parse(): ReturnNode<T, N> {
-        this.consume(TokenType.Devolver);
+        const keyword = this.consume(TokenType.Devolver);
         
         let value: ASTNode<T, N> | undefined = undefined;
         const next = this.peek();
@@ -27,6 +27,6 @@ export class ReturnParser<T extends string, N extends BaseNode<T>> extends SubPa
         return this.createNode<ReturnNode<T, N>>({
             type: TokenType.Devolver,
             object: value
-        });
+        }, keyword);
     }
 }

@@ -1,0 +1,6 @@
+// un comando sin descripcion
+nuevo comando Prueba {
+    opciones {}
+
+    consola.imprimir(1)
+}

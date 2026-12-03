@@ -22,6 +22,7 @@ export default class EventParser extends SubParser<DisChordNodeType, DisChordNod
      * @returns {EventNode} The AST node representing the event definition.
      */
     parse (): EventNode {
+        const start = this.constructStart();
         this.parent.requireTopLevel('evento');
         this.consume(DisChordTokenType.Evento);
 
@@ -33,6 +34,6 @@ export default class EventParser extends SubParser<DisChordNodeType, DisChordNod
             type: DisChordTokenType.EVENTO,
             name: eventName,
             body
-        });
+        }, start);
     }
 }

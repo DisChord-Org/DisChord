@@ -35,6 +35,9 @@ export class FunctionParser<T extends string, N extends BaseNode<T>> extends Sub
 
         this.reset();
 
+        // `funcion`, or the name of a constructor
+        const start = this.peek();
+
         // Taken before the body is parsed: the decorator box is global, so a function nested in the
         // body would otherwise consume the decorators written for this one.
         const isAsync: boolean = this.parent.decorators.matchAndDelete('asincrono', true);
@@ -80,7 +83,7 @@ export class FunctionParser<T extends string, N extends BaseNode<T>> extends Sub
                 ...(paramTypes.some(type => type !== undefined) && { paramTypes }),
                 ...(returnType && { returnType }),
                 body
-            });
+            }, start);
         });
     }
 

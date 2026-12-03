@@ -26,7 +26,7 @@ export class AssignmentParser<T extends string, N extends BaseNode<T>> extends S
                 type: TokenType.ASIGNACION,
                 left,
                 assignment
-            });
+            }, left);
         }
 
         return left;

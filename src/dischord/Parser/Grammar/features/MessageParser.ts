@@ -31,6 +31,7 @@ export default class MessageParser extends SubParser<DisChordNodeType, DisChordN
      * @returns {MessageNode} The AST node representing the message definition.
      */
     parse (): MessageNode {
+        const start = this.constructStart();
         this.consume(DisChordTokenType.Enviar);
 
         const word = this.peek();
@@ -48,6 +49,6 @@ export default class MessageParser extends SubParser<DisChordNodeType, DisChordN
         return this.createNode<MessageNode>({
             type: DisChordTokenType.CREAR_MENSAJE,
             object
-        });
+        }, start);
     }
 }

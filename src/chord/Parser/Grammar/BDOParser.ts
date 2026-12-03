@@ -67,7 +67,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      * @throws {ChordError} If code follows the properties without an empty line in between.
      */
     private parseODB(mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
-        this.consume(TokenType.L_BRACE);
+        const open = this.consume(TokenType.L_BRACE);
 
         const blocks: Record<string, ASTNode<T, N>> = {};
         const body: ASTNode<T, N>[] = [];
@@ -97,7 +97,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
             mode: mode === ODBMode.Intelligent || body.length > 0 ? ODBMode.Intelligent : ODBMode.Simple,
             blocks,
             body
-        });
+        }, open);
     }
 
     /** @throws {ChordError} If the file ends before the block is closed. */

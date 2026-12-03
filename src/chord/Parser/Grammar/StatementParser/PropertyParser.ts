@@ -26,7 +26,7 @@ export class PropertyParser<T extends string, N extends BaseNode<T>> extends Sub
         const isClassMember = this.isClassMember;
         this.isClassMember = false;
 
-        this.consume(TokenType.Prop);
+        const keyword = this.consume(TokenType.Prop);
 
         const nextToken = this.peek();
         const nameType = isClassMember && this.isReservedMemberName(nextToken) ? nextToken.type : TokenType.IDENTIFICADOR;
@@ -34,7 +34,7 @@ export class PropertyParser<T extends string, N extends BaseNode<T>> extends Sub
         
         const isStatic: boolean = this.parent.decorators.matchAndDelete('fijar', true);
 
-        let value: ASTNode<T, N> = this.createUndefinedLiteral();
+        let value: ASTNode<T, N> = this.createUndefinedLiteral(keyword);
 
         if (this.match(TokenType.Es)) {
             value = this.parent.get(ExpressionParser).parse();
@@ -45,6 +45,6 @@ export class PropertyParser<T extends string, N extends BaseNode<T>> extends Sub
             id,
             value,
             isStatic
-        });
+        }, keyword);
     }
 }

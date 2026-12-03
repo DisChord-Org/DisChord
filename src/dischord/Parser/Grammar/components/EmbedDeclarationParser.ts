@@ -33,6 +33,8 @@ export default class EmbedDeclarationParser extends SubParser<DisChordNodeType, 
      * @returns {EmbedDeclarationNode} The AST node representing the embed value.
      */
     parse (): EmbedDeclarationNode {
+        // the word `embed`, already consumed by the dispatcher
+        const start = this.peek('prev');
         const name = this.declare(DisChordDeclarationKind.Embed, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del embed"));
         const body = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
 
@@ -40,6 +42,6 @@ export default class EmbedDeclarationParser extends SubParser<DisChordNodeType, 
             type: DisChordTokenType.CREAR_EMBED,
             name,
             body
-        });
+        }, start);
     }
 }

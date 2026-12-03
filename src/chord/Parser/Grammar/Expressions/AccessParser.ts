@@ -25,7 +25,7 @@ export class AccessParser<T extends string, N extends BaseNode<T>> extends SubPa
                     type: TokenType.ACCESO,
                     object: node,
                     property: property.value
-                });
+                }, node);
 
                 continue;
             }
@@ -39,7 +39,7 @@ export class AccessParser<T extends string, N extends BaseNode<T>> extends SubPa
                     type: TokenType.ACCESO_POR_INDICE,
                     object: node,
                     index
-                });
+                }, node);
 
                 continue;
             }
@@ -55,7 +55,7 @@ export class AccessParser<T extends string, N extends BaseNode<T>> extends SubPa
                     type: TokenType.LLAMADA,
                     object: node,
                     params: args
-                });
+                }, node);
                 continue;
             }
 

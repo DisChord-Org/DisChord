@@ -33,12 +33,12 @@ export class VariableParser<T extends string, N extends BaseNode<T>> extends Sub
      * `tipo` clause was present (inference from the initializer happens later, in the Analyzer).
      */
     public parse(): VariableNode<T, N> {
-        this.consume(TokenType.Var);
+        const keyword = this.consume(TokenType.Var);
         const id = this.declare(DeclarationKind.Variable, this.consume(TokenType.IDENTIFICADOR, `Se debe especificar un nombre para la variable`));
 
         const dataType = new TypeAnnotationParser(this.parent).parse();
 
-        let value: ASTNode<T, N> = this.createUndefinedLiteral();
+        let value: ASTNode<T, N> = this.createUndefinedLiteral(keyword);
 
         if (this.match(TokenType.Es)) {
             value = this.parent.get(ExpressionParser).parse();
@@ -49,6 +49,6 @@ export class VariableParser<T extends string, N extends BaseNode<T>> extends Sub
             id,
             value,
             dataType
-        });
+        }, keyword);
     }
 }

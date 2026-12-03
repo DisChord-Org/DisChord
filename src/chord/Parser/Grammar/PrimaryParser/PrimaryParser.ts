@@ -45,7 +45,7 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
 
     /** `nuevo`: a dialect's statement, the class shorthand, or an instantiation. */
     private parseNew(): ASTNode<T, N> {
-        this.consume(TokenType.Nuevo);
+        const keyword = this.consume(TokenType.Nuevo);
 
         const customStatement = this.parent.parseCustomStatement();
         if (customStatement) return customStatement;
@@ -57,19 +57,19 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
         return this.createNode<NewNode<T, N>>({
             type: TokenType.Nuevo,
             object: call
-        });
+        }, keyword);
     }
 
     /** `[ a, b ]` */
     private parseList(): ListNode<T, N> {
-        this.consume(TokenType.L_SQUARE);
+        const open = this.consume(TokenType.L_SQUARE);
         const elements: ASTNode<T, N>[] = [];
         this.parseDelimited(TokenType.R_SQUARE, () => elements.push(this.parent.get(AssignmentParser).parse()));
         this.consume(TokenType.R_SQUARE);
         return this.createNode<ListNode<T, N>>({
             type: TokenType.LISTA,
             body: elements
-        });
+        }, open);
     }
 
     /** `{ ... }`: an object, simple or intelligent when a `@BDOI` decorator precedes it. */
@@ -90,12 +90,12 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
             type: TokenType.EXPRESION,
             ...(open.synthetic ? { interpolated: true as const } : {}),
             object: node,
-        });
+        }, open);
     }
 
     /** `js("code")` */
     private parseJs(): JSNode<T> {
-        this.consume(TokenType.JS);
+        const keyword = this.consume(TokenType.JS);
         this.consume(TokenType.L_PAREN);
         const content = this.consume(TokenType.TEXTO).value;
         this.consume(TokenType.R_PAREN);
@@ -103,16 +103,16 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
         return this.createNode<JSNode<T>>({
             type: TokenType.JS,
             value: content
-        });
+        }, keyword);
     }
 
     /** `esta` or `super`: a word that is a node by itself. */
     private parseWord<W extends ThisNode<T> | SuperNode<T>>(word: typeof TokenType.Esta | typeof TokenType.Super): W {
-        this.consume(word);
+        const token = this.consume(word);
         return this.createNode<W>({
             type: word,
             value: ''
-        } as Omit<W, 'location'>);
+        } as Omit<W, 'location'>, token);
     }
 
     private parseIdentifier(): IdentificatorNode<T> {
@@ -120,6 +120,6 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
         return this.createNode<IdentificatorNode<T>>({
             type: TokenType.IDENTIFICADOR,
             value: node.value
-        });
+        }, node);
     }
 }

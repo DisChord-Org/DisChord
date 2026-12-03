@@ -1,5 +1,5 @@
 import { SubParser } from "../../SubParser";
-import { ClassNode, ASTNode, BaseNode, DeclarationKind, TokenType, TokenTypeUnion } from "../../../model/types";
+import { ClassNode, ASTNode, BaseNode, DeclarationKind, Token, TokenType, TokenTypeUnion } from "../../../model/types";
 import { StatementParser } from "./StatementParser";
 
 export class ClassParser<T extends string, N extends BaseNode<T>> extends SubParser<T, N> {
@@ -15,7 +15,7 @@ export class ClassParser<T extends string, N extends BaseNode<T>> extends SubPar
      * Parses the traditional class declaration: `clase <Nombre> [extiende <ClaseBase>] { ... }`.
      */
     public parse(): ClassNode<T, N> {
-        this.consume(TokenType.Clase);
+        const keyword = this.consume(TokenType.Clase);
         const id = this.declare(DeclarationKind.Class, this.consume(TokenType.IDENTIFICADOR, 'Se debe especificar el nombre de la clase'));
 
         let superClass: string | undefined = undefined;
@@ -23,7 +23,7 @@ export class ClassParser<T extends string, N extends BaseNode<T>> extends SubPar
             superClass = this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre de la clase padre").value;
         }
 
-        return this.buildClassNode(id, superClass);
+        return this.buildClassNode(id, superClass, keyword);
     }
 
     /**
@@ -46,18 +46,20 @@ export class ClassParser<T extends string, N extends BaseNode<T>> extends SubPar
      * Equivalent to `clase <Nombre> extiende <ClaseBase> { ... }`.
      */
     private parseShorthand(): ClassNode<T, N> {
+        const start = this.constructStart();
         const superClass = this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre de la clase base").value;
         const id = this.declare(DeclarationKind.Class, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre de la nueva clase"));
 
-        return this.buildClassNode(id, superClass);
+        return this.buildClassNode(id, superClass, start);
     }
 
     /**
      * Parses the class's `{ ... }` body, shared by both the traditional and shorthand
      * declaration forms. Registering the class symbol and validating `superClass` (if any) is now
      * the Analyzer's job (`BindDeclarationsRule`) — see that class for why.
+     * @param start - The token the declaration starts with: `clase`, or the `nuevo` of the shorthand.
      */
-    private buildClassNode(id: string, superClass: string | undefined): ClassNode<T, N> {
+    private buildClassNode(id: string, superClass: string | undefined, start: Token<T>): ClassNode<T, N> {
         this.consume(TokenType.L_BRACE, "Al declarar una clase debes usar '{'");
 
         const body = this.parseBody(id);
@@ -69,7 +71,7 @@ export class ClassParser<T extends string, N extends BaseNode<T>> extends SubPar
             id,
             superClass,
             body
-        });
+        }, start);
     }
 
     /**

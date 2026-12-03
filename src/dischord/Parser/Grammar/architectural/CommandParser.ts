@@ -22,6 +22,7 @@ export default class CommandParser extends SubParser<DisChordNodeType, DisChordN
      * @returns {CommandNode} The AST node representing the command definition.
      */
     parse (): CommandNode {
+        const start = this.constructStart();
         this.parent.requireTopLevel('comando');
         this.consume(DisChordTokenType.Comando);
         
@@ -33,6 +34,6 @@ export default class CommandParser extends SubParser<DisChordNodeType, DisChordN
             type: DisChordTokenType.CREAR_COMANDO,
             value: commandName,
             body
-        });
+        }, start);
     }
 }

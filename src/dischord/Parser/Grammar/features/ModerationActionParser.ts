@@ -46,6 +46,6 @@ export default class ModerationActionParser extends SubParser<DisChordNodeType, 
             type: DisChordTokenType.ACCION_MODERACION,
             action: verb.value as ModerationAction,
             object
-        });
+        }, verb);
     }
 }

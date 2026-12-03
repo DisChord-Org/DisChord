@@ -22,7 +22,7 @@ export class BlockParser<T extends string, N extends BaseNode<T>> extends SubPar
     public parse (): BlockNode<T, N> {
         const body: ASTNode<T, N>[] = [];
 
-        this.consume(TokenType.L_BRACE);
+        const open = this.consume(TokenType.L_BRACE);
 
         while (!this.isAtEnd() && this.peek().type !== TokenType.R_BRACE) {
             body.push(this.parent.parseStatement());
@@ -33,6 +33,6 @@ export class BlockParser<T extends string, N extends BaseNode<T>> extends SubPar
         return this.createNode<BlockNode<T, N>>({
             type: TokenType.BLOQUE,
             body
-        });
+        }, open);
     }
 }
