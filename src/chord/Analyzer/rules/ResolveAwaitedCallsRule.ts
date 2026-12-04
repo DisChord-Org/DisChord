@@ -2,7 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { UserMemberResolver } from "../UserMemberResolver";
 import { ASTNode, AccessNode, BaseNode, CallNode, FunctionNode, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
-import { AnyDataType, UnionDataType, UserClassDataType } from "../../model/DataType";
+import { AnyDataType, DataType, UnionDataType, UserClassDataType } from "../../model/DataType";
 import { asyncRuntimeHelperNames } from "../../corelib";
 
 /**
@@ -15,9 +15,9 @@ import { asyncRuntimeHelperNames } from "../../corelib";
  *
  * A method called through an object is resolved by the type of its receiver: an instance of a
  * class of this file, `esta` (the enclosing class) or `super` are looked up in that class and its
- * parents; a core library class awaits the static members it marks `async` (`Promesa.todas`), and a
- * receiver of any other known type (primitives, lists, instances of core library classes) never
- * awaits. A receiver of a union type awaits if some class of the union declares the method and every
+ * parents; a core library class awaits the static members it marks `async` (`Promesa.todas`), and an
+ * instance of one the instance members it marks `async` (`mensaje.borrar()`, also on
+ * `Mensaje|indefinido`); a receiver of any other known type never awaits. A receiver of a union type awaits if some class of the union declares the method and every
  * one that does marks it async. A receiver of unknown type (or `cualquiera`) awaits only if every class of the file declaring a method of
  * that name marks it async, and at least one does.
  *
@@ -123,6 +123,15 @@ export class ResolveAwaitedCallsRule<T extends string, N extends BaseNode<T>> ex
     }
 
     /**
+     * Whether every instance member of the core library a call on that type can reach is async.
+     */
+    private isAsyncCoreLibMethod (type: DataType, method: string): boolean {
+        const found = this.context.coreLib.findInstanceMembers(type, method);
+
+        return found.length > 0 && found.every(({ member }) => member.async);
+    }
+
+    /**
      * Whether `access` names an async method, from what its receiver is.
      */
     private isAsyncMethod (access: AccessNode<T, N>): boolean {
@@ -141,6 +150,7 @@ export class ResolveAwaitedCallsRule<T extends string, N extends BaseNode<T>> ex
 
         const type = this.inferrer.infer(receiver);
         if (type instanceof UserClassDataType) return !!this.members.resolve(access, type)?.metadata.isAsync;
+        if (type && this.isAsyncCoreLibMethod(type, access.property)) return true;
         if (type instanceof UnionDataType) return this.isAsyncOnUnion(type, access.property);
         if (type && !(type instanceof AnyDataType)) return false;
 

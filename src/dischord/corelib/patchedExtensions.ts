@@ -1,6 +1,8 @@
 import { SharedModule } from "../../chord/model/SharedModule";
 import { userExtensionsModule, userPropertyNames } from "./userExtensions";
 import { messageExtensionsModule, messagePropertyNames } from "./messageExtensions";
+import { ExtensionModules } from "./ExtensionModules";
+import { DisChordClassesEnum } from "./corelib.data";
 
 /**
  * A shared runtime module that patches Seyfert's classes with Spanish-named getters, found by the
@@ -36,5 +38,9 @@ export interface PatchedExtension {
  */
 export const patchedExtensions: readonly PatchedExtension[] = [
     { name: 'User', patchedNames: userPropertyNames, module: userExtensionsModule, optionType: 'usuario' },
-    { name: 'Message', patchedNames: messagePropertyNames, module: messageExtensionsModule }
+    {
+        name: 'Message',
+        patchedNames: { ...messagePropertyNames, ...ExtensionModules.methodNamesOf(DisChordClassesEnum.Mensaje) },
+        module: messageExtensionsModule
+    }
 ];

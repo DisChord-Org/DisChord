@@ -1,0 +1,6 @@
+var m tipo Mapa es nuevo Mapa()
+m.borrar(1, 2)
+var t tipo texto es "hola"
+var partes es t.partir(5)
+var c tipo Conjunto es nuevo Conjunto()
+var b tipo booleano es c.borrar(1)

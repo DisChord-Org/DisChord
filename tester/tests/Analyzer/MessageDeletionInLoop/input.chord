@@ -1,0 +1,5 @@
+nuevo evento mensajeCreado {
+    para (vez en rango(3)) {
+        mensaje.borrar()
+    }
+}

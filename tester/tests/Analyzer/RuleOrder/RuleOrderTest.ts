@@ -102,6 +102,7 @@ export class RuleOrderTest extends Test {
         'ValidateMessagesRule',
         'ValidateChannelActionsRule',
         'ValidateModerationActionsRule',
+        'ValidateMessageDeletionRule',
         'RequiresMessageHelperRule',
         'RequiresChannelHelperRule',
         'RequiresModerationHelperRule',

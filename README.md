@@ -150,6 +150,9 @@ barriers that are part of the generated code and that the `.chord` file cannot t
 - Moderation never targets the bot, the owner of the server or whoever runs the command, and inside a command the target's
   highest role must be below the invoker's (the owner is exempt). A 403 from Discord is rewritten in Spanish.
 
+Deleting a message (`mensaje.borrar()`) has only the first of these barriers: never inside a loop. It needs no `razon`, no
+permission of whoever runs the command and has no quota.
+
 Reading a channel is held to the same rules. `obtener canal { nombre "general" }` (optionally narrowed with `tipo` and
 `categoria`) fails when no channel or more than one has that name, and only counts the channels whoever runs the command
 can see, so the answer never reveals one they cannot; by `id` it gives one answer whether the channel does not exist, is in

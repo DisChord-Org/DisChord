@@ -1,4 +1,4 @@
-import { AnyDataType, ClassDataType, DataType, PrimitiveDataType } from "../model/DataType";
+import { AnyDataType, ClassDataType, DataType, PrimitiveDataType, UnionDataType } from "../model/DataType";
 import { PrimitiveType } from "../model/types";
 import { CoreLib, CoreLibClass, ResolvedMember } from "./corelib.types";
 
@@ -32,6 +32,27 @@ export class CoreLibClasses<C extends string = string> {
      */
     findRewritable(className: C, propName: string): ResolvedMember | undefined {
         return this.lookupMember(className, propName, true);
+    }
+
+    /**
+     * The instance members a value of a type has under a name, to know what a call on it does: the one
+     * of its class, or one per class of a union. `indefinido` in a union is left out (`Mensaje|indefinido`
+     * is looked up as `Mensaje`).
+     * @param {DataType} type - The type of the receiver.
+     * @param {string} propName - Member name as written in source code.
+     * @returns {ResolvedMember[]} The members, empty if the type is `cualquiera` or any of its members lacks one.
+     */
+    findInstanceMembers(type: DataType, propName: string): ResolvedMember[] {
+        const types = type instanceof UnionDataType
+            ? type.members.filter(member => !PrimitiveDataType.Indefinido.isAssignableFrom(member))
+            : [ type ];
+
+        const found = types.map(member => {
+            const className = member instanceof AnyDataType ? undefined : this.classOf(member);
+            return className === undefined ? undefined : this.findMember(className, propName);
+        });
+
+        return found.every((entry): entry is ResolvedMember => entry !== undefined && !entry.member.static) ? found : [];
     }
 
     /**

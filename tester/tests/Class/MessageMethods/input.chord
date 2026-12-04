@@ -1,0 +1,23 @@
+nuevo evento mensajeCreado {
+    @asincrono
+    funcion archivar(m tipo Mensaje) {
+        m.reaccionar("📌")
+    }
+
+    si (mensaje.contenido igual "!ping") {
+        var respuesta es mensaje.responder("pong")
+        respuesta.editar("pong {mensaje.contenido}")
+        respuesta.borrar()
+        mensaje.reaccionar("👍")
+        archivar(mensaje)
+        mensaje.borrar("comando atendido")
+    }
+
+    var textos es ["a", "b"]
+    para (texto en textos) {
+        var otro tipo Mensaje es enviar mensaje {
+            contenido texto
+        }
+        otro.reaccionar(texto)
+    }
+}

@@ -9,7 +9,7 @@ import { messageExtensionsModule, messagePropertyNames } from "../../../../src/d
 /**
  * @class MessageExtensionsTest
  * @description Runs the shared module that gives messages their Spanish properties (`contenido`,
- * `autor`...) against a stand-in for Seyfert's `BaseMessage`, since `seyfert` is not installed in this
+ * `autor`...) and methods (`borrar`, `responder`...) against a stand-in for Seyfert's `BaseMessage`, since `seyfert` is not installed in this
  * repository, and checks that none of those names is a member the core library already gives a value
  * (a lookup by name on a receiver of unknown type would rewrite it).
  */
@@ -43,6 +43,10 @@ export class MessageExtensionsTest extends Test {
             fs.writeFileSync(path.join(stub, 'index.js'), `
                 export class BaseMessage {
                     constructor (fields) { Object.assign(this, fields); }
+                    delete (reason) { return ['delete', reason]; }
+                    edit (body) { return ['edit', body]; }
+                    react (emoji) { return ['react', emoji]; }
+                    reply (body) { return ['reply', body]; }
                 }
             `);
 
@@ -67,6 +71,10 @@ export class MessageExtensionsTest extends Test {
             this.expectEqual(message.fijado, true, 'fijado');
             this.expectEqual(message.adjuntos.join(','), 'u1,u2', 'adjuntos');
             this.expectEqual(message.menciones[0], author, 'menciones');
+            this.expectEqual(JSON.stringify(message.borrar('spam')), '["delete","spam"]', 'borrar');
+            this.expectEqual(JSON.stringify(message.editar('a')), '["edit",{"content":"a"}]', 'editar');
+            this.expectEqual(JSON.stringify(message.reaccionar('x')), '["react","x"]', 'reaccionar');
+            this.expectEqual(JSON.stringify(message.responder('b')), '["reply",{"content":"b"}]', 'responder');
         } finally {
             fs.rmSync(directory, { recursive: true, force: true });
         }

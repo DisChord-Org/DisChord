@@ -1,4 +1,4 @@
-import { DisChordClassesEnum } from "./corelib.data";
+import { corelib, DisChordClassesEnum } from "./corelib.data";
 import { ExtensionModules } from "./ExtensionModules";
 import { SharedModule } from "../../chord/model/SharedModule";
 
@@ -16,7 +16,8 @@ export const messagePropertyNames: Readonly<Record<string, string>> = ExtensionM
  * and its `content`.
  *
  * Raw JavaScript string content for the shared runtime module that patches Seyfert's `BaseMessage`
- * prototype with Spanish-named getters (`mensaje.contenido`, `mensaje.autor`, ...). It exists for the same
+ * prototype with Spanish-named getters (`mensaje.contenido`, `mensaje.autor`, ...) and the methods of
+ * `Mensaje` (`mensaje.borrar()`, `mensaje.responder("hola")`). It exists for the same
  * reason `userExtensionsModule` does: the variable that holds a message can be called anything, so there is
  * no fixed identifier to translate at compile time. `Message` and `WebhookMessage` (what replying to an
  * interaction gives back) both extend `BaseMessage`, so patching it covers both.
@@ -27,5 +28,6 @@ export const messageExtensionsModule: SharedModule = ExtensionModules.create({
     targets: [ { className: 'BaseMessage', receiver: 'this' } ],
     mapName: 'messageAccessors',
     receiver: 'm',
-    names: messagePropertyNames
+    names: messagePropertyNames,
+    methods: corelib.classes[DisChordClassesEnum.Mensaje].methods
 });

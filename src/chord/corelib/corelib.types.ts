@@ -26,7 +26,7 @@ export interface CoreLibParameter {
  * source language inside `CoreLibClass`.
  */
 export interface CoreLibMember {
-    /** JavaScript identifier this member is emitted as. */
+    /** JavaScript identifier this member is emitted as; for a `runtime` member, the expression its module reads or calls on the object. */
     readonly transpile: string;
     /** Whether it is called on the class itself (like `consola.imprimir`) instead of an instance. Omitted means `false`. */
     readonly static?: boolean;
@@ -43,6 +43,11 @@ export interface CoreLibMember {
      * not been written down yet, which says nothing about its arity: the compiler never reads it.
      */
     readonly params?: readonly CoreLibParameter[];
+    /**
+     * Whether a call on a value of the class has its arguments checked against `params`, their number
+     * included. Omitted means `false`: most instance methods accept what JavaScript accepts.
+     */
+    readonly checksArguments?: boolean;
     /** One sentence, in Spanish, of what the member does; shown by editors. */
     readonly doc?: string;
 }

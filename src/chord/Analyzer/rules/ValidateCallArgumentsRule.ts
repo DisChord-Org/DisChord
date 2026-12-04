@@ -27,6 +27,10 @@ import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
  * only when the list comes from a variable or parameter declared with a type, as an assignment to
  * one of its elements is: a list whose type was inferred stays free to change.
  *
+ * A call on an instance of a core library class to a method the table marks `checksArguments`
+ * (`mensaje.responder(...)`) has its arguments and their number checked against its parameters. The
+ * other instance methods are not checked.
+ *
  * Walks the tree with the same scopes as the earlier passes, so the types of the locals passed as
  * arguments are resolved.
  */
@@ -49,7 +53,7 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
      * @throws {DisChordError} If an argument's type or the argument count contradicts the signature.
      */
     private validate (call: CallNode<T, N>): void {
-        if (this.validateStatic(call) || this.validateListElements(call)) return;
+        if (this.validateStatic(call) || this.validateListElements(call) || this.validateCheckedMethod(call)) return;
 
         const resolved = this.resolve(call);
         const signature = resolved?.symbol.signature;
@@ -134,6 +138,35 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
 
         if (this.isHeldByAnnotated(callee.object)) {
             this.checkCoreLibArguments(call, resolved, param => param.receiverElement ? receiverType.element : undefined);
+        }
+
+        return true;
+    }
+
+    /**
+     * Checks a call to a core library instance method that asks for it (see `CoreLibMember.checksArguments`):
+     * the type of each argument and how many there are.
+     * @returns {boolean} `true` if the call is to one, so it is not looked up among the file's own declarations.
+     * @throws {DisChordError} If an argument does not fit, one is missing or there are too many.
+     * @private
+     */
+    private validateCheckedMethod (call: CallNode<T, N>): boolean {
+        const callee = call.object;
+        if (!isAccessNode(callee)) return false;
+
+        const receiverType = this.inferrer.infer(callee.object);
+        const found = receiverType ? this.context.coreLib.findInstanceMembers(receiverType, callee.property) : [];
+        if (found.length === 0 || !found.every(({ member }) => member.checksArguments)) return false;
+
+        const [ resolved ] = found;
+        const params: readonly CoreLibParameter[] = resolved.member.params ?? [];
+        const required = params.filter(param => !param.optional).length;
+
+        this.checkCoreLibArguments(call, resolved, param => param.type);
+
+        if (call.params.length < required || call.params.length > params.length) {
+            const expected = required === params.length ? `${required}` : `de ${required} a ${params.length}`;
+            this.fail(`'${resolved.qualifiedName}' espera ${expected} argumento(s) pero se le pasaron ${call.params.length}`, call);
         }
 
         return true;

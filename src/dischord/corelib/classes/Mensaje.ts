@@ -1,6 +1,6 @@
 import { OptionalTypes } from "./OptionalTypes";
 import { CoreLibClass } from "../../../chord/corelib/corelib.types";
-import { ArrayDataType, ClassDataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { ArrayDataType, ClassDataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../../../chord/model/DataType";
 import { PrimitiveType } from "../../../chord/model/types";
 import { DisChordClassesEnum } from "./DisChordClassesEnum";
 
@@ -8,11 +8,72 @@ import { DisChordClassesEnum } from "./DisChordClassesEnum";
  * Seyfert message data under Spanish names, for the message of an event or of a reply
  * (`Message` and `WebhookMessage`, which share `BaseMessage`). Like `Usuario`, patched at runtime
  * onto the real class (every member is `runtime`); `transpile` is the expression each getter reads.
- * `fecha` is left out (the language has no date type to give it), and so are the embeds and the methods.
+ * `fecha` is left out (the language has no date type to give it), and so are the embeds.
+ *
+ * Its methods are patched the same way: `transpile` is the Seyfert call each one makes, written over
+ * the names of its `params`. They are `async` and have their arguments checked.
  */
 export const mensajeClass: CoreLibClass = {
     receiver: ClassDataType.of(DisChordClassesEnum.Mensaje),
-    methods: {},
+    methods: {
+        borrar: {
+            transpile: 'delete(razon)',
+            returns: VoidDataType.Void,
+            runtime: true,
+            async: true,
+            checksArguments: true,
+            params: [
+                {
+                    name: 'razon',
+                    type: PrimitiveDataType.Texto,
+                    optional: true
+                }
+            ],
+            doc: 'Borra el mensaje. La razón queda en el registro de auditoría.'
+        },
+        editar: {
+            transpile: 'edit({ content: contenido })',
+            returns: ClassDataType.of(DisChordClassesEnum.Mensaje),
+            runtime: true,
+            async: true,
+            checksArguments: true,
+            params: [
+                {
+                    name: 'contenido',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
+            doc: 'Cambia el texto del mensaje (solo si es del bot).'
+        },
+        reaccionar: {
+            transpile: 'react(emoji)',
+            returns: VoidDataType.Void,
+            runtime: true,
+            async: true,
+            checksArguments: true,
+            params: [
+                {
+                    name: 'emoji',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
+            doc: 'Añade al mensaje una reacción del bot.'
+        },
+        responder: {
+            transpile: 'reply({ content: contenido })',
+            returns: ClassDataType.of(DisChordClassesEnum.Mensaje),
+            runtime: true,
+            async: true,
+            checksArguments: true,
+            params: [
+                {
+                    name: 'contenido',
+                    type: PrimitiveDataType.Texto
+                }
+            ],
+            doc: 'Responde al mensaje con un texto.'
+        }
+    },
     properties: {
         contenido: {
             transpile: 'content',

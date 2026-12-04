@@ -1,0 +1,3 @@
+funcion limpiar(m tipo Mensaje) {
+    m.borrar()
+}

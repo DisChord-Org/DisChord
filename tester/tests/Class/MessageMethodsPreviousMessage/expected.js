@@ -1,0 +1,11 @@
+import './lib/messageExtensions.js';
+
+import { createEvent, Embed, ActionRow, Button } from 'seyfert';
+
+export default createEvent({
+    data: { name: 'messageUpdate' },
+    async run([mensaje, mensajeAnterior], cliente) {
+        const ctx = { mensaje, cliente };
+        await mensajeAnterior.reaccionar('👀');
+    },
+});
