@@ -18,5 +18,5 @@ export class MessageChannelTypeTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "'mensaje' espera un valor de tipo 'texto' en 'canal', se recibió 'numero'";
+    public readonly expectedError: string = "'mensaje' espera un valor de tipo 'bdo|texto' en 'canal', se recibió 'numero'";
 }

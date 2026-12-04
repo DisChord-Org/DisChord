@@ -1,0 +1,12 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    enviar mensaje {
+        canal "123"
+        contenido "con la id"
+    }
+    enviar mensaje {
+        canal canal
+        contenido "con el canal"
+    }
+}

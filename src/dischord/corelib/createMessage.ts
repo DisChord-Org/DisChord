@@ -19,7 +19,8 @@ export const createMessageHelperName = 'createMessage';
  * The module exports `createMessage(channel, options, interactionContext, ctx, user)`. It sends to
  * the direct message of `user` (and to `channel` too, when both are given), else to `channel`, else
  * replies in the component interaction, the command or the message of the event it runs in, and
- * throws if there is none of those. A number as `options.content` is sent as its text. `ctx` carries the injected `cliente`, `contexto` and `mensaje`.
+ * throws if there is none of those. A number as `options.content` is sent as its text, and `channel` is an id or
+ * anything with one (a channel). `ctx` carries the injected `cliente`, `contexto` and `mensaje`.
  *
  * @type {SharedModule}
  */
@@ -29,19 +30,22 @@ export const createMessageModule: SharedModule = {
     export const ${createMessageHelperName} = async (channel, options, interactionContext, ctx, user) => {
         const { cliente, contexto, mensaje } = ctx || {};
 
+        // the route takes the id: a channel gives its own
+        const channelId = channel?.id ?? channel;
+
         // Discord takes a text: a number is sent as written
         if (typeof options.content === 'number') options.content = String(options.content);
 
         // if user (direct message), alongside the channel when both are given
         if (user) {
-            const sent = channel ? await cliente.messages.write(channel, options) : undefined;
+            const sent = channelId ? await cliente.messages.write(channelId, options) : undefined;
             const direct = await cliente.users.write(typeof user === 'string' ? user : user.id, options);
             return sent ?? direct;
         }
 
         // if channel
-        if (channel) {
-            return await cliente.messages.write(channel, options);
+        if (channelId) {
+            return await cliente.messages.write(channelId, options);
         }
 
         // if we're inside a component interaction
