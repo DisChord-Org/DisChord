@@ -10,10 +10,8 @@ import { CollectorSchema } from "../../tables/schemas";
  * `CollectorVisitor` reads to generate the collector — plus `alPulsarId`, which doesn't fit
  * `BDOSchema`'s "named fields" model (its value is a BDO whose keys are arbitrary button ids, not
  * a fixed set of fields a schema could describe) and stays a one-off check. `CollectorSchema`
- * itself declares no `required`/`mapping` fields today, so this is currently a no-op for those —
- * wired up anyway so a future constraint on `filtro`/`tiempo`/`alFinalizar` is enforced for free,
- * the same way `ButtonSchema`'s `emoji` or `EmbedFieldSchema`'s `descripcion`/`lineado` already are
- * (added straight to schemas the Analyzer already validates).
+ * declares no `required`/`mapping` fields, so what the schema catches is a key it does not take and
+ * a `tiempo` that is not a number.
  *
  * It also checks that each id in `alPulsarId` is the id of a button of the message the collector is
  * attached to (`recolector m`, with `m` a `var m es enviar mensaje {...}` of the same body), but only when

@@ -19,7 +19,7 @@ export const createMessageHelperName = 'createMessage';
  * The module exports `createMessage(channel, options, interactionContext, ctx, user)`. It sends to
  * the direct message of `user` (and to `channel` too, when both are given), else to `channel`, else
  * replies in the component interaction, the command or the message of the event it runs in, and
- * throws if there is none of those. `ctx` carries the injected `cliente`, `contexto` and `mensaje`.
+ * throws if there is none of those. A number as `options.content` is sent as its text. `ctx` carries the injected `cliente`, `contexto` and `mensaje`.
  *
  * @type {SharedModule}
  */
@@ -28,6 +28,9 @@ export const createMessageModule: SharedModule = {
     content: `
     export const ${createMessageHelperName} = async (channel, options, interactionContext, ctx, user) => {
         const { cliente, contexto, mensaje } = ctx || {};
+
+        // Discord takes a text: a number is sent as written
+        if (typeof options.content === 'number') options.content = String(options.content);
 
         // if user (direct message), alongside the channel when both are given
         if (user) {

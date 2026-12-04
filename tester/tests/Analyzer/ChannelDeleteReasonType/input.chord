@@ -1,0 +1,8 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    borrar canal {
+        canal "5"
+        razon 3
+    }
+}

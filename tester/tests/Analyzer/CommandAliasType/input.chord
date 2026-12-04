@@ -1,0 +1,4 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+    alias [ 1, 2 ]
+}

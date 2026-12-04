@@ -1,0 +1,9 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    crear canal {
+        nombre "a"
+        tipo "voz"
+        limiteUsuarios "10"
+    }
+}

@@ -1,0 +1,10 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    var m es enviar mensaje {
+        contenido "hola"
+    }
+    recolector m {
+        tiempo "30s"
+    }
+}

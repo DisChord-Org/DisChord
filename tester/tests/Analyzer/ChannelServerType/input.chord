@@ -1,0 +1,8 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    crear canal {
+        servidor 1
+        nombre "a"
+    }
+}

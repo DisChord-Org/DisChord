@@ -1,0 +1,7 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    var l es listar canales {
+        nombreContiene [ "a" ]
+    }
+}

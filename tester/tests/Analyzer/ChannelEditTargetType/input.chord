@@ -1,0 +1,8 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    editar canal {
+        canal 5
+        nombre "a"
+    }
+}

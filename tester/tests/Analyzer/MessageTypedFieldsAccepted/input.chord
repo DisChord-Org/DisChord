@@ -1,0 +1,46 @@
+nuevo boton Fijo {
+    id "fijo"
+    etiqueta "Fijo"
+    estilo "azul"
+    emoji { id "123" nombre "estrella" }
+}
+
+funcion filtrar(interaccion) {
+    devolver verdadero
+}
+
+nuevo comando Prueba {
+    descripcion "prueba"
+    nsfw falso
+    servidoresPermitidos []
+    alias [ "p", "pr" ]
+    opciones {
+        nota {
+            tipo "texto"
+            descripcion "una nota"
+            requerido falso
+        }
+        veces {
+            tipo "numero"
+            descripcion "cuantas"
+            requerido verdadero
+        }
+    }
+
+    var algo tipo cualquiera es 5
+    var marca es "b-{veces}"
+    var destino es "123"
+    var m es enviar mensaje {
+        contenido nota
+        canal destino
+        boton [ Fijo, { id marca etiqueta "{veces}" estilo "gris" emoji "🔥" }, { id algo etiqueta nota estilo "rojo" emoji contexto.emoji } ]
+        embed { titulo "a" campos [ { titulo "t" descripcion "d" lineado algo }, { titulo "u" descripcion "d" lineado verdadero } ] }
+    }
+    enviar mensaje {
+        contenido 5
+    }
+    recolector m {
+        tiempo algo
+        filtro filtrar
+    }
+}

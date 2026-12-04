@@ -1,0 +1,50 @@
+nuevo comando Canales {
+    descripcion "gestiona canales"
+    opciones {
+        motivo {
+            tipo "texto"
+            descripcion "el motivo"
+            requerido falso
+        }
+        sitio {
+            tipo "numero"
+            descripcion "la posicion"
+            requerido verdadero
+        }
+    }
+
+    var algo tipo cualquiera es verdadero
+    var padre es obtener canal {
+        id "123"
+    }
+    var porNombre es obtener canal {
+        nombre 2024
+        categoria padre
+    }
+    var lista es listar canales {
+        servidor contexto.guild
+        nombre "general"
+        nombreContiene 20
+        categoria canal.categoria
+    }
+    crear canal {
+        servidor contexto.guildId
+        nombre "sala-{sitio}"
+        tema canal.tema
+        nsfw algo
+        posicion sitio
+        modoLento canal.modoLento
+        categoria padre
+    }
+    editar canal {
+        canal porNombre
+        tipo "voz"
+        bitrate 64000
+        limiteUsuarios 10
+        razon motivo
+    }
+    borrar canal {
+        canal "123"
+        razon "limpieza de {motivo}"
+    }
+}

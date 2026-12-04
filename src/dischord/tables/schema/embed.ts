@@ -5,13 +5,13 @@ import { DisChordNode, DisChordNodeType } from "../../types";
 import { SchemaFields } from "./SchemaFields";
 
 /** An embed field entry (`campos [ { titulo "..." descripcion "..." lineado verdadero } ]`). Only
- * `titulo` is required; `descripcion`/`lineado` are plain optional pass-throughs. */
+ * `titulo` is required; `descripcion` (a text) and `lineado` (a boolean) are optional. */
 export const EmbedFieldSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'campo',
     fields: [
         SchemaFields.required('titulo', `El campo requiere una propiedad 'titulo'`, PrimitiveDataType.Texto),
         SchemaFields.value('descripcion', JSFallback.Empty, PrimitiveDataType.Texto),
-        SchemaFields.value('lineado', JSFallback.False)
+        SchemaFields.value('lineado', JSFallback.False, PrimitiveDataType.Booleano)
     ]
 };
 

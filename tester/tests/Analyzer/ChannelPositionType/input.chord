@@ -1,0 +1,8 @@
+nuevo comando Prueba {
+    descripcion "prueba"
+
+    crear canal {
+        nombre "a"
+        posicion "1"
+    }
+}

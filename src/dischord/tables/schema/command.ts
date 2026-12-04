@@ -3,9 +3,9 @@ import { BDOSchema, FieldKind, JSFallback, literalStringValue } from "../../../c
 import { ApplicationIntegrationType, DisChordNode, DisChordNodeType, InteractionContextType } from "../../types";
 import { ContextTypes, DisChordTypeMap, IgnoreCommandTypes, IntegrationTypes } from "../mappings";
 import { SchemaFields } from "./SchemaFields";
-import { PrimitiveDataType } from "../../../chord/model/DataType";
+import { ArrayDataType, PrimitiveDataType } from "../../../chord/model/DataType";
 
-/** `comando`'s own `opciones` entries: `miOpcion { tipo "texto" descripcion "..." requerido si }`. */
+/** `comando`'s own `opciones` entries: `miOpcion { tipo "texto" descripcion "..." requerido verdadero }`. */
 export function OptionSchema (
     optionName: string,
     entry: { blocks: Record<string, ASTNode<DisChordNodeType, DisChordNode>> }
@@ -25,17 +25,18 @@ export function OptionSchema (
                 unknownMessage: () => `Tipo de opción no reconocido en '${optionName}'`
             },
             SchemaFields.required('descripcion', `En la declaración de la opción tipo '${optionType}', se esperaba 'descripcion'.`, PrimitiveDataType.Texto),
-            SchemaFields.required('requerido', `En la declaración de la opción tipo '${optionType}', se esperaba 'requerido'.`)
+            SchemaFields.required('requerido', `En la declaración de la opción tipo '${optionType}', se esperaba 'requerido'.`, PrimitiveDataType.Booleano)
         ]
     };
 }
 
-/** `comando`'s own properties (its command flags and `opciones`). */
+/** `comando`'s own properties (its command flags and `opciones`). `servidoresPermitidos` and `alias` are
+ * lists of texts: Seyfert walks the ids of `guildId` one by one, so a single id would be read letter by letter. */
 export const CommandSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'comando',
     fields: [
         SchemaFields.required('descripcion', `Se requiere descripción para el comando`, PrimitiveDataType.Texto),
-        SchemaFields.value('nsfw', JSFallback.False),
+        SchemaFields.value('nsfw', JSFallback.False, PrimitiveDataType.Booleano),
         {
             key: 'integraciones',
             kind: FieldKind.MappedList,
@@ -52,7 +53,7 @@ export const CommandSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
             invalidMessage: `El campo 'contextos' debe ser una lista de opciones`,
             unknownMessage: () => `En los contextos solo se puede especificar: ${Object.keys(ContextTypes).join(' / ')}`
         },
-        SchemaFields.value('servidoresPermitidos', JSFallback.Undefined),
+        SchemaFields.value('servidoresPermitidos', JSFallback.Undefined, ArrayDataType.of(PrimitiveDataType.Texto)),
         {
             key: 'ignorar',
             kind: FieldKind.MappedLiteral,
@@ -65,7 +66,8 @@ export const CommandSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
             key: 'alias',
             kind: FieldKind.List,
             default: JSFallback.Undefined,
-            invalidMessage: `Los alias deben ser una LISTA con valores tipo TEXTO`
+            invalidMessage: `Los alias deben ser una LISTA con valores tipo TEXTO`,
+            type: ArrayDataType.of(PrimitiveDataType.Texto)
         }
     ],
     nested: [
