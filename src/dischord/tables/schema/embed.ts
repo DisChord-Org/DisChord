@@ -4,13 +4,13 @@ import { EmbedColors } from "../mappings";
 import { DisChordNode, DisChordNodeType } from "../../types";
 import { SchemaFields } from "./SchemaFields";
 
-/** An embed field entry (`campos [ { titulo "..." descripcion "..." lineado verdadero } ]`). Only
- * `titulo` is required; `descripcion` (a text) and `lineado` (a boolean) are optional. */
+/** An embed field entry (`campos [ { titulo "..." descripcion "..." lineado verdadero } ]`). `titulo`
+ * and `descripcion` are required, as Discord takes no field without a name and a value; `lineado` is optional. */
 export const EmbedFieldSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'campo',
     fields: [
         SchemaFields.required('titulo', `El campo requiere una propiedad 'titulo'`, PrimitiveDataType.Texto),
-        SchemaFields.value('descripcion', JSFallback.Empty, PrimitiveDataType.Texto),
+        SchemaFields.required('descripcion', `El campo requiere una propiedad 'descripcion'`, PrimitiveDataType.Texto),
         SchemaFields.value('lineado', JSFallback.False, PrimitiveDataType.Booleano)
     ]
 };

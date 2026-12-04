@@ -2,6 +2,6 @@ nuevo comando Prueba {
     descripcion "prueba"
 
     enviar mensaje {
-        embed { titulo "a" campos [ { titulo "t" lineado 1 } ] }
+        embed { titulo "a" campos [ { titulo "t" descripcion "d" lineado 1 } ] }
     }
 }
