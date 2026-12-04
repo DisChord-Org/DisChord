@@ -155,7 +155,7 @@ export default class EmbedVisitor extends SubGenerator<DisChordNodeType, DisChor
         const resolver = VisitorHelpers.resolverFor(this.parent);
         const resolved = resolver.resolve(author.type === TokenType.BDO ? author as DisChordODBNode : { blocks: {} } as DisChordODBNode, EmbedAuthorSchema);
 
-        return `.setAuthor({ text: ${resolved['nombre']}, iconUrl: ${resolved['icono']} })`;
+        return `.setAuthor({ name: ${resolved['nombre']}, iconUrl: ${resolved['icono']} })`;
     }
 
     /**

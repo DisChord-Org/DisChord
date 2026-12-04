@@ -58,7 +58,7 @@ export default class PruebaCommand extends Command {
                     new Embed()
                         .setColor('Green')
 
-                        .setAuthor({ text: usuario.username, iconUrl: undefined })
+                        .setAuthor({ name: usuario.username, iconUrl: undefined })
 
                         .setTimestamp(),
                 ],

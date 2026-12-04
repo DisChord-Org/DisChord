@@ -28,7 +28,7 @@ export default class PruebaCommand extends Command {
                     new Embed()
 
                         .setTitle('Hola')
-                        .setAuthor({ text: 'Yo', iconUrl: 'https://x.y/i.png' })
+                        .setAuthor({ name: 'Yo', iconUrl: 'https://x.y/i.png' })
 
                         .setTimestamp(),
                 ],
@@ -40,6 +40,6 @@ export default class PruebaCommand extends Command {
 }
 new Embed()
 
-    .setAuthor({ text: usuario.username, iconUrl: undefined })
+    .setAuthor({ name: usuario.username, iconUrl: undefined })
 
     .setTimestamp();
