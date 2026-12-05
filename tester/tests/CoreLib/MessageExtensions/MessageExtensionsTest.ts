@@ -10,7 +10,7 @@ import { messageExtensionsModule, messagePropertyNames } from "../../../../src/d
  * @class MessageExtensionsTest
  * @description Runs the shared module that gives messages their Spanish properties (`contenido`,
  * `autor`...) and methods (`borrar`, `responder`...) against a stand-in for Seyfert's `BaseMessage`, since `seyfert` is not installed in this
- * repository, and checks that none of those names is a member the core library already gives a value
+ * repository; the stand-in has no `reply`, like a `WebhookMessage`, so `responder` has to work without it, and checks that none of those names is a member the core library already gives a value
  * (a lookup by name on a receiver of unknown type would rewrite it).
  */
 export class MessageExtensionsTest extends Test {
@@ -46,7 +46,6 @@ export class MessageExtensionsTest extends Test {
                     delete (reason) { return ['delete', reason]; }
                     edit (body) { return ['edit', body]; }
                     react (emoji) { return ['react', emoji]; }
-                    reply (body) { return ['reply', body]; }
                 }
             `);
 
@@ -56,8 +55,9 @@ export class MessageExtensionsTest extends Test {
 
             const { BaseMessage } = await import(pathToFileURL(path.join(stub, 'index.js')).href);
             const author = { username: 'ana' };
+            const client = { messages: { write: (channelId: string, body: unknown) => ['write', channelId, body] } };
             const message: any = new BaseMessage({
-                content: 'hola', author, member: { nick: 'a' }, channelId: '5', guildId: 'G',
+                client, id: '1', content: 'hola', author, member: { nick: 'a' }, channelId: '5', guildId: 'G',
                 url: 'https://discord.com/channels/G/5/1', pinned: true,
                 attachments: [ { url: 'u1' }, { url: 'u2' } ], mentions: { users: [ author ] }
             });
@@ -74,7 +74,11 @@ export class MessageExtensionsTest extends Test {
             this.expectEqual(JSON.stringify(message.borrar('spam')), '["delete","spam"]', 'borrar');
             this.expectEqual(JSON.stringify(message.editar('a')), '["edit",{"content":"a"}]', 'editar');
             this.expectEqual(JSON.stringify(message.reaccionar('x')), '["react","x"]', 'reaccionar');
-            this.expectEqual(JSON.stringify(message.responder('b')), '["reply",{"content":"b"}]', 'responder');
+            this.expectEqual(
+                JSON.stringify(message.responder('b')),
+                '["write","5",{"content":"b","message_reference":{"message_id":"1","channel_id":"5","guild_id":"G"}}]',
+                'responder'
+            );
         } finally {
             fs.rmSync(directory, { recursive: true, force: true });
         }

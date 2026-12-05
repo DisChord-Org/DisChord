@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, LoopNode, PrimitiveType, TokenType } from "../model/types";
+import { ASTNode, BaseNode, LoopNode, PrimitiveType } from "../model/types";
 import { isRangeCall } from "../ast.guards";
 import { ArrayDataType, DataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../model/DataType";
 import type { CompilationContext } from "../model/CompilationContext";
@@ -24,10 +24,13 @@ import { NoUnaryInferrer } from "./inferrers/NoUnaryInferrer";
  * `if`-chain, so a new inferrable node shape is a new `SubInferrer` subclass registered here,
  * instead of another branch added to that rule.
  *
- * Dispatch is a lookup in a `Map` by `triggerToken` (built once), and each `SubInferrer` is created once and
+ * Dispatch is a lookup by `triggerToken`, and each `SubInferrer` is created once and
  * reused: they keep no state, so the same instance serves every node. Nothing is cached per node: the
  * `dataType` of a symbol changes between passes (`ResolveVariableTypesRule`), so an inference made before
  * may not hold later. A context has one `TypeInferrer` shared by all its rules (`CompilationContext.inferrer`).
+ *
+ * A dialect with node shapes of its own (the Discord layer) extends it and overrides {@link subInferrers}
+ * to add its own `SubInferrer`s to these.
  * @template {string} T - Extensible token type string vector.
  * @template {BaseNode<T>} N - Extensible abstract syntax tree node layout.
  */
@@ -47,7 +50,7 @@ export class TypeInferrer<T extends string, N extends BaseNode<T>> {
      * @private
      * @static
      */
-    private static readonly SubInferrers: SubInferrerClass<TokenType, BaseNode<TokenType>>[] = [
+    private static readonly SubInferrers = [
         LiteralInferrer, IdentifierInferrer, BinaryExpressionInferrer,
         ListInferrer, CallInferrer, AccessInferrer,
         NewInferrer, BDOInferrer, ThisInferrer,
@@ -55,10 +58,13 @@ export class TypeInferrer<T extends string, N extends BaseNode<T>> {
         UnaryInferrer, NoUnaryInferrer
     ];
 
-    /** The `SubInferrer` class of each node type. */
-    private static readonly byToken = new Map<string, SubInferrerClass<TokenType, BaseNode<TokenType>>>(
-        TypeInferrer.SubInferrers.filter(cls => cls.triggerToken !== undefined).map(cls => [ cls.triggerToken as string, cls ])
-    );
+    /**
+     * The `SubInferrer`s this inferrer dispatches to. A dialect overrides it to add its own.
+     * @protected
+     */
+    protected get subInferrers (): SubInferrerClass<T, N>[] {
+        return TypeInferrer.SubInferrers;
+    }
 
     /**
      * Infers `node`'s `DataType`, recursively (a `SubInferrer` may call back into this method for
@@ -71,10 +77,10 @@ export class TypeInferrer<T extends string, N extends BaseNode<T>> {
         let inferrer = this.instances.get(node.type);
 
         if (!inferrer) {
-            const InferrerClass = TypeInferrer.byToken.get(node.type);
+            const InferrerClass = this.subInferrers.find(cls => cls.triggerToken === node.type);
             if (!InferrerClass) return undefined;
 
-            inferrer = new (InferrerClass as unknown as SubInferrerClass<T, N>)(this);
+            inferrer = new InferrerClass(this);
             this.instances.set(node.type, inferrer);
         }
 

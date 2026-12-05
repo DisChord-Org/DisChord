@@ -2,7 +2,7 @@ import type { Directory } from '../utils/Directory';
 import { SymbolTable } from '../chord/model/SymbolsTable';
 import { KeyWords } from '../chord/KeywordsManager';
 import { CodeProvider } from '../chord/CodeProvider';
-import { TypeInferrer } from '../chord/Analyzer/TypeInferrer';
+import { DisChordTypeInferrer } from '../dischord/Analyzer/DisChordTypeInferrer';
 import type { CompilationContext } from '../chord/model/CompilationContext';
 import type { DisChordNodeType } from '../dischord/types';
 import { disChordCoreLibUtils, disChordCoreLibDispatch } from '../dischord/corelib';
@@ -10,7 +10,7 @@ import { disChordCoreLibUtils, disChordCoreLibDispatch } from '../dischord/corel
 type DisChordContext = CompilationContext<DisChordNodeType>;
 
 /**
- * The DisChord compilation context: empty tables over the DisChord core library.
+ * The DisChord compilation context: empty tables over the DisChord core library, and its type inferrer.
  * The one place that builds it, for the compiler and for the tests that run its phases by hand.
  * The grammar is not registered here, nor is any code loaded: each caller does that.
  *
@@ -42,7 +42,7 @@ export class DisChordCompilationContext {
             coreLib: disChordCoreLibUtils,
             coreLibDispatch: disChordCoreLibDispatch,
             get inferrer () {
-                return inferrer ??= new TypeInferrer(context);
+                return inferrer ??= new DisChordTypeInferrer(context);
             }
         };
 

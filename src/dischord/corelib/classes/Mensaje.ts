@@ -10,8 +10,10 @@ import { DisChordClassesEnum } from "./DisChordClassesEnum";
  * onto the real class (every member is `runtime`); `transpile` is the expression each getter reads.
  * `fecha` is left out (the language has no date type to give it), and so are the embeds.
  *
- * Its methods are patched the same way: `transpile` is the Seyfert call each one makes, written over
- * the names of its `params`. They are `async` and have their arguments checked.
+ * Its methods are patched the same way: `transpile` is the Seyfert call each one makes on the message,
+ * written over the names of its `params`. They are `async` and have their arguments checked. `responder`
+ * writes to the channel with a reference to the message, as `Message.reply` does, since a
+ * `WebhookMessage` (what a slash command sends) has no `reply`.
  */
 export const mensajeClass: CoreLibClass = {
     receiver: ClassDataType.of(DisChordClassesEnum.Mensaje),
@@ -60,7 +62,7 @@ export const mensajeClass: CoreLibClass = {
             doc: 'Añade al mensaje una reacción del bot.'
         },
         responder: {
-            transpile: 'reply({ content: contenido })',
+            transpile: 'client.messages.write(this.channelId, { content: contenido, message_reference: { message_id: this.id, channel_id: this.channelId, guild_id: this.guildId } })',
             returns: ClassDataType.of(DisChordClassesEnum.Mensaje),
             runtime: true,
             async: true,

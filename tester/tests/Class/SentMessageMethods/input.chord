@@ -1,0 +1,13 @@
+nuevo comando Avisar {
+    descripcion "envía un aviso y lo cambia"
+
+    var aviso es enviar mensaje {
+        contenido "aviso"
+    }
+    aviso.reaccionar("👀")
+    aviso.editar("aviso leído")
+    var respuesta es aviso.responder("gracias")
+    imprimir(aviso.id)
+    respuesta.borrar()
+    aviso.borrar("ya no hace falta")
+}
