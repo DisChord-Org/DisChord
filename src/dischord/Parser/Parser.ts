@@ -91,7 +91,7 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
      * `<word> <word> {` shape both unreserved forms share.
      */
     private isBlockAfterTwoWords (): boolean {
-        return this.peek(this.cursor + 2)?.type === TokenType.L_BRACE;
+        return this.stream.peek(this.stream.cursor + 2)?.type === TokenType.L_BRACE;
     }
 
     /**
@@ -109,10 +109,10 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
      * tokens don't match the shape or don't match any registered keyword (nothing is consumed).
      */
     private tryParseUnreservedComponentDeclaration (registrations: { keyword: string; ParserClass: SubParserClass<DisChordNodeType, DisChordNode> }[]): DisChordASTNode | null {
-        const token = this.peek();
+        const token = this.stream.peek();
 
         const isDeclarationShape = token.type === TokenType.IDENTIFICADOR
-            && this.peek('next').type === TokenType.IDENTIFICADOR
+            && this.stream.peek('next').type === TokenType.IDENTIFICADOR
             && this.isBlockAfterTwoWords();
 
         if (!isDeclarationShape) return null;
@@ -120,7 +120,7 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
         const registration = registrations.find(r => r.keyword === token.value);
         if (!registration) return null;
 
-        this.consume(TokenType.IDENTIFICADOR);
+        this.stream.consume(TokenType.IDENTIFICADOR);
         return new registration.ParserClass(this).parse();
     }
 
@@ -139,13 +139,13 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
      * match the shape or any registered row (nothing is consumed).
      */
     private tryParseUnreservedAction (registrations: { verbs: string[]; object: string; ParserClass: SubParserClass<DisChordNodeType, DisChordNode> }[]): DisChordASTNode | null {
-        const verb = this.peek();
-        const object = this.peek('next');
+        const verb = this.stream.peek();
+        const object = this.stream.peek('next');
 
         const isActionShape = verb.type === TokenType.IDENTIFICADOR
             && object.type === TokenType.IDENTIFICADOR
             && this.isBlockAfterTwoWords()
-            && this.peek('prev').type !== TokenType.Nuevo;
+            && this.stream.peek('prev').type !== TokenType.Nuevo;
 
         if (!isActionShape) return null;
 
@@ -162,7 +162,7 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
      * @returns The generated ASTNode or null if no match is found.
      */
     override parseCustomStatement(): DisChordASTNode | null {
-        const token = this.peek();
+        const token = this.stream.peek();
 
         const componentDeclaration = this.tryParseUnreservedComponentDeclaration(UnreservedComponentDeclarations);
         if (componentDeclaration) return componentDeclaration;

@@ -23,8 +23,8 @@ import { ErrorLevel } from "../../../../errors/types";
  * node at all, it's compile-time metadata that only ever lives on `VariableNode.dataType`, never
  * visited on its own. Forcing that mismatch through `SubParser` (and the `get()`/`triggerToken`
  * registry built for tree-shaped grammar rules) would mean lying about what this class produces;
- * instead it's a plain helper holding a `Parser` reference, calling the same public
- * `consume`/`peek`/`match` a `SubParser` would otherwise just be proxying.
+ * instead it's a plain helper holding a `Parser` reference, calling `consume`/`peek`/`match` on its
+ * public `stream`, which a `SubParser` would otherwise just be proxying.
  *
  * The type name isn't a reserved keyword (unlike `tipo` itself, already reserved for the `tipo x`
  * "typeof" operator) — `texto`/`numero`/... stay valid identifiers elsewhere (e.g. a BDO property
@@ -53,10 +53,18 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
     private readonly primitiveTypeNames: readonly PrimitiveTypeName[] = Object.values(PrimitiveType);
 
     /**
-     * @param parser - Reference to the main Parser orchestrator (its token-stream primitives are
-     * public, so this needs no `SubParser` proxy to reach them).
+     * @param parser - Reference to the main Parser orchestrator (its token `stream` is
+     * public, so this needs no `SubParser` proxy to reach it).
      */
     constructor (private readonly parser: Parser<T, N>) {}
+
+    /**
+     * The token stream of the parser.
+     * @private
+     */
+    private get stream () {
+        return this.parser.stream;
+    }
 
     /**
      * Entry point. Consumes `tipo` and its annotation if present; does nothing (and consumes
@@ -66,7 +74,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
      * @throws {ChordError} See {@link parseType}.
      */
     public parse (): DataType | undefined {
-        if (!this.parser.match(TokenType.TIPO)) return undefined;
+        if (!this.stream.match(TokenType.TIPO)) return undefined;
 
         return this.parseType();
     }
@@ -90,18 +98,18 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
      * @private
      */
     private parseTupleElements (): DataType[] {
-        this.parser.consume(TokenType.L_SQUARE);
+        this.stream.consume(TokenType.L_SQUARE);
 
-        if (this.parser.peek().type === TokenType.R_SQUARE) throw new ChordError({
+        if (this.stream.peek().type === TokenType.R_SQUARE) throw new ChordError({
             phase: ErrorLevel.Parser,
             message: `Una tupla necesita al menos un tipo: 'tipo [<tipo>, ...]'`,
-            location: this.parser.peek().location
+            location: this.stream.peek().location
         });
 
         const elements: DataType[] = [ this.parseUnion(false) ];
-        while (this.parser.match(TokenType.COMA)) elements.push(this.parseUnion(false));
+        while (this.stream.match(TokenType.COMA)) elements.push(this.parseUnion(false));
 
-        this.parser.consume(TokenType.R_SQUARE, `Se esperaba ']' para cerrar la tupla`);
+        this.stream.consume(TokenType.R_SQUARE, `Se esperaba ']' para cerrar la tupla`);
         return elements;
     }
 
@@ -119,7 +127,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
     private parseUnion (inGroup: boolean): DataType {
         const members: DataType[] = [ this.parseMember(inGroup) ];
 
-        while (this.parser.match(TokenType.PIPE)) members.push(this.parseMember(inGroup));
+        while (this.stream.match(TokenType.PIPE)) members.push(this.parseMember(inGroup));
 
         const union = UnionDataType.ofTypes(members);
         if (inGroup || !this.peekArraySuffix()) return union;
@@ -127,15 +135,15 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
         if (members.length > 1) throw new ChordError({
             phase: ErrorLevel.Parser,
             message: `Una unión de tipos usada como array debe ir entre paréntesis: (${union.format()})[]`,
-            location: this.parser.peek().location
+            location: this.stream.peek().location
         });
 
         const array = this.consumeArraySuffixes(union);
 
-        if (this.parser.peek().type === TokenType.PIPE) {
-            const location = this.parser.peek().location;
+        if (this.stream.peek().type === TokenType.PIPE) {
+            const location = this.stream.peek().location;
             const rest: DataType[] = [];
-            while (this.parser.match(TokenType.PIPE)) rest.push(this.parseMember(false));
+            while (this.stream.match(TokenType.PIPE)) rest.push(this.parseMember(false));
 
             throw new ChordError({
                 phase: ErrorLevel.Parser,
@@ -163,15 +171,15 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
     }
 
     private parseMemberBase (): DataType {
-        if (this.parser.match(TokenType.L_PAREN)) {
+        if (this.stream.match(TokenType.L_PAREN)) {
             const grouped = this.parseUnion(true);
-            this.parser.consume(TokenType.R_PAREN, `Se esperaba ')' para cerrar la unión de tipos`);
+            this.stream.consume(TokenType.R_PAREN, `Se esperaba ')' para cerrar la unión de tipos`);
             return grouped;
         }
 
-        if (this.parser.peek().type === TokenType.L_SQUARE) return TupleDataType.of(this.parseTupleElements());
+        if (this.stream.peek().type === TokenType.L_SQUARE) return TupleDataType.of(this.parseTupleElements());
 
-        const token = this.parser.consume(
+        const token = this.stream.consume(
             [ TokenType.IDENTIFICADOR, TokenType.Indefinido ],
             `Se esperaba un tipo válido después de 'tipo' (${this.parser.CoreLib.annotableTypeNames()})`
         );
@@ -190,7 +198,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
 
     /** Whether the upcoming tokens are an empty `[]` array-suffix, without consuming them. */
     private peekArraySuffix (): boolean {
-        return this.parser.peek().type === TokenType.L_SQUARE && this.parser.peek('next').type === TokenType.R_SQUARE;
+        return this.stream.peek().type === TokenType.L_SQUARE && this.stream.peek('next').type === TokenType.R_SQUARE;
     }
 
     /** Wraps `type` in one array per `[]` that follows it. */
@@ -198,8 +206,8 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
         let result = type;
 
         while (this.peekArraySuffix()) {
-            this.parser.consume(TokenType.L_SQUARE);
-            this.parser.consume(TokenType.R_SQUARE);
+            this.stream.consume(TokenType.L_SQUARE);
+            this.stream.consume(TokenType.R_SQUARE);
             result = ArrayDataType.of(result);
         }
 

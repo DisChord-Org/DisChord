@@ -1,7 +1,7 @@
 import { TokenStream } from "./TokenStream";
 import { ChordError } from "../../errors/ChordError";
 import { ErrorLevel } from "../../errors/types";
-import { ASTNode, Token, TokenType, BaseNode, PeekType, Location, TokenTypeUnion } from "../model/types";
+import { ASTNode, Token, TokenType, BaseNode, Location, TokenTypeUnion } from "../model/types";
 
 import { CompilationContext } from "../model/CompilationContext";
 import { DeclarationLog } from "../model/DeclarationLog";
@@ -39,7 +39,7 @@ import { FunctionParser } from "./Grammar/StatementParser/FunctionParser";
 
 /**
  * Core parsing orchestrator for the DisChord transpile engine.
- * Responsabilities include token stream navigation, registry and routing of granular grammatical sub-parsers,
+ * Responsabilities include owning the token stream, registry and routing of granular grammatical sub-parsers,
  * error boundary management with user-friendly diagnostics, and AST generation.
  *
  * @class Parser
@@ -72,8 +72,13 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      */
     public readonly decorators: DecoratorProcessor = new DecoratorProcessor();
     
-    /** The tokens being parsed and the cursor over them. */
-    private readonly stream: TokenStream<T>;
+    /**
+     * The tokens being parsed and the cursor over them. Public because the sub-parsers and the
+     * type-annotation parser read and consume their tokens through it.
+     * @public
+     * @readonly
+     */
+    public readonly stream: TokenStream<T>;
 
     /**
      * Creates an instance of the Parser orchestrator.
@@ -164,8 +169,8 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      * @returns {ASTNode<T, N>[]} The collection of parsed Abstract Syntax Tree root nodes.
      */
     public parse(): ASTNode<T, N>[] {
-        while (!this.isAtEnd()) {
-            this.topLevelStart = this.cursor;
+        while (!this.stream.isAtEnd()) {
+            this.topLevelStart = this.stream.cursor;
             const node: ASTNode<T, N> = this.parseStatement();
             if (node) this.nodes.push(node);
         }
@@ -183,12 +188,12 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      * @throws {ChordError} If it sits inside a function, a class, a block...
      */
     public requireTopLevel (construct: string): void {
-        if (this.cursor - this.topLevelStart <= 1) return;
+        if (this.stream.cursor - this.topLevelStart <= 1) return;
 
         throw new ChordError({
             phase: ErrorLevel.Parser,
             message: `'${construct}' solo puede declararse en el nivel superior del archivo, no dentro de una función, una clase u otro bloque`,
-            location: this.peek().location
+            location: this.stream.peek().location
         });
     }
 
@@ -210,36 +215,6 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      */
     public get CoreLib (): CoreLibUtils {
         return this.context.coreLib;
-    }
-
-    /** Inserts a token into the stream ahead of the cursor, to close with a separator an entry the grammar would otherwise run on into the next one. */
-    public insertToken (index: number, token: Token<T>): void {
-        this.stream.insertToken(index, token);
-    }
-
-    /** The current index of the cursor over the token stream. */
-    public get cursor (): number {
-        return this.stream.cursor;
-    }
-
-    /** Looks at a token relative to the cursor without consuming it. */
-    public peek(type: PeekType = 'this'): Token<T> {
-        return this.stream.peek(type);
-    }
-
-    /** Whether the cursor has reached the end of the token stream. */
-    public isAtEnd (): boolean {
-        return this.stream.isAtEnd();
-    }
-
-    /** Consumes the current token and returns true if it is one of the given types. */
-    public match(types: string | string[]): boolean {
-        return this.stream.match(types);
-    }
-
-    /** Consumes the expected token, or throws a diagnostic with a hint if the current one is another. */
-    public consume(expectedTypes: string | string[], message?: string): Token<T> {
-        return this.stream.consume(expectedTypes, message);
     }
 
     /**

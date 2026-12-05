@@ -26,7 +26,7 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
      * Advances the token pointer if the type matches.
      */
     protected consume(expectedTypes: string | string[], message?: string) {
-        return this.parent.consume(expectedTypes, message);
+        return this.parent.stream.consume(expectedTypes, message);
     }
 
     /**
@@ -54,7 +54,7 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
      * @returns The current token without consuming it.
      */
     protected peek(type: PeekType = 'this'): Token<T> {
-        return this.parent.peek(type);
+        return this.parent.stream.peek(type);
     }
 
     /**
@@ -125,15 +125,15 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
     }
 
     public get cursor (): number {
-        return this.parent.cursor;
+        return this.parent.stream.cursor;
     }
 
     public isAtEnd (): boolean {
-        return this.parent.isAtEnd();
+        return this.parent.stream.isAtEnd();
     }
 
     public match(types: string | string[]): boolean {
-        return this.parent.match(types);
+        return this.parent.stream.match(types);
     }
 }
 

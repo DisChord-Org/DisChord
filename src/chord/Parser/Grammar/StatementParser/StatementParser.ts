@@ -55,7 +55,7 @@ export class StatementParser<T extends string, N extends BaseNode<T>> extends Su
         // Handle special case for constructor detection within class context
         if (token.type === TokenType.IDENTIFICADOR) {
             if (classContext && token.value === classContext) {
-                const nextToken = this.parent.peek('next');
+                const nextToken = this.peek('next');
                 if (nextToken && nextToken.type === TokenType.L_PAREN) {
                     return this.parent.get(FunctionParser)
                         .setConstructor(true)
