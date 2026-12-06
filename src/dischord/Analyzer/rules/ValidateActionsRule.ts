@@ -78,7 +78,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
         }
 
         const scope: ActionCheckScope = {
-            body: DiscordActions.bodyFields(spec.schema).flatMap(field => fieldKeys(field.key)),
+            get body () { return DiscordActions.bodyFields(spec.schema).flatMap(field => fieldKeys(field.key)); },
             infer: value => this.inferrer.infer(value)
         };
 

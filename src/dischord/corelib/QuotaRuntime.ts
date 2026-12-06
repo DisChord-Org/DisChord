@@ -1,3 +1,6 @@
+import { ActionFamily } from "../types";
+import { DiscordActions } from "../tables/actions";
+
 /**
  * The JavaScript source of the quota barrier that the `channels` and `moderation` runtime modules
  * share: how many servers the bot is in decides the tier, the tier decides the allowance, and every
@@ -11,14 +14,27 @@
  */
 export class QuotaRuntime {
     /**
-     * @param {number} windowMinutes The length of the window, for the message of the refusal.
+     * @param {ActionFamily} family The family whose runtime module embeds the quota.
+     * @returns {string} The `WINDOW_MS`, `BASE_QUOTA` and `MAX_TIER` declarations the barrier reads, from the
+     * family and the quotas of its rows, indented to sit inside the module.
+     */
+    public static renderConstants (family: ActionFamily): string {
+        const { quotaWindowMinutes, quotaMaxTier } = DiscordActions.families[family];
+
+        return `    const WINDOW_MS = ${quotaWindowMinutes} * 60 * 1000;
+    const BASE_QUOTA = ${JSON.stringify(DiscordActions.quotaOf(family))};
+    const MAX_TIER = ${quotaMaxTier};`;
+    }
+
+    /**
+     * @param {ActionFamily} family The family whose runtime module embeds the barrier: its window is the one the refusal names.
      * @param {(limitMessage: string) => string} refuse Builds the statement that refuses the action. It
      * receives the text of the refusal as the inside of a JavaScript string literal, which refers to
      * `allowance`, and must end the statement with its own `;`.
      * @returns {string} The `tierOf` and `consumeQuota` declarations, indented to sit inside the module.
      */
-    public static render (windowMinutes: number, refuse: (limitMessage: string) => string): string {
-        const limitMessage = `Se alcanzó el límite de seguridad de " + allowance + " acciones de este tipo cada ${windowMinutes} minutos en este servidor.`;
+    public static render (family: ActionFamily, refuse: (limitMessage: string) => string): string {
+        const limitMessage = `Se alcanzó el límite de seguridad de " + allowance + " acciones de este tipo cada ${DiscordActions.families[family].quotaWindowMinutes} minutos en este servidor.`;
 
         return `    // one order of magnitude of servers doubles the allowance, up to MAX_TIER
     const tierOf = async (cliente) => {

@@ -52,9 +52,7 @@ export const moderationModule: SharedModule = {
      * behaviour, declare it in the .chord file instead.
      */
 
-    const WINDOW_MS = ${DiscordActions.families[ActionFamily.Moderacion].quotaWindowMinutes} * 60 * 1000;
-    const BASE_QUOTA = ${JSON.stringify(DiscordActions.quotaOf(ActionFamily.Moderacion))};
-    const MAX_TIER = ${DiscordActions.families[ActionFamily.Moderacion].quotaMaxTier};
+${QuotaRuntime.renderConstants(ActionFamily.Moderacion)}
     const DELETE_SECONDS = ${JSON.stringify(BanDeleteMessageSeconds)};
 
     const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(ActionFamily.Moderacion))};
@@ -125,7 +123,7 @@ ${ContextRuntime.renderContextGuild(message => `fail(action, "${message}");`)}
 
 ${ContextRuntime.renderReason()}
 
-${QuotaRuntime.render(DiscordActions.families[ActionFamily.Moderacion].quotaWindowMinutes, limit => `fail(action, "${limit}");`)}
+${QuotaRuntime.render(ActionFamily.Moderacion, limit => `fail(action, "${limit}");`)}
 
     // the bot, the owner and whoever ran the command can never be the target
     const requireAllowedTarget = async (cliente, guildId, targetId, invoker, action) => {

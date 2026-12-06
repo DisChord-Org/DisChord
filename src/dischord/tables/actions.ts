@@ -24,15 +24,16 @@ import { ActionChecks } from "./actionChecks";
  *     not name one, its `result` if it gives something back, and its `checks` (new ones go in
  *     `ActionChecks`, `tables/actionChecks.ts`).
  *  4. `corelib/<module of the family>.ts`: its helper, `export const ${row.helper}`, with the barriers
- *     of the family and `consumeQuota` if it writes. Its phrase, quota and permission reach the module
- *     from the row.
+ *     of the family and `consumeQuota` if it writes (a read of the channels goes in `ChannelReadRuntime.ts`,
+ *     which `channels.ts` embeds). Its phrase, quota and permission reach the module from the row.
  *  If it would set off an event it runs in, also its entry in `EventSelfTriggers` (`tables/mappings/events.ts`).
  *
  * Adding a family (5 files and 2 new ones): its key in `ActionFamily` and its actions
  * (`types/actions.ts`); its entry in `families` and its rows (here); a new schema file and its line in
- * `tables/schemas.ts`; a new runtime module in `corelib/` that embeds `phrasesOf`, `quotaOf` and,
- * if its actions name their own permission, `permissionsOf` (with `QuotaRuntime` and `ContextRuntime`),
- * exported from `corelib/index.ts`; and that module in `RequiresActionHelpersRule.modules`, which
+ * `tables/schemas.ts`; a new runtime module in `corelib/` that embeds `phrasesOf` and the quota
+ * (`QuotaRuntime.renderConstants` and `render`, with `ContextRuntime`) and, if its actions name their own
+ * permission, `permissionsOf`, or, if the family names one, `families[F].permission` written by hand
+ * as `channels.ts` does, exported from `corelib/index.ts`; and that module in `RequiresActionHelpersRule.modules`, which
  * cannot live here because the modules read this table. A new kind of `result` (a role) is more: a
  * value of `ActionResult`, a method like `yieldsChannels`, the rule that imports its extensions and
  * `ActionTableTest.checkResult`, which only knows channels.

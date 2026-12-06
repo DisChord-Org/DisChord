@@ -51,9 +51,7 @@ export const channelsModule: SharedModule = {
      * behaviour, declare it in the .chord file instead.
      */
 
-    const WINDOW_MS = ${DiscordActions.families[ActionFamily.Canal].quotaWindowMinutes} * 60 * 1000;
-    const BASE_QUOTA = ${JSON.stringify(DiscordActions.quotaOf(ActionFamily.Canal))};
-    const MAX_TIER = ${DiscordActions.families[ActionFamily.Canal].quotaMaxTier};
+${QuotaRuntime.renderConstants(ActionFamily.Canal)}
 
     const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(ActionFamily.Canal))};
 
@@ -111,7 +109,7 @@ ${ContextRuntime.renderReason()}
         }
     };
 
-${QuotaRuntime.render(DiscordActions.families[ActionFamily.Canal].quotaWindowMinutes, limit => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". ${limit}");`)}
+${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". ${limit}");`)}
 
     // inside a command, the bot reads for whoever ran it: it must be something they can see too
     const canSee = async (contexto, channel) => {

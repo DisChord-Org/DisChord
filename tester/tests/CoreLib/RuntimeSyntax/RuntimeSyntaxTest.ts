@@ -7,6 +7,7 @@ import { consoleRuntimeModule, runtimeHelpersModule } from "../../../../src/chor
 import {
     channelsModule, channelExtensionsModule, createMessageModule, messageExtensionsModule, moderationModule, userExtensionsModule
 } from "../../../../src/dischord/corelib";
+import { ActionFamily } from "../../../../src/dischord/types";
 import { QuotaRuntime } from "../../../../src/dischord/corelib/QuotaRuntime";
 import { ContextRuntime } from "../../../../src/dischord/corelib/ContextRuntime";
 
@@ -43,7 +44,7 @@ export class RuntimeSyntaxTest extends Test {
             messageExtensions: messageExtensionsModule.content,
             moderation: moderationModule.content,
             userExtensions: userExtensionsModule.content,
-            quotaFragment: wrap(QuotaRuntime.render(10, limit => `fail('x', "${limit}");`)),
+            quotaFragment: wrap(QuotaRuntime.render(ActionFamily.Canal, limit => `fail('x', "${limit}");`)),
             idsFragment: wrap(ContextRuntime.renderIds()),
             contextGuildFragment: wrap(`${ContextRuntime.renderIds()}\n${ContextRuntime.renderContextGuild(message => `fail('x', "${message}");`)}`),
             reasonFragment: wrap(`${ContextRuntime.renderIds()}\n${ContextRuntime.renderReason()}`)

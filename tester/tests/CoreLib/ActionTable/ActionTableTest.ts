@@ -11,6 +11,7 @@ import { ActionFamily, ActionFamilySpec, ActionNode, ActionResult, ActionSpec, D
 import { DiscordActions } from "../../../../src/dischord/tables/actions";
 import { EventSelfTriggers } from "../../../../src/dischord/tables/mappings";
 import { KickMemberSchema } from "../../../../src/dischord/tables/schemas";
+import { QuotaRuntime } from "../../../../src/dischord/corelib/QuotaRuntime";
 import { RequiresActionHelpersRule } from "../../../../src/dischord/Analyzer/rules/RequiresActionHelpersRule";
 import { channelExtensionsModule } from "../../../../src/dischord/corelib";
 
@@ -87,9 +88,7 @@ export class ActionTableTest extends Test {
         if (!module) throw new Error(`The family '${family}' has no runtime module in 'RequiresActionHelpersRule.modules'`);
 
         const embedded = [
-            `const WINDOW_MS = ${spec.quotaWindowMinutes} * 60 * 1000;`,
-            `const BASE_QUOTA = ${JSON.stringify(DiscordActions.quotaOf(family))};`,
-            `const MAX_TIER = ${spec.quotaMaxTier};`,
+            QuotaRuntime.renderConstants(family),
             `const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(family))};`,
             ...(spec.permission ? [ `permissions.has(['${spec.permission.flag}'])`, `'${spec.permission.name}'` ] : [ `const PERMISSION = ${JSON.stringify(DiscordActions.permissionsOf(family))};` ])
         ];
@@ -183,7 +182,7 @@ export class ActionTableTest extends Test {
     /** What an action gives back decides whether the file imports the extensions of a channel. */
     private checkResult (project: string, action: string, spec: ActionSpec): void {
         const output = this.compileSource(project, ActionTableTest.command(ActionTableTest.block(action, spec)), ActionTableTest.CommandFile, true);
-        const yields = spec.result === ActionResult.Canal || spec.result === ActionResult.Canales;
+        const yields = DiscordActions.yieldsChannels(ActionTableTest.node(action as DiscordAction));
 
         if (output.includes(ActionTableTest.ChannelExtensions) !== yields) {
             throw new Error(`'${action}' ${yields ? 'gives back channels and the file does not' : 'gives back no channel and the file'} import${yields ? '' : 's'} '${ActionTableTest.ChannelExtensions}'`);
