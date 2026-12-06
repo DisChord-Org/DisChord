@@ -12,11 +12,9 @@ import { ValidateButtonsRule } from "./rules/ValidateButtonsRule";
 import { ValidateEmbedsRule } from "./rules/ValidateEmbedsRule";
 import { RequiresMessageHelperRule } from "./rules/RequiresMessageHelperRule";
 import { ValidateMessagesRule } from "./rules/ValidateMessagesRule";
-import { RequiresChannelHelperRule } from "./rules/RequiresChannelHelperRule";
-import { RequiresModerationHelperRule } from "./rules/RequiresModerationHelperRule";
+import { RequiresActionHelpersRule } from "./rules/RequiresActionHelpersRule";
 import { RequiresChannelExtensionsRule } from "./rules/RequiresChannelExtensionsRule";
-import { ValidateChannelActionsRule } from "./rules/ValidateChannelActionsRule";
-import { ValidateModerationActionsRule } from "./rules/ValidateModerationActionsRule";
+import { ValidateActionsRule } from "./rules/ValidateActionsRule";
 import { ValidateMessageDeletionRule } from "./rules/ValidateMessageDeletionRule";
 import { PatchedMembersRules } from "./rules/PatchedMembersRules";
 import { DisChordResolveAwaitedCallsRule } from "./rules/DisChordResolveAwaitedCallsRule";
@@ -51,12 +49,10 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         ValidateButtonsRule,
         ValidateEmbedsRule,
         ValidateMessagesRule,
-        ValidateChannelActionsRule,
-        ValidateModerationActionsRule,
+        ValidateActionsRule,
         ValidateMessageDeletionRule,
         RequiresMessageHelperRule,
-        RequiresChannelHelperRule,
-        RequiresModerationHelperRule,
+        RequiresActionHelpersRule,
         RequiresChannelExtensionsRule,
         ...PatchedMembersRules.build(),
 

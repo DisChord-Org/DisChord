@@ -1,5 +1,5 @@
 import { BDOSchema, FieldKind, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
-import { ChannelAction, ChannelBlockName, ChannelPayload, ChannelProperty, DisChordNode, DisChordNodeType } from "../../types";
+import { DiscordAction, ChannelPayload, ChannelProperty, DisChordNode, DisChordNodeType } from "../../types";
 import { ChannelTypes } from "../mappings";
 import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
 
@@ -86,7 +86,7 @@ const ChannelPropertyFields = [
 
 /** `crear canal { ... }`: `nombre` is required; `servidor` falls back to the current one. */
 export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ChannelBlockName[ChannelAction.Crear],
+    name: DiscordAction.CrearCanal,
     fields: [
         {
             key: ChannelProperty.Servidor,
@@ -97,7 +97,7 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
         {
             ...ChannelNameField,
             required: true,
-            missingMessage: `En '${ChannelBlockName[ChannelAction.Crear]}' se esperaba '${ChannelNameField.key}'.`
+            missingMessage: `En '${DiscordAction.CrearCanal}' se esperaba '${ChannelNameField.key}'.`
         },
         ...ChannelPropertyFields
     ]
@@ -105,13 +105,13 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 
 /** `editar canal { ... }`: `canal` (the target) is required, everything else optional. */
 export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ChannelBlockName[ChannelAction.Editar],
+    name: DiscordAction.EditarCanal,
     fields: [
         {
             key: ChannelProperty.Canal,
             kind: FieldKind.Value,
             required: true,
-            missingMessage: `En '${ChannelBlockName[ChannelAction.Editar]}' se esperaba '${ChannelProperty.Canal}'.`,
+            missingMessage: `En '${DiscordAction.EditarCanal}' se esperaba '${ChannelProperty.Canal}'.`,
             type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
         },
         ChannelNameField,
@@ -128,20 +128,20 @@ export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 /** `borrar canal { ... }`: only the target and the reason, which is required: it is the trace
  * left in the audit log of a destructive action. */
 export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ChannelBlockName[ChannelAction.Borrar],
+    name: DiscordAction.BorrarCanal,
     fields: [
         {
             key: ChannelProperty.Canal,
             kind: FieldKind.Value,
             required: true,
-            missingMessage: `En '${ChannelBlockName[ChannelAction.Borrar]}' se esperaba '${ChannelProperty.Canal}'.`,
+            missingMessage: `En '${DiscordAction.BorrarCanal}' se esperaba '${ChannelProperty.Canal}'.`,
             type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
         },
         {
             key: ChannelProperty.Razon,
             kind: FieldKind.Value,
             required: true,
-            missingMessage: `En '${ChannelBlockName[ChannelAction.Borrar]}' se esperaba '${ChannelProperty.Razon}': queda en el registro de auditoría.`,
+            missingMessage: `En '${DiscordAction.BorrarCanal}' se esperaba '${ChannelProperty.Razon}': queda en el registro de auditoría.`,
             type: PrimitiveDataType.Texto
         }
     ]
@@ -149,13 +149,13 @@ export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 
 /**
  * `obtener canal { ... }`: the channel to read, by `id` or by `nombre` (exactly one of them, which
- * `ValidateChannelActionsRule` checks). `tipo` and `categoria` narrow a search by name, and
+ * its row of `DiscordActions` checks). `tipo` and `categoria` narrow a search by name, and
  * `servidor` is the server it searches in (the context's by default). `nombre` has no `output`:
  * it travels apart from the filters. A name searched for may be a number: the runtime compares
  * it as a text.
  */
 export const GetChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ChannelBlockName[ChannelAction.Obtener],
+    name: DiscordAction.ObtenerCanal,
     fields: [
         {
             key: ChannelProperty.Id,
@@ -182,7 +182,7 @@ export const GetChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 
 /** `listar canales { ... }`: the server (the context's by default) and what to filter by: `tipo`, `categoria`, `nombre` (the whole name) and `nombreContiene` (part of it), names that may be numbers, compared as texts. */
 export const ListChannelsSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ChannelBlockName[ChannelAction.Listar],
+    name: DiscordAction.ListarCanales,
     fields: [
         {
             key: ChannelProperty.Servidor,
@@ -202,13 +202,3 @@ export const ListChannelsSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
         }
     ]
 };
-
-/** The schema each channel action's block is checked and resolved against. */
-export const ChannelActionSchemas: Record<ChannelAction, BDOSchema<DisChordNodeType, DisChordNode>> = {
-    [ChannelAction.Crear]: CreateChannelSchema,
-    [ChannelAction.Editar]: EditChannelSchema,
-    [ChannelAction.Borrar]: DeleteChannelSchema,
-    [ChannelAction.Obtener]: GetChannelSchema,
-    [ChannelAction.Listar]: ListChannelsSchema
-};
-

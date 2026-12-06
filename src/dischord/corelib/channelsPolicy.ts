@@ -1,29 +1,19 @@
-import { ChannelAction } from "../types";
+import { ActionVerb, DiscordAction } from "../types";
+import { DiscordActions } from "../tables/actions";
 
-/**
- * The name of the helper of the shared `channels` module that performs each channel action.
- * The one place the names are written: the module below is built from them, `ChannelActionVisitor`
- * emits the call to them and `RequiresChannelHelperRule` imports them.
- * @type {Readonly<Record<ChannelAction, string>>}
- */
-export const channelHelperNames: Readonly<Record<ChannelAction, string>> = {
-    [ChannelAction.Crear]: 'createChannel',
-    [ChannelAction.Editar]: 'editChannel',
-    [ChannelAction.Borrar]: 'deleteChannel',
-    [ChannelAction.Obtener]: 'getChannel',
-    [ChannelAction.Listar]: 'listChannels'
-};
+/** The verbs of the channel actions, which the runtime module keys its policy by. */
+type ChannelVerb = ActionVerb<Extract<DiscordAction, `${string} canal` | `${string} canales`>>;
 
 /**
  * What each action is called in the message of an error: "No se pudo <esto>.".
- * @type {Readonly<Record<ChannelAction, string>>}
+ * @type {Readonly<Record<ChannelVerb, string>>}
  */
-export const channelActionPhrases: Readonly<Record<ChannelAction, string>> = {
-    [ChannelAction.Crear]: 'crear el canal',
-    [ChannelAction.Editar]: 'editar el canal',
-    [ChannelAction.Borrar]: 'borrar el canal',
-    [ChannelAction.Obtener]: 'obtener el canal',
-    [ChannelAction.Listar]: 'listar los canales'
+export const channelActionPhrases: Readonly<Record<ChannelVerb, string>> = {
+    [DiscordActions.verbOf(DiscordAction.CrearCanal)]: 'crear el canal',
+    [DiscordActions.verbOf(DiscordAction.EditarCanal)]: 'editar el canal',
+    [DiscordActions.verbOf(DiscordAction.BorrarCanal)]: 'borrar el canal',
+    [DiscordActions.verbOf(DiscordAction.ObtenerCanal)]: 'obtener el canal',
+    [DiscordActions.verbOf(DiscordAction.ListarCanales)]: 'listar los canales'
 };
 
 /**
@@ -33,9 +23,9 @@ export const channelActionPhrases: Readonly<Record<ChannelAction, string>> = {
  * @type {Readonly<Record<'crear' | 'editar' | 'borrar', number>>}
  */
 export const channelQuota: Readonly<Record<'crear' | 'editar' | 'borrar', number>> = {
-    [ChannelAction.Crear]: 10,
-    [ChannelAction.Editar]: 10,
-    [ChannelAction.Borrar]: 5
+    [DiscordActions.verbOf(DiscordAction.CrearCanal)]: 10,
+    [DiscordActions.verbOf(DiscordAction.EditarCanal)]: 10,
+    [DiscordActions.verbOf(DiscordAction.BorrarCanal)]: 5
 };
 
 /**

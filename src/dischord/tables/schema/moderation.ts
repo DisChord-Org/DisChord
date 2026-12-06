@@ -1,6 +1,6 @@
 import { BDOSchema, FieldKind, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
 import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
-import { ModerationAction, ModerationBlockName, ModerationProperty, DisChordNode, DisChordNodeType } from "../../types";
+import { DiscordAction, ModerationProperty, DisChordNode, DisChordNodeType } from "../../types";
 
 /** The target of a moderation block and the reason, which is required: it is the trace left in the audit log. */
 const moderationFields = (name: string): FieldSpec[] => [
@@ -28,9 +28,9 @@ const moderationFields = (name: string): FieldSpec[] => [
 
 /** `banear miembro { ... }`: `usuario` and `razon` are required; `borrarMensajes` (seconds) is optional. */
 export const BanMemberSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ModerationBlockName[ModerationAction.Banear],
+    name: DiscordAction.BanearMiembro,
     fields: [
-        ...moderationFields(ModerationBlockName[ModerationAction.Banear]),
+        ...moderationFields(DiscordAction.BanearMiembro),
         {
             key: ModerationProperty.BorrarMensajes,
             kind: FieldKind.Value,
@@ -42,19 +42,12 @@ export const BanMemberSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 
 /** `desbanear usuario { ... }`: `usuario` and `razon` are required. */
 export const UnbanUserSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ModerationBlockName[ModerationAction.Desbanear],
-    fields: moderationFields(ModerationBlockName[ModerationAction.Desbanear])
+    name: DiscordAction.DesbanearUsuario,
+    fields: moderationFields(DiscordAction.DesbanearUsuario)
 };
 
 /** `expulsar miembro { ... }`: `usuario` and `razon` are required. */
 export const KickMemberSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
-    name: ModerationBlockName[ModerationAction.Expulsar],
-    fields: moderationFields(ModerationBlockName[ModerationAction.Expulsar])
-};
-
-/** The schema each moderation action's block is checked and resolved against. */
-export const ModerationActionSchemas: Record<ModerationAction, BDOSchema<DisChordNodeType, DisChordNode>> = {
-    [ModerationAction.Banear]: BanMemberSchema,
-    [ModerationAction.Desbanear]: UnbanUserSchema,
-    [ModerationAction.Expulsar]: KickMemberSchema
+    name: DiscordAction.ExpulsarMiembro,
+    fields: moderationFields(DiscordAction.ExpulsarMiembro)
 };

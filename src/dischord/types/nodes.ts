@@ -1,5 +1,5 @@
 import { ASTNode, BaseNode, ODBNode, TokenType } from "../../chord/model/types";
-import type { ChannelAction, ModerationAction } from "./actions";
+import type { DiscordAction } from "./actions";
 
 /**
  * Registry of high-level syntactic syntax structures for DisChord bots.
@@ -15,14 +15,12 @@ export const DisChordTokenType = {
     Embed: 'embed',
     Boton: 'boton',
     Canal: 'canal',
-    Canales: 'canales',
 
     ENCENDER_BOT: 'EncenderBot',
     EVENTO: 'Evento',
     CREAR_COMANDO: 'CrearComando',
     CREAR_MENSAJE: 'CrearMensaje',
-    ACCION_CANAL: 'AccionCanal',
-    ACCION_MODERACION: 'AccionModeracion',
+    ACCION: 'Accion',
     CREAR_RECOLECTOR: 'CrearRecolector',
     CREAR_EMBED: 'CrearEmbed',
     CREAR_BOTON: 'CrearBoton'
@@ -42,8 +40,7 @@ export type DisChordNode =
     | EventNode
     | CommandNode
     | MessageNode
-    | ChannelActionNode
-    | ModerationActionNode
+    | ActionNode
     | CollectorNode
     | EmbedDeclarationNode
     | ButtonDeclarationNode;
@@ -109,29 +106,16 @@ export interface MessageNode extends BaseNode<DisChordNodeType> {
 }
 
 /**
- * Syntactic node for `crear canal { ... }`, `editar canal { ... }` and `borrar canal { ... }`:
- * one node for the three, which differ only in the schema their block is checked against and the
- * call generated.
- * @interface ChannelActionNode
+ * Syntactic node for every Discord action block, `<verbo> <objeto> { ... }` (`crear canal`,
+ * `banear miembro`...): one node for all of them, which differ only in the row of `DiscordActions`
+ * their `action` names, and so in the schema their block is checked against and the call generated.
+ * `guild` is the server of the enclosing command or event, written by `ValidateActionsRule`.
+ * @interface ActionNode
  * @extends BaseNode<DisChordNodeType>
  */
-export interface ChannelActionNode extends BaseNode<DisChordNodeType> {
-    type: typeof DisChordTokenType.ACCION_CANAL;
-    action: ChannelAction;
-    object: DisChordODBNode;
-    guild?: string;
-}
-
-/**
- * Syntactic node for `banear miembro { ... }`, `desbanear usuario { ... }` and `expulsar miembro { ... }`:
- * one node for the three, which differ only in the schema their block is checked against and the
- * call generated.
- * @interface ModerationActionNode
- * @extends BaseNode<DisChordNodeType>
- */
-export interface ModerationActionNode extends BaseNode<DisChordNodeType> {
-    type: typeof DisChordTokenType.ACCION_MODERACION;
-    action: ModerationAction;
+export interface ActionNode extends BaseNode<DisChordNodeType> {
+    type: typeof DisChordTokenType.ACCION;
+    action: DiscordAction;
     object: DisChordODBNode;
     guild?: string;
 }

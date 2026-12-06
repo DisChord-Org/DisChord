@@ -1,83 +1,42 @@
 import { DisChordTokenType } from "./nodes";
 
 /**
- * The verbs a channel block is written with: `crear canal`, `editar canal`, `borrar canal`,
- * `obtener canal` and `listar canales`. Unreserved words (they stay ordinary identifiers
- * everywhere else), told apart by the object word that follows (`ChannelActionObject`).
+ * Every Discord action block, by what it is called: verb and object together (`crear canal`,
+ * `listar canales`, `banear miembro`). The one place the names are written: they are the keys of
+ * the table of actions (`DiscordActions`), the name of each block's schema and what the messages
+ * of the rules call the block. None of the words is reserved; the block is told apart by its
+ * shape, `<verbo> <objeto> {`.
  * @type {const}
  */
-export const ChannelAction = {
-    Crear: 'crear',
-    Editar: 'editar',
-    Borrar: 'borrar',
-    Obtener: 'obtener',
-    Listar: 'listar'
+export const DiscordAction = {
+    CrearCanal: 'crear canal',
+    EditarCanal: 'editar canal',
+    BorrarCanal: 'borrar canal',
+    ObtenerCanal: 'obtener canal',
+    ListarCanales: 'listar canales',
+    BanearMiembro: 'banear miembro',
+    DesbanearUsuario: 'desbanear usuario',
+    ExpulsarMiembro: 'expulsar miembro'
 } as const;
 
-/** The action a `ChannelActionNode` performs. */
-export type ChannelAction = typeof ChannelAction[keyof typeof ChannelAction];
+/** The action an `ActionNode` performs. */
+export type DiscordAction = typeof DiscordAction[keyof typeof DiscordAction];
+
+/** The verb of an action (`crear` for `crear canal`): what the runtime modules key their policy by. */
+export type ActionVerb<A extends DiscordAction = DiscordAction> = A extends `${infer Verb} ${string}` ? Verb : never;
 
 /**
- * The word that follows each verb: `canal`, except for listing, which is of `canales`.
- * @type {Readonly<Record<ChannelAction, string>>}
- */
-export const ChannelActionObject: Readonly<Record<ChannelAction, string>> = {
-    [ChannelAction.Crear]: DisChordTokenType.Canal,
-    [ChannelAction.Editar]: DisChordTokenType.Canal,
-    [ChannelAction.Borrar]: DisChordTokenType.Canal,
-    [ChannelAction.Obtener]: DisChordTokenType.Canal,
-    [ChannelAction.Listar]: DisChordTokenType.Canales
-};
-
-/**
- * What each channel block is called, verb and object together (`crear canal`, `listar canales`): the one
- * place the name is composed, for the schemas, the vocabulary and the messages of the rules.
- * @type {Readonly<Record<ChannelAction, string>>}
- */
-export const ChannelBlockName: Readonly<Record<ChannelAction, string>> = Object.fromEntries(
-    Object.values(ChannelAction).map(action => [action, `${action} ${ChannelActionObject[action]}`])
-) as Record<ChannelAction, string>;
-
-/**
- * The actions that change something on the server, which are the ones the preventive barriers
- * apply to. Reading (`obtener`, `listar`) changes nothing.
- * @type {readonly ChannelAction[]}
- */
-export const ChannelWriteActions: readonly ChannelAction[] = [ ChannelAction.Crear, ChannelAction.Editar, ChannelAction.Borrar ];
-
-/**
- * The verbs a moderation block is written with: `banear miembro`, `desbanear usuario` and
- * `expulsar miembro`. Unreserved words, like the channel ones, told apart by the object word that follows.
+ * The families of actions: each one is performed by the helpers of its own shared runtime module
+ * (`channels`, `moderation`) and shares its barriers and checks.
  * @type {const}
  */
-export const ModerationAction = {
-    Banear: 'banear',
-    Desbanear: 'desbanear',
-    Expulsar: 'expulsar'
+export const ActionFamily = {
+    Canal: 'canal',
+    Moderacion: 'moderacion'
 } as const;
 
-/** The action a `ModerationActionNode` performs. */
-export type ModerationAction = typeof ModerationAction[keyof typeof ModerationAction];
-
-/**
- * The word that follows each verb: a `miembro` is banned or kicked, a `usuario` (who may have left
- * the server) is unbanned.
- * @type {Readonly<Record<ModerationAction, string>>}
- */
-export const ModerationActionObject: Readonly<Record<ModerationAction, string>> = {
-    [ModerationAction.Banear]: 'miembro',
-    [ModerationAction.Desbanear]: 'usuario',
-    [ModerationAction.Expulsar]: 'miembro'
-};
-
-/**
- * What each moderation block is called, verb and object together (`banear miembro`): the one place the
- * name is composed, for the schemas, the vocabulary and the messages of the rules.
- * @type {Readonly<Record<ModerationAction, string>>}
- */
-export const ModerationBlockName: Readonly<Record<ModerationAction, string>> = Object.fromEntries(
-    Object.values(ModerationAction).map(action => [action, `${action} ${ModerationActionObject[action]}`])
-) as Record<ModerationAction, string>;
+/** The family an action belongs to. */
+export type ActionFamily = typeof ActionFamily[keyof typeof ActionFamily];
 
 /**
  * The properties of a moderation block that are read by name outside the schemas: the user it is

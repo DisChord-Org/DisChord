@@ -1,8 +1,9 @@
-import { ModerationAction, BanDeleteMessageSeconds } from "../types";
+import { BanDeleteMessageSeconds, DiscordAction } from "../types";
+import { DiscordActions } from "../tables/actions";
 import { SharedModule } from "../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
-import { moderationHelperNames, moderationActionPhrases, moderationPermissions, moderationQuota, moderationQuotaWindowMinutes, moderationQuotaMaxTier } from "./moderationPolicy";
+import { moderationActionPhrases, moderationPermissions, moderationQuota, moderationQuotaWindowMinutes, moderationQuotaMaxTier } from "./moderationPolicy";
 
 export * from "./moderationPolicy";
 
@@ -225,8 +226,8 @@ ${QuotaRuntime.render(moderationQuotaWindowMinutes, limit => `fail(action, "${li
         return { cliente, guildId, targetId, reason: describeReason(ctx, text) };
     };
 
-    export const ${moderationHelperNames.banear} = async (ctx, user, guild, reason, deleteSeconds) => {
-        const action = '${ModerationAction.Banear}';
+    export const ${DiscordActions.rows[DiscordAction.BanearMiembro].helper} = async (ctx, user, guild, reason, deleteSeconds) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.BanearMiembro)}';
         deleteSeconds = await deleteSeconds;
 
         if (deleteSeconds !== undefined) {
@@ -245,8 +246,8 @@ ${QuotaRuntime.render(moderationQuotaWindowMinutes, limit => `fail(action, "${li
         }
     };
 
-    export const ${moderationHelperNames.desbanear} = async (ctx, user, guild, reason) => {
-        const action = '${ModerationAction.Desbanear}';
+    export const ${DiscordActions.rows[DiscordAction.DesbanearUsuario].helper} = async (ctx, user, guild, reason) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.DesbanearUsuario)}';
         const { cliente, guildId, targetId, reason: finalReason } = await prepare(ctx, user, guild, reason, action, false);
 
         try {
@@ -256,8 +257,8 @@ ${QuotaRuntime.render(moderationQuotaWindowMinutes, limit => `fail(action, "${li
         }
     };
 
-    export const ${moderationHelperNames.expulsar} = async (ctx, user, guild, reason) => {
-        const action = '${ModerationAction.Expulsar}';
+    export const ${DiscordActions.rows[DiscordAction.ExpulsarMiembro].helper} = async (ctx, user, guild, reason) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.ExpulsarMiembro)}';
         const { cliente, guildId, targetId, reason: finalReason } = await prepare(ctx, user, guild, reason, action, true);
 
         try {

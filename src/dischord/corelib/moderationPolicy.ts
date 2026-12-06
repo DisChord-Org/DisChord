@@ -1,48 +1,40 @@
-import { ModerationAction } from "../types";
+import { ActionVerb, DiscordAction } from "../types";
+import { DiscordActions } from "../tables/actions";
 
-/**
- * The name of the helper of the shared `moderation` module that performs each moderation action.
- * The one place the names are written: the module below is built from them, `ModerationActionVisitor`
- * emits the call to them and `RequiresModerationHelperRule` imports them.
- * @type {Readonly<Record<ModerationAction, string>>}
- */
-export const moderationHelperNames: Readonly<Record<ModerationAction, string>> = {
-    [ModerationAction.Banear]: 'banMember',
-    [ModerationAction.Desbanear]: 'unbanMember',
-    [ModerationAction.Expulsar]: 'kickMember'
-};
+/** The verbs of the moderation actions, which the runtime module keys its policy by. */
+type ModerationVerb = ActionVerb<Extract<DiscordAction, `${string} miembro` | `${string} usuario`>>;
 
 /**
  * What each action is called in the message of an error: "No se pudo <esto>.".
- * @type {Readonly<Record<ModerationAction, string>>}
+ * @type {Readonly<Record<ModerationVerb, string>>}
  */
-export const moderationActionPhrases: Readonly<Record<ModerationAction, string>> = {
-    [ModerationAction.Banear]: 'banear al usuario',
-    [ModerationAction.Desbanear]: 'desbanear al usuario',
-    [ModerationAction.Expulsar]: 'expulsar al miembro'
+export const moderationActionPhrases: Readonly<Record<ModerationVerb, string>> = {
+    [DiscordActions.verbOf(DiscordAction.BanearMiembro)]: 'banear al usuario',
+    [DiscordActions.verbOf(DiscordAction.DesbanearUsuario)]: 'desbanear al usuario',
+    [DiscordActions.verbOf(DiscordAction.ExpulsarMiembro)]: 'expulsar al miembro'
 };
 
 /**
  * The permission whoever runs a command needs for each action: the bot acts with its own
  * permissions, not theirs. Unbanning needs the same one as banning.
- * @type {Readonly<Record<ModerationAction, { flag: string; name: string }>>}
+ * @type {Readonly<Record<ModerationVerb, { flag: string; name: string }>>}
  */
-export const moderationPermissions: Readonly<Record<ModerationAction, { flag: string; name: string }>> = {
-    [ModerationAction.Banear]: { flag: 'BanMembers', name: 'Banear miembros' },
-    [ModerationAction.Desbanear]: { flag: 'BanMembers', name: 'Banear miembros' },
-    [ModerationAction.Expulsar]: { flag: 'KickMembers', name: 'Expulsar miembros' }
+export const moderationPermissions: Readonly<Record<ModerationVerb, { flag: string; name: string }>> = {
+    [DiscordActions.verbOf(DiscordAction.BanearMiembro)]: { flag: 'BanMembers', name: 'Banear miembros' },
+    [DiscordActions.verbOf(DiscordAction.DesbanearUsuario)]: { flag: 'BanMembers', name: 'Banear miembros' },
+    [DiscordActions.verbOf(DiscordAction.ExpulsarMiembro)]: { flag: 'KickMembers', name: 'Expulsar miembros' }
 };
 
 /**
  * How many moderation actions of each kind a server allows inside one window, for a bot in fewer
  * than ten servers. Deliberately not configurable by whoever writes the bot: a barrier its author can
  * lift is not one. A bigger bot gets more room (see `moderationQuotaMaxTier`).
- * @type {Readonly<Record<ModerationAction, number>>}
+ * @type {Readonly<Record<ModerationVerb, number>>}
  */
-export const moderationQuota: Readonly<Record<ModerationAction, number>> = {
-    [ModerationAction.Banear]: 3,
-    [ModerationAction.Desbanear]: 5,
-    [ModerationAction.Expulsar]: 5
+export const moderationQuota: Readonly<Record<ModerationVerb, number>> = {
+    [DiscordActions.verbOf(DiscordAction.BanearMiembro)]: 3,
+    [DiscordActions.verbOf(DiscordAction.DesbanearUsuario)]: 5,
+    [DiscordActions.verbOf(DiscordAction.ExpulsarMiembro)]: 5
 };
 
 /**

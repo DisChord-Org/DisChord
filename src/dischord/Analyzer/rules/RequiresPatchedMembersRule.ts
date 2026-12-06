@@ -3,7 +3,8 @@ import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImport
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { Symbol, TokenType } from "../../../chord/model/types";
 import { isAccessNode, isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { ActionFamily, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { DiscordActions } from "../../tables/actions";
 import { NodePredicates } from "../NodePredicates";
 
 /**
@@ -70,7 +71,7 @@ export abstract class RequiresPatchedMembersRule extends AnalysisRule<DisChordNo
             if (NodePredicates.isScopeOwner(node)) hasDiscordContext = true;
             if (node.type === DisChordTokenType.ENCENDER_BOT || this.triggers(node)) always = true;
 
-            if (isVariableNode(node) && node.value.type === DisChordTokenType.ACCION_CANAL) {
+            if (isVariableNode(node) && DiscordActions.isOfFamily(node.value, ActionFamily.Canal)) {
                 const symbol = this.context.symbolTable.lookup(node.id);
                 if (symbol) channelResults.add(symbol);
             }

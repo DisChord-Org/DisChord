@@ -35,7 +35,7 @@ export class VocabularySchemasTest extends Test {
     }
 
     /**
-     * The schemas among the values of `exports`, looking one level into the tables of them (`ChannelActionSchemas`).
+     * The schemas among the values of `exports`, looking one level into any table of them.
      */
     private schemasOf (exports: Record<string, unknown>): Map<string, unknown> {
         const found = new Map<string, unknown>();

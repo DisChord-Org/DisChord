@@ -1,6 +1,7 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { ActionFamily, DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
+import { DiscordActions } from "../../tables/actions";
 import { channelExtensionsModule } from "../../corelib";
 import { NodePredicates } from "../NodePredicates";
 
@@ -29,7 +30,7 @@ export class RequiresChannelExtensionsRule extends AnalysisRule<DisChordNodeType
         this.walk(nodes, current => {
             if (needsExtensions) return;
 
-            if (current.type === DisChordTokenType.ACCION_CANAL) {
+            if (DiscordActions.isOfFamily(current, ActionFamily.Canal)) {
                 needsExtensions = true;
                 return;
             }

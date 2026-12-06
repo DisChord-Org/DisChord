@@ -1,8 +1,9 @@
-import { ChannelAction, ChannelPayload, ChannelProperty } from "../types";
+import { ChannelPayload, ChannelProperty, DiscordAction } from "../types";
+import { DiscordActions } from "../tables/actions";
 import { SharedModule } from "../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
-import { channelHelperNames, channelActionPhrases, channelQuota, channelQuotaWindowMinutes, channelQuotaMaxTier } from "./channelsPolicy";
+import { channelActionPhrases, channelQuota, channelQuotaWindowMinutes, channelQuotaMaxTier } from "./channelsPolicy";
 
 export * from "./channelsPolicy";
 
@@ -142,8 +143,8 @@ ${QuotaRuntime.render(channelQuotaWindowMinutes, limit => `throw new Error("DisC
         return { channel, guildId: guildId ?? expectedGuildId };
     };
 
-    export const ${channelHelperNames.crear} = async (ctx, guild, body) => {
-        const action = '${ChannelAction.Crear}';
+    export const ${DiscordActions.rows[DiscordAction.CrearCanal].helper} = async (ctx, guild, body) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.CrearCanal)}';
         const cliente = requireClient(ctx, action);
         await requireInvoker(ctx, action);
 
@@ -154,8 +155,8 @@ ${QuotaRuntime.render(channelQuotaWindowMinutes, limit => `throw new Error("DisC
         return await cliente.guilds.channels.create(guildId, await withParentId(body));
     };
 
-    export const ${channelHelperNames.editar} = async (ctx, channel, body, reason, guild) => {
-        const action = '${ChannelAction.Editar}';
+    export const ${DiscordActions.rows[DiscordAction.EditarCanal].helper} = async (ctx, channel, body, reason, guild) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.EditarCanal)}';
         const cliente = requireClient(ctx, action);
         await requireInvoker(ctx, action);
 
@@ -166,8 +167,8 @@ ${QuotaRuntime.render(channelQuotaWindowMinutes, limit => `throw new Error("DisC
         return await cliente.channels.edit(channelId, await withParentId(body), { reason: describeReason(ctx, await reason) });
     };
 
-    export const ${channelHelperNames.borrar} = async (ctx, channel, reason, guild) => {
-        const action = '${ChannelAction.Borrar}';
+    export const ${DiscordActions.rows[DiscordAction.BorrarCanal].helper} = async (ctx, channel, reason, guild) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.BorrarCanal)}';
         const cliente = requireClient(ctx, action);
         await requireInvoker(ctx, action);
 
@@ -259,8 +260,8 @@ ${QuotaRuntime.render(channelQuotaWindowMinutes, limit => `throw new Error("DisC
         return found;
     };
 
-    export const ${channelHelperNames.obtener} = async (ctx, channel, guild, name, filters) => {
-        const action = '${ChannelAction.Obtener}';
+    export const ${DiscordActions.rows[DiscordAction.ObtenerCanal].helper} = async (ctx, channel, guild, name, filters) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.ObtenerCanal)}';
         const cliente = requireClient(ctx, action);
 
         if (name !== undefined) return await findByName(ctx, cliente, guild, name, filters, action);
@@ -279,8 +280,8 @@ ${QuotaRuntime.render(channelQuotaWindowMinutes, limit => `throw new Error("DisC
         return found;
     };
 
-    export const ${channelHelperNames.listar} = async (ctx, guild, filters) => {
-        const action = '${ChannelAction.Listar}';
+    export const ${DiscordActions.rows[DiscordAction.ListarCanales].helper} = async (ctx, guild, filters) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.ListarCanales)}';
         const cliente = requireClient(ctx, action);
 
         const guildId = await requireId(guild, '${ChannelProperty.Servidor}', action);

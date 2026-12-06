@@ -15,8 +15,7 @@ import EmbedVisitor from "./visitors/components/EmbedVisitor";
 import EmbedDeclarationVisitor from "./visitors/components/EmbedDeclarationVisitor";
 import CollectorVisitor from "./visitors/features/CollectorVisitor";
 import MessageVisitor from "./visitors/features/MessageVisitor";
-import ChannelActionVisitor from "./visitors/features/ChannelActionVisitor";
-import ModerationActionVisitor from "./visitors/features/ModerationActionVisitor";
+import ActionVisitor from "./visitors/features/ActionVisitor";
 
 /**
  * Main generator class for DisChord.
@@ -31,7 +30,7 @@ export class DisChordGenerator extends Generator<DisChordNodeType, DisChordNode>
         ClientInitVisitor, CommandVisitor, EventVisitor,
         ButtonVisitor, ButtonDeclarationVisitor, ActionRowVisitor,
         CommandOptionVisitor, EmbedVisitor, EmbedDeclarationVisitor,
-        CollectorVisitor, MessageVisitor, ChannelActionVisitor, ModerationActionVisitor
+        CollectorVisitor, MessageVisitor, ActionVisitor
     ];
 
     /**

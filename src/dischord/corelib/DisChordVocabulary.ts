@@ -1,10 +1,11 @@
 import { BDOSchema, fieldKeys, FieldSpec, NestedSpec } from "../../chord/BDOSchema";
 import { CommandContextParameter, CommandScope, EmbedColors, eventParamNames, eventsMap } from "../tables/mappings";
 import {
-    ButtonSchema, CollectorSchema, CommandSchema, ChannelActionSchemas, ModerationActionSchemas, EmbedAuthorSchema, EmbedFieldSchema, EmbedFooterSchema, EmbedSchema, MessageSchema, OptionSchema, StartBotSchema
+    ButtonSchema, CollectorSchema, CommandSchema, EmbedAuthorSchema, EmbedFieldSchema, EmbedFooterSchema, EmbedSchema, MessageSchema, OptionSchema, StartBotSchema
 } from "../tables/schemas";
 import { UnreservedComponentDeclarations } from "../Parser/Grammar/UnreservedComponentDeclarations";
 import { DisChordNode, DisChordNodeType } from "../types";
+import { DiscordActions } from "../tables/actions";
 
 /** A property a block accepts, as an editor needs to show it. */
 export interface BlockFieldDescription {
@@ -85,13 +86,12 @@ export class DisChordVocabulary {
         'pie': EmbedFooterSchema,
         'recolector': CollectorSchema,
         'mensaje': MessageSchema,
-        ...DisChordVocabulary.namedAfter(ChannelActionSchemas),
-        ...DisChordVocabulary.namedAfter(ModerationActionSchemas)
+        ...DisChordVocabulary.namedAfter(Object.values(DiscordActions.rows).map(row => row.schema))
     };
 
-    /** The schemas of a table of actions, each under the name it declares (`crear canal`): the name is written once, in the schema. */
-    private static namedAfter(table: Readonly<Record<string, BDOSchema<DisChordNodeType, DisChordNode>>>): Record<string, BDOSchema<DisChordNodeType, DisChordNode>> {
-        return Object.fromEntries(Object.values(table).map(schema => [schema.name, schema]));
+    /** The schemas of the table of actions, each under the name it declares (`crear canal`): the action it belongs to. */
+    private static namedAfter(schemas: readonly BDOSchema<DisChordNodeType, DisChordNode>[]): Record<string, BDOSchema<DisChordNodeType, DisChordNode>> {
+        return Object.fromEntries(schemas.map(schema => [schema.name, schema]));
     }
 
     /**

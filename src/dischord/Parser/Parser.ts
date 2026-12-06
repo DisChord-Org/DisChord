@@ -13,7 +13,8 @@ import EventParser from './Grammar/architectural/EventParser';
 import { CompilationContext } from '../../chord/model/CompilationContext';
 import DisChordStatementParser from './Grammar/DisChordStatementParser';
 import { UnreservedComponentDeclarations } from './Grammar/UnreservedComponentDeclarations';
-import { UnreservedActions } from './Grammar/UnreservedActions';
+import ActionParser from './Grammar/features/ActionParser';
+import { DiscordActions } from '../tables/actions';
 
 /**
  * Main Orchestrator for DisChord's syntactic analysis.
@@ -131,14 +132,13 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
      * names nothing and is never introduced by `nuevo`, so `nuevo <Base> <Nombre> {` keeps its
      * class meaning even when its words are a registered verb and object.
      *
-     * The registered `ParserClass` receives the tokens untouched: it consumes the verb itself, so
-     * it can tell which one it was.
+     * The `ActionParser` receives the tokens untouched: it consumes the verb itself, so it can tell
+     * which action it was.
      * @private
-     * @param registrations - Table of `{ verbs, object, ParserClass }` rows to match against.
      * @returns {DisChordASTNode | null} The parsed action, or null if the upcoming tokens do not
-     * match the shape or any registered row (nothing is consumed).
+     * match the shape or any row of the table of actions (nothing is consumed).
      */
-    private tryParseUnreservedAction (registrations: { verbs: string[]; object: string; ParserClass: SubParserClass<DisChordNodeType, DisChordNode> }[]): DisChordASTNode | null {
+    private tryParseUnreservedAction (): DisChordASTNode | null {
         const verb = this.stream.peek();
         const object = this.stream.peek('next');
 
@@ -149,10 +149,9 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
 
         if (!isActionShape) return null;
 
-        const registration = registrations.find(r => r.object === object.value && r.verbs.includes(verb.value));
-        if (!registration) return null;
+        if (!DiscordActions.find(verb.value, object.value)) return null;
 
-        return new registration.ParserClass(this).parse();
+        return new ActionParser(this).parse();
     }
 
     /**
@@ -167,7 +166,7 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
         const componentDeclaration = this.tryParseUnreservedComponentDeclaration(UnreservedComponentDeclarations);
         if (componentDeclaration) return componentDeclaration;
 
-        const action = this.tryParseUnreservedAction(UnreservedActions);
+        const action = this.tryParseUnreservedAction();
         if (action) return action;
 
         const ParserClass = DisChordParser.DisChordSubParsers.find(SubParser => SubParser.triggerToken === token.type);

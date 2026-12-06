@@ -1,4 +1,4 @@
-import { ChannelAction, ModerationAction } from "../../types";
+import { DiscordAction } from "../../types";
 import { dictionary } from "./dictionary";
 
 /**
@@ -167,15 +167,15 @@ export const EventGuildSources: Readonly<Record<string, string>> = dictionary({
  * action in its own channel event, and the pairs of moderation events that undo each other (`desbanear`
  * in `usuarioBaneado` bans again, and the other way round; `expulsar` in `entradaMiembro` kicks whoever just joined).
  *
- * @type {Readonly<Record<string, readonly (ChannelAction | ModerationAction)[]>>}
+ * @type {Readonly<Record<string, readonly DiscordAction[]>>}
  */
-export const EventSelfTriggers: Readonly<Record<string, readonly (ChannelAction | ModerationAction)[]>> = dictionary({
-    "canalCreado": [ ChannelAction.Crear ],
-    "canalEditado": [ ChannelAction.Editar ],
-    "canalBorrado": [ ChannelAction.Borrar ],
-    "usuarioBaneado": [ ModerationAction.Desbanear ],
-    "usuarioDesbaneado": [ ModerationAction.Banear ],
-    "entradaMiembro": [ ModerationAction.Expulsar ]
+export const EventSelfTriggers: Readonly<Record<string, readonly DiscordAction[]>> = dictionary({
+    "canalCreado": [ DiscordAction.CrearCanal ],
+    "canalEditado": [ DiscordAction.EditarCanal ],
+    "canalBorrado": [ DiscordAction.BorrarCanal ],
+    "usuarioBaneado": [ DiscordAction.DesbanearUsuario ],
+    "usuarioDesbaneado": [ DiscordAction.BanearMiembro ],
+    "entradaMiembro": [ DiscordAction.ExpulsarMiembro ]
 } as const);
 
 /**
