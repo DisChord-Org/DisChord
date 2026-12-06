@@ -1,0 +1,19 @@
+funcion signo(n tipo numero) {
+    si (n mayor 0) {
+        devolver "positivo"
+    } ademas si (n menor 0) {
+        devolver "negativo"
+    } sino {
+        devolver "cero"
+    }
+}
+
+funcion tras(n tipo numero) {
+    devolver "fin"
+    consola.imprimir(n)
+}
+
+var a tipo texto es signo(1)
+var b tipo texto es tras(2)
+consola.imprimir(a)
+consola.imprimir(b)

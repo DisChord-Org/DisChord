@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, ReturnNode, TokenType } from "../model/types";
+import { ASTNode, BaseNode, ConditionNode, FunctionNode, ReturnNode, TokenType } from "../model/types";
 import { isFunctionNode } from "../ast.guards";
 import { DataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../model/DataType";
 import { CompilationContext } from "../model/CompilationContext";
@@ -20,7 +20,8 @@ interface ReturnFrame {
  *  - a declared return type always wins, and a constructor has none;
  *  - if any `devolver` returns a value of no inferrable type (a parameter without a type, a call to
  *    something unknown, a recursive call...), the type of the function is unknown;
- *  - otherwise it is the type of its values, or the union of them if they differ;
+ *  - otherwise it is the type of its values, or the union of them if they differ, plus `indefinido` if the
+ *    function can reach its end without a `devolver` (see {@link alwaysReturns});
  *  - a `devolver` without a value returns `indefinido`;
  *  - a function with no `devolver` at all returns `nada`, so using its value is an error;
  *  - an async function gives the type of the value it resolves to, not a promise.
@@ -83,11 +84,32 @@ export class ReturnTypeInference<T extends string, N extends BaseNode<T>> {
         const signature = this.context.symbolTable.lookup(frame.name)?.signature;
         if (!signature) return;
 
+        if (frame.types.length > 0 && !this.alwaysReturns((node as FunctionNode<T, N>).body)) frame.types.push(PrimitiveDataType.Indefinido);
+
         const inferred = frame.unknown ? undefined : frame.types.length === 0 ? VoidDataType.Void : UnionDataType.ofTypes(frame.types);
 
         if (signature.returns?.format() === inferred?.format()) return;
 
         signature.returns = inferred;
         this.changedInPass = true;
+    }
+
+    /**
+     * Whether every path through some statements ends in a `devolver`: one of them is a `devolver`, or a
+     * `si` with an `sino` where every branch does. A loop may not run at all, so it never counts, and a
+     * function declared inside is another function.
+     * @param {ASTNode<T, N>[]} statements - The statements of a body or a branch.
+     * @private
+     */
+    private alwaysReturns (statements: ASTNode<T, N>[]): boolean {
+        return statements.some(statement => {
+            if (statement.type === TokenType.Devolver) return true;
+            if (statement.type !== TokenType.CONDICION) return false;
+
+            const { consequent, alternate } = statement as ConditionNode<T, N>;
+            if (!alternate) return false;
+
+            return this.alwaysReturns(consequent) && this.alwaysReturns(Array.isArray(alternate) ? alternate : [ alternate ]);
+        });
     }
 }

@@ -1,0 +1,7 @@
+funcion f(a) {
+    si (a mayor 1) {
+        devolver "a"
+    }
+}
+
+var s tipo texto es f(0)

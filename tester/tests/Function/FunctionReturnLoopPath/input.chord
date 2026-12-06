@@ -1,0 +1,7 @@
+funcion primero(lista) {
+    para (x en lista) {
+        devolver "a"
+    }
+}
+
+var s tipo texto es primero(["x"])
