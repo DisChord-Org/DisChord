@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
-import { channelsModule, channelQuota, channelQuotaMaxTier, channelQuotaWindowMinutes } from "../../../../src/dischord/corelib";
+import { channelsModule } from "../../../../src/dischord/corelib";
+import { DiscordActions } from "../../../../src/dischord/tables/actions";
+import { ActionFamily } from "../../../../src/dischord/types";
 
 type Helpers = {
     createChannel: (ctx: any, guild: any, body: any) => Promise<any>;
@@ -28,6 +30,12 @@ export class ChannelsRuntimeTest extends Test {
      * @type {string}
      */
     public readonly description: string = 'It has to refuse a channel action that goes past the barriers of the runtime module';
+
+    /** The quota of each channel action that changes the server, as the module embeds it. */
+    private static readonly quota = DiscordActions.quotaOf(ActionFamily.Canal);
+
+    /** The window and the highest tier of the quota of the channel family. */
+    private static readonly family = DiscordActions.families[ActionFamily.Canal];
 
     private directory = '';
     private loaded = 0;
@@ -124,7 +132,7 @@ export class ChannelsRuntimeTest extends Test {
         const cliente = this.client(1);
         const context = { cliente };
 
-        for (let created = 0; created < channelQuota.crear; created++) await createChannel(context, 'A', { name: 'x' });
+        for (let created = 0; created < ChannelsRuntimeTest.quota.crear; created++) await createChannel(context, 'A', { name: 'x' });
 
         await this.expectRejection(() => createChannel(context, 'A', { name: 'x' }), 'límite de seguridad', 'one creation past the quota');
 
@@ -132,20 +140,20 @@ export class ChannelsRuntimeTest extends Test {
         await createChannel(context, 'B', { name: 'x' });
         await deleteChannel(context, 'a-1', 'r', 'A');
 
-        for (let deleted = 1; deleted < channelQuota.borrar; deleted++) await deleteChannel(context, 'a-1', 'r', 'A');
+        for (let deleted = 1; deleted < ChannelsRuntimeTest.quota.borrar; deleted++) await deleteChannel(context, 'a-1', 'r', 'A');
 
         await this.expectRejection(() => deleteChannel(context, 'a-1', 'r', 'A'), 'límite de seguridad', 'one deletion past the quota');
     }
 
     private async assertQuotaGrowsWithServers (): Promise<void> {
         const expectations: [number, number][] = [
-            [9, 1], [10, 2], [99, 2], [100, 4], [1000, 8], [1_000_000, 2 ** channelQuotaMaxTier]
+            [9, 1], [10, 2], [99, 2], [100, 4], [1000, 8], [1_000_000, 2 ** ChannelsRuntimeTest.family.quotaMaxTier]
         ];
 
         for (const [servers, multiplier] of expectations) {
             const { createChannel } = await this.load();
             const context = { cliente: this.client(servers) };
-            const allowance = channelQuota.crear * multiplier;
+            const allowance = ChannelsRuntimeTest.quota.crear * multiplier;
 
             for (let created = 0; created < allowance; created++) await createChannel(context, 'A', { name: 'x' });
 
@@ -165,11 +173,11 @@ export class ChannelsRuntimeTest extends Test {
         Date.now = () => now;
 
         try {
-            for (let created = 0; created < channelQuota.crear; created++) await createChannel(context, 'A', { name: 'x' });
+            for (let created = 0; created < ChannelsRuntimeTest.quota.crear; created++) await createChannel(context, 'A', { name: 'x' });
 
             await this.expectRejection(() => createChannel(context, 'A', { name: 'x' }), 'límite de seguridad', 'inside the window');
 
-            now += (channelQuotaWindowMinutes * 60 * 1000) + 1;
+            now += (ChannelsRuntimeTest.family.quotaWindowMinutes * 60 * 1000) + 1;
             await createChannel(context, 'A', { name: 'x' });
         } finally {
             Date.now = realNow;

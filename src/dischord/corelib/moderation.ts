@@ -1,11 +1,8 @@
-import { BanDeleteMessageSeconds, DiscordAction } from "../types";
+import { ActionFamily, BanDeleteMessageSeconds, DiscordAction } from "../types";
 import { DiscordActions } from "../tables/actions";
 import { SharedModule } from "../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
-import { moderationActionPhrases, moderationPermissions, moderationQuota, moderationQuotaWindowMinutes, moderationQuotaMaxTier } from "./moderationPolicy";
-
-export * from "./moderationPolicy";
 
 /**
  * A shared module: its `path`, relative to the project's `dist` directory, where `CompileCommand` writes it,
@@ -35,6 +32,8 @@ export * from "./moderationPolicy";
  *  - The reason is prefixed with who ordered the action, because the audit log shows the bot.
  *  - A refusal by Discord for the role of the bot (403) is rethrown with a message that says so.
  *
+ * Its phrases, quotas, window and permissions come from the rows of the moderation family of `DiscordActions`.
+ *
  * The module opens with a notice for whoever, human or AI agent, is about to edit the generated
  * file: it is rewritten on every compilation and holds the barriers against raiding. Kept in
  * English on purpose.
@@ -53,13 +52,13 @@ export const moderationModule: SharedModule = {
      * behaviour, declare it in the .chord file instead.
      */
 
-    const WINDOW_MS = ${moderationQuotaWindowMinutes} * 60 * 1000;
-    const BASE_QUOTA = ${JSON.stringify(moderationQuota)};
-    const MAX_TIER = ${moderationQuotaMaxTier};
+    const WINDOW_MS = ${DiscordActions.families[ActionFamily.Moderacion].quotaWindowMinutes} * 60 * 1000;
+    const BASE_QUOTA = ${JSON.stringify(DiscordActions.quotaOf(ActionFamily.Moderacion))};
+    const MAX_TIER = ${DiscordActions.families[ActionFamily.Moderacion].quotaMaxTier};
     const DELETE_SECONDS = ${JSON.stringify(BanDeleteMessageSeconds)};
 
-    const WHAT = ${JSON.stringify(moderationActionPhrases)};
-    const PERMISSION = ${JSON.stringify(moderationPermissions)};
+    const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(ActionFamily.Moderacion))};
+    const PERMISSION = ${JSON.stringify(DiscordActions.permissionsOf(ActionFamily.Moderacion))};
 
     const usage = new Map();
 
@@ -126,7 +125,7 @@ ${ContextRuntime.renderContextGuild(message => `fail(action, "${message}");`)}
 
 ${ContextRuntime.renderReason()}
 
-${QuotaRuntime.render(moderationQuotaWindowMinutes, limit => `fail(action, "${limit}");`)}
+${QuotaRuntime.render(DiscordActions.families[ActionFamily.Moderacion].quotaWindowMinutes, limit => `fail(action, "${limit}");`)}
 
     // the bot, the owner and whoever ran the command can never be the target
     const requireAllowedTarget = async (cliente, guildId, targetId, invoker, action) => {

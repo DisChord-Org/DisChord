@@ -33,7 +33,7 @@ export class RequiresActionHelpersRule extends AnalysisRule<DisChordNodeType, Di
         this.walk(nodes, current => {
             if (current.type !== DisChordTokenType.ACCION) return;
 
-            const spec = DiscordActions.rows[(current as ActionNode).action];
+            const spec = DiscordActions.of((current as ActionNode).action);
 
             if (!used.has(spec.family)) used.set(spec.family, new Set());
             used.get(spec.family)!.add(spec.helper);

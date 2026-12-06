@@ -1,104 +1,80 @@
-import { BDOSchema, fieldKeys } from "../../chord/BDOSchema";
-import { ArrayDataType, DataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../../chord/model/DataType";
-import { LiteralNode, TokenType } from "../../chord/model/types";
+import { BDOSchema } from "../../chord/BDOSchema";
 import {
-    ActionFamily, ActionNode, ActionVerb, BanDeleteMessageSeconds, ChannelProperty, DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, ModerationProperty
+    ActionArgument, ActionFamily, ActionFamilySpec, ActionNode, ActionPermission, ActionResult, ActionSpec, ActionVerb, ChannelProperty,
+    DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, ModerationProperty
 } from "../types";
 import {
     BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, KickMemberSchema, ListChannelsSchema, UnbanUserSchema
 } from "./schemas";
-
-/**
- * The arguments of a generated call that are not a property of the block. `ctx` always goes
- * first and is not listed.
- *  - `Server`: the `servidor` of the block, or else the server of the context (`node.guild`).
- *  - `ContextServer`: the server of the context alone, which the runtime checks the target against.
- *  - `Body`: the API body, made of the fields of the schema that have an `output` and were declared.
- * @type {const}
- */
-export const ActionArgument = {
-    Server: 'server',
-    ContextServer: 'contextServer',
-    Body: 'body'
-} as const;
-
-/**
- * One argument of the call an action generates: one of `ActionArgument`, the resolved value of a
- * property of the block, or a group of arguments that is only passed when the block declares `whenGiven`.
- */
-export type ActionArgumentSpec =
-    | typeof ActionArgument[keyof typeof ActionArgument]
-    | { readonly property: string }
-    | { readonly whenGiven: string; readonly then: readonly ActionArgumentSpec[] };
-
-/** What a check of an action can read besides the node: its schema and the types of its values. */
-export interface ActionCheckScope {
-    readonly schema: BDOSchema<DisChordNodeType, DisChordNode>;
-    infer (node: DisChordASTNode): DataType | undefined;
-}
-
-/** A check proper to an action or to a family: the message of the error it finds, or `undefined`. */
-export type ActionCheck = (node: ActionNode, scope: ActionCheckScope) => string | undefined;
-
-/** What the actions of a family share. */
-export interface ActionFamilySpec {
-    /** Why writing in a loop is rejected, after "no puede usarse dentro de un bucle: ". */
-    readonly loopPattern: string;
-    /** Checks every action of the family runs, before its own ones. */
-    readonly checks: readonly ActionCheck[];
-}
-
-/** A row of the table of actions. */
-export interface ActionSpec {
-    readonly family: ActionFamily;
-    /** The schema its block is checked and resolved against, named like the action. */
-    readonly schema: BDOSchema<DisChordNodeType, DisChordNode>;
-    /** The helper of its family's shared runtime module that performs it. */
-    readonly helper: string;
-    /** The arguments of the call to `helper`, after `ctx`, in order. */
-    readonly args: readonly ActionArgumentSpec[];
-    /**
-     * Whether it changes something on the server. Only these carry the barriers: no loop around
-     * it, not in the event it would set off again, and a quota per server at run time.
-     */
-    readonly writes: boolean;
-    /**
-     * Whether it needs a server (the block's `servidor` or the context's), always or only when
-     * the block declares `whenGiven`. Without one, an event that carries no server is an error.
-     */
-    readonly requiresServer: boolean | { readonly whenGiven: string };
-    /** Checks proper to the action, run after the ones of its family. */
-    readonly checks?: readonly ActionCheck[];
-}
+import { ActionChecks } from "./actionChecks";
 
 /**
  * The table of Discord actions: one row per `<verbo> <objeto>` block, the single source of truth
- * the parser (`DisChordParser.tryParseUnreservedAction`), the generator (`ActionVisitor`), the rules (`ValidateActionsRule`,
- * `RequiresActionHelpersRule`), the vocabulary and the runtime modules (helper names) read. A new
- * action is a key of `DiscordAction`, a row here, its schema and its runtime helper.
+ * the parser (`DisChordParser.tryParseUnreservedAction`, `ActionParser`), the generator (`ActionVisitor`),
+ * the rules (`ValidateActionsRule`, `RequiresActionHelpersRule`, and the extension rules through
+ * `result`), the vocabulary and the runtime modules read. A row holds its runtime policy too (the
+ * phrase of its errors, its quota, its permission), and each runtime module embeds the policy of its
+ * family as `phrasesOf`, `quotaOf` and `permissionsOf` derive it from the rows.
+ *
+ * Adding an action to a family that exists (4 files):
+ *  1. `types/actions.ts`: its key in `DiscordAction` (and, if a property is read by name outside its
+ *     schema, in the `*Property` of its family).
+ *  2. `tables/schema/<family>.ts`: its schema, named like the action (`tables/schemas.ts` re-exports it).
+ *  3. Here: its row, with its `phrase`, its `quota` if it `writes`, its `permission` if the family does
+ *     not name one, its `result` if it gives something back, and its `checks` (new ones go in
+ *     `ActionChecks`, `tables/actionChecks.ts`).
+ *  4. `corelib/<module of the family>.ts`: its helper, `export const ${row.helper}`, with the barriers
+ *     of the family and `consumeQuota` if it writes. Its phrase, quota and permission reach the module
+ *     from the row.
+ *  If it would set off an event it runs in, also its entry in `EventSelfTriggers` (`tables/mappings/events.ts`).
+ *
+ * Adding a family (5 files and 2 new ones): its key in `ActionFamily` and its actions
+ * (`types/actions.ts`); its entry in `families` and its rows (here); a new schema file and its line in
+ * `tables/schemas.ts`; a new runtime module in `corelib/` that embeds `phrasesOf`, `quotaOf` and,
+ * if its actions name their own permission, `permissionsOf` (with `QuotaRuntime` and `ContextRuntime`),
+ * exported from `corelib/index.ts`; and that module in `RequiresActionHelpersRule.modules`, which
+ * cannot live here because the modules read this table. A new kind of `result` (a role) is more: a
+ * value of `ActionResult`, a method like `yieldsChannels`, the rule that imports its extensions and
+ * `ActionTableTest.checkResult`, which only knows channels.
+ *
+ * `ActionTableTest` checks the rows, the policy each module embeds and the module of each family;
+ * typecheck catches a missing phrase or quota and a module not exported; the snapshots catch a wrong `result`.
+ *
+ * Known limit: the runtime modules key their policy by VERB (`crear`), not by action (`crear canal`),
+ * so two actions of one family cannot share a verb: they would share a phrase and a quota. Keying it
+ * by action would change the emitted JavaScript; `ActionTableTest` fails if two actions of a family
+ * share a verb.
  */
 export class DiscordActions {
     /** What the actions of each family share. */
-    public static readonly families: Readonly<Record<ActionFamily, ActionFamilySpec>> = {
+    public static readonly families = {
         [ActionFamily.Canal]: {
             loopPattern: 'crear, editar o borrar canales en serie es el patrón de un borrado o una creación masivos',
+            quotaWindowMinutes: 10,
+            quotaMaxTier: 3,
+            permission: { flag: 'ManageChannels', name: 'Gestionar canales' },
             checks: []
         },
         [ActionFamily.Moderacion]: {
             loopPattern: 'moderar en serie es el patrón de un baneo o una expulsión masivos',
-            checks: [ DiscordActions.namesAUser ]
+            quotaWindowMinutes: 10,
+            quotaMaxTier: 3,
+            checks: [ ActionChecks.namesAUser ]
         }
-    };
+    } as const satisfies Record<ActionFamily, ActionFamilySpec>;
 
-    /** Every action, in the order the vocabulary lists them. */
-    public static readonly rows: Readonly<Record<DiscordAction, ActionSpec>> = {
+    /** Every action, in the order the vocabulary lists them and the runtime modules key their policy. */
+    public static readonly rows = {
         [DiscordAction.CrearCanal]: {
             family: ActionFamily.Canal,
             schema: CreateChannelSchema,
             helper: 'createChannel',
             args: [ ActionArgument.Server, ActionArgument.Body ],
             writes: true,
-            requiresServer: true
+            quota: 10,
+            requiresServer: true,
+            result: ActionResult.Canal,
+            phrase: 'crear el canal'
         },
         [DiscordAction.EditarCanal]: {
             family: ActionFamily.Canal,
@@ -106,8 +82,11 @@ export class DiscordActions {
             helper: 'editChannel',
             args: [ { property: ChannelProperty.Canal }, ActionArgument.Body, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
             writes: true,
+            quota: 10,
             requiresServer: false,
-            checks: [ DiscordActions.changesSomething ]
+            result: ActionResult.Canal,
+            phrase: 'editar el canal',
+            checks: [ ActionChecks.changesSomething ]
         },
         [DiscordAction.BorrarCanal]: {
             family: ActionFamily.Canal,
@@ -115,7 +94,10 @@ export class DiscordActions {
             helper: 'deleteChannel',
             args: [ { property: ChannelProperty.Canal }, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
             writes: true,
-            requiresServer: false
+            quota: 5,
+            requiresServer: false,
+            result: ActionResult.Canal,
+            phrase: 'borrar el canal'
         },
         [DiscordAction.ObtenerCanal]: {
             family: ActionFamily.Canal,
@@ -125,7 +107,9 @@ export class DiscordActions {
             args: [ { property: ChannelProperty.Id }, ActionArgument.Server, { whenGiven: ChannelProperty.Nombre, then: [ { property: ChannelProperty.Nombre }, ActionArgument.Body ] } ],
             writes: false,
             requiresServer: { whenGiven: ChannelProperty.Nombre },
-            checks: [ DiscordActions.namesOneChannel ]
+            result: ActionResult.Canal,
+            phrase: 'obtener el canal',
+            checks: [ ActionChecks.namesOneChannel ]
         },
         [DiscordAction.ListarCanales]: {
             family: ActionFamily.Canal,
@@ -133,7 +117,9 @@ export class DiscordActions {
             helper: 'listChannels',
             args: [ ActionArgument.Server, ActionArgument.Body ],
             writes: false,
-            requiresServer: true
+            requiresServer: true,
+            result: ActionResult.Canales,
+            phrase: 'listar los canales'
         },
         [DiscordAction.BanearMiembro]: {
             family: ActionFamily.Moderacion,
@@ -141,8 +127,11 @@ export class DiscordActions {
             helper: 'banMember',
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon }, { property: ModerationProperty.BorrarMensajes } ],
             writes: true,
+            quota: 3,
             requiresServer: true,
-            checks: [ DiscordActions.deleteSecondsInRange ]
+            phrase: 'banear al usuario',
+            permission: { flag: 'BanMembers', name: 'Banear miembros' },
+            checks: [ ActionChecks.deleteSecondsInRange ]
         },
         [DiscordAction.DesbanearUsuario]: {
             family: ActionFamily.Moderacion,
@@ -150,7 +139,11 @@ export class DiscordActions {
             helper: 'unbanMember',
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
             writes: true,
-            requiresServer: true
+            quota: 5,
+            requiresServer: true,
+            phrase: 'desbanear al usuario',
+            // unbanning needs the same permission as banning
+            permission: { flag: 'BanMembers', name: 'Banear miembros' }
         },
         [DiscordAction.ExpulsarMiembro]: {
             family: ActionFamily.Moderacion,
@@ -158,9 +151,19 @@ export class DiscordActions {
             helper: 'kickMember',
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
             writes: true,
-            requiresServer: true
+            quota: 5,
+            requiresServer: true,
+            phrase: 'expulsar al miembro',
+            permission: { flag: 'KickMembers', name: 'Expulsar miembros' }
         }
-    };
+    } as const satisfies Record<DiscordAction, ActionSpec>;
+
+    /**
+     * @returns The row of an action typed as any row (`ActionSpec`), for code that reads a field not every row has.
+     */
+    public static of (action: DiscordAction): ActionSpec {
+        return DiscordActions.rows[action];
+    }
 
     /**
      * @returns The verb of an action (`crear` for `crear canal`), the word its runtime policy is keyed by.
@@ -186,10 +189,14 @@ export class DiscordActions {
     }
 
     /**
-     * @returns Whether `node` is an action of `family` (the result of a channel action is a channel).
+     * @returns Whether `node` is an action that gives back a channel or a list of them.
      */
-    public static isOfFamily (node: DisChordASTNode, family: ActionFamily): node is ActionNode {
-        return node.type === DisChordTokenType.ACCION && DiscordActions.rows[(node as ActionNode).action].family === family;
+    public static yieldsChannels (node: DisChordASTNode): node is ActionNode {
+        if (node.type !== DisChordTokenType.ACCION) return false;
+
+        const result = DiscordActions.of((node as ActionNode).action).result;
+
+        return result === ActionResult.Canal || result === ActionResult.Canales;
     }
 
     /**
@@ -201,82 +208,48 @@ export class DiscordActions {
     }
 
     /**
-     * Every name the fields of the body can be written with.
-     * @private
+     * @returns What each action of `family` is called in the message of a runtime error, by verb.
      */
-    private static bodyKeys (schema: BDOSchema<DisChordNodeType, DisChordNode>): string[] {
-        return DiscordActions.bodyFields(schema).flatMap(field => fieldKeys(field.key));
+    public static phrasesOf<F extends ActionFamily> (family: F): Readonly<Record<VerbOf<F>, string>> {
+        return DiscordActions.byVerb(family, spec => spec.phrase);
     }
 
     /**
-     * `editar canal` with only its target and a reason sends an empty body.
-     * @private
+     * @returns How many actions of each kind of `family` that change the server a server allows inside
+     * one window, by verb.
      */
-    private static changesSomething (node: ActionNode, { schema }: ActionCheckScope): string | undefined {
-        const changes = DiscordActions.bodyKeys(schema);
-
-        if (!changes.some(key => node.object.blocks[key])) return `'${node.action}' necesita al menos una propiedad que cambiar: ${changes.join(' / ')}.`;
-
-        return undefined;
+    public static quotaOf<F extends ActionFamily> (family: F): Readonly<Record<VerbOf<F, { writes: true }>, number>> {
+        return DiscordActions.byVerb(family, spec => spec.quota);
     }
 
     /**
-     * `obtener canal` reads one channel: by `id` or by `nombre`, never both nor neither. `tipo` and
-     * `categoria` only narrow a search by name, so with an `id` they mean nothing.
-     * @private
+     * @returns The permission whoever runs a command needs for each action of `family` that names
+     * its own, by verb.
      */
-    private static namesOneChannel (node: ActionNode, { schema }: ActionCheckScope): string | undefined {
-        const blocks = node.object.blocks;
-        const byId = blocks[ChannelProperty.Id] !== undefined;
-        const byName = blocks[ChannelProperty.Nombre] !== undefined;
-
-        if (!byId && !byName) return `En '${node.action}' se esperaba '${ChannelProperty.Id}' o '${ChannelProperty.Nombre}'.`;
-
-        if (byId && byName) return `En '${node.action}' no se pueden dar '${ChannelProperty.Id}' y '${ChannelProperty.Nombre}' a la vez.`;
-
-        const narrowing = DiscordActions.bodyKeys(schema).find(key => blocks[key] !== undefined);
-
-        if (!byName && narrowing !== undefined) return `En '${node.action}', '${narrowing}' solo se usa junto a '${ChannelProperty.Nombre}'.`;
-
-        return undefined;
+    public static permissionsOf<F extends ActionFamily> (family: F): Readonly<Record<VerbOf<F, { permission: ActionPermission }>, ActionPermission>> {
+        return DiscordActions.byVerb(family, spec => spec.permission);
     }
 
     /**
-     * `usuario` is a user, an id or a promise of one; what is known not to be any of them is an error.
+     * What `pick` reads from each row of `family` that has it, keyed by verb in the order of the rows:
+     * the order the runtime modules embed it in.
      * @private
      */
-    private static namesAUser (node: ActionNode, scope: ActionCheckScope): string | undefined {
-        const value = node.object.blocks[ModerationProperty.Usuario];
-        const type = value && scope.infer(value);
+    private static byVerb<K extends string, T> (family: ActionFamily, pick: (spec: ActionSpec) => T | undefined): Record<K, T> {
+        const table = {} as Record<K, T>;
 
-        if (type && DiscordActions.cannotNameAUser(type)) {
-            return `En '${node.action}', '${ModerationProperty.Usuario}' debe ser un usuario, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
-        }
+        (Object.keys(DiscordActions.rows) as DiscordAction[]).forEach(action => {
+            const spec = DiscordActions.of(action);
+            const value = pick(spec);
 
-        return undefined;
-    }
+            if (spec.family === family && value !== undefined) table[DiscordActions.verbOf(action) as K] = value;
+        });
 
-    private static cannotNameAUser (type: unknown): boolean {
-        if (type instanceof UnionDataType) return type.members.every(member => DiscordActions.cannotNameAUser(member));
-        if (type instanceof ArrayDataType || type instanceof TupleDataType) return true;
-
-        return type instanceof PrimitiveDataType && type.name !== PrimitiveDataType.Texto.name;
-    }
-
-    /**
-     * `borrarMensajes`, when it is a literal, is a whole number of seconds Discord accepts. The
-     * runtime checks it again, since it may come from a variable.
-     * @private
-     */
-    private static deleteSecondsInRange (node: ActionNode): string | undefined {
-        const value = node.object.blocks[ModerationProperty.BorrarMensajes];
-        if (value?.type !== TokenType.LITERAL) return undefined;
-
-        const seconds = (value as LiteralNode<DisChordNodeType>).value;
-        const valid = typeof seconds === 'number' && Number.isInteger(seconds) && seconds >= BanDeleteMessageSeconds.Min && seconds <= BanDeleteMessageSeconds.Max;
-
-        if (!valid) return `En '${node.action}', '${ModerationProperty.BorrarMensajes}' son los segundos de mensajes a borrar: un número entero de ${BanDeleteMessageSeconds.Min} a ${BanDeleteMessageSeconds.Max}.`;
-
-        return undefined;
+        return table;
     }
 }
+
+/** The verbs of the actions of family `F` whose row also has `Having`: deduced from the rows, not from their words. */
+export type VerbOf<F extends ActionFamily, Having = unknown> = {
+    [A in DiscordAction]: typeof DiscordActions.rows[A] extends { readonly family: F } & Having ? ActionVerb<A> : never
+}[DiscordAction];

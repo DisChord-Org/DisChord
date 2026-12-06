@@ -1,7 +1,8 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { TokenType } from "../../../chord/model/types";
-import { ActionNode, ChannelProperty, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
-import { ActionCheckScope, ActionSpec, DiscordActions } from "../../tables/actions";
+import { fieldKeys } from "../../../chord/BDOSchema";
+import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
+import { DiscordActions } from "../../tables/actions";
 import { NodePredicates } from "../NodePredicates";
 import { CommandGuildSource, EventSelfTriggers, eventGuildSource } from "../../tables/mappings";
 
@@ -56,8 +57,8 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
      * @private
      */
     private validate (node: ActionNode): void {
-        const spec = DiscordActions.rows[node.action];
-        const family = DiscordActions.families[spec.family];
+        const spec = DiscordActions.of(node.action);
+        const family: ActionFamilySpec = DiscordActions.families[spec.family];
         const name = node.action;
 
         this.validator.validate(node.object, spec.schema);
@@ -76,7 +77,10 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
             this.assertNotSelfTriggering(context, node);
         }
 
-        const scope: ActionCheckScope = { schema: spec.schema, infer: value => this.inferrer.infer(value) };
+        const scope: ActionCheckScope = {
+            body: DiscordActions.bodyFields(spec.schema).flatMap(field => fieldKeys(field.key)),
+            infer: value => this.inferrer.infer(value)
+        };
 
         [ ...family.checks, ...(spec.checks ?? []) ].forEach(check => {
             const message = check(node, scope);
@@ -85,7 +89,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
 
         node.guild = this.guildOf(context);
 
-        if (this.requiresServer(spec, node) && !node.object.blocks[ChannelProperty.Servidor] && node.guild === undefined) this.fail(
+        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && node.guild === undefined) this.fail(
             `El evento '${(context as EventNode).name}' no trae un servidor: indica 'servidor' en '${name}'`,
             node.location
         );

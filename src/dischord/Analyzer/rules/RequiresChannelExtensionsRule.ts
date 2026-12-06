@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
-import { ActionFamily, DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 import { channelExtensionsModule } from "../../corelib";
 import { NodePredicates } from "../NodePredicates";
@@ -12,8 +12,8 @@ import { NodePredicates } from "../NodePredicates";
  * lowering step `RequiresUserExtensionsRule` does for users.
  *
  * Two triggers, as there:
- * - Any channel block (`crear`, `editar`, `borrar`, `obtener canal`, `listar canales`): its result
- *   is a channel, or a list of them, kept in a variable of any name.
+ * - Any action whose row gives back a channel or a list of them (`result`: `crear`, `editar`,
+ *   `borrar`, `obtener canal`, `listar canales`), kept in a variable of any name.
  * - Any `tipo "canal"` declaration: a command option typed so can be bound to any variable name.
  *
  * The implicit `canal` identifier does not need it: its members are rewritten at compile time.
@@ -30,7 +30,7 @@ export class RequiresChannelExtensionsRule extends AnalysisRule<DisChordNodeType
         this.walk(nodes, current => {
             if (needsExtensions) return;
 
-            if (DiscordActions.isOfFamily(current, ActionFamily.Canal)) {
+            if (DiscordActions.yieldsChannels(current)) {
                 needsExtensions = true;
                 return;
             }

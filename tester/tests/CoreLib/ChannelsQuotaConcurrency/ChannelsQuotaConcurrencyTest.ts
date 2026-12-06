@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
-import { channelsModule, channelQuota } from "../../../../src/dischord/corelib";
+import { channelsModule } from "../../../../src/dischord/corelib";
+import { DiscordActions } from "../../../../src/dischord/tables/actions";
+import { ActionFamily } from "../../../../src/dischord/types";
 
 type Helpers = {
     createChannel: (ctx: any, guild: any, body: any) => Promise<any>;
@@ -28,6 +30,9 @@ export class ChannelsQuotaConcurrencyTest extends Test {
      */
     public readonly description: string = 'It has to let through exactly the quota when the actions start at the same time';
 
+    /** The quota of each channel action that changes the server, as the module embeds it. */
+    private static readonly quota = DiscordActions.quotaOf(ActionFamily.Canal);
+
     private directory = '';
 
     /**
@@ -38,9 +43,9 @@ export class ChannelsQuotaConcurrencyTest extends Test {
         this.directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dischord-channels-quota-'));
 
         try {
-            await this.assertParallel('crear', channelQuota.crear, ({ createChannel }, ctx) => createChannel(ctx, 'A', { name: 'x' }));
-            await this.assertParallel('editar', channelQuota.editar, ({ editChannel }, ctx) => editChannel(ctx, 'a-1', { name: 'y' }, 'r', 'A'));
-            await this.assertParallel('borrar', channelQuota.borrar, ({ deleteChannel }, ctx) => deleteChannel(ctx, 'a-1', 'r', 'A'));
+            await this.assertParallel('crear', ChannelsQuotaConcurrencyTest.quota.crear, ({ createChannel }, ctx) => createChannel(ctx, 'A', { name: 'x' }));
+            await this.assertParallel('editar', ChannelsQuotaConcurrencyTest.quota.editar, ({ editChannel }, ctx) => editChannel(ctx, 'a-1', { name: 'y' }, 'r', 'A'));
+            await this.assertParallel('borrar', ChannelsQuotaConcurrencyTest.quota.borrar, ({ deleteChannel }, ctx) => deleteChannel(ctx, 'a-1', 'r', 'A'));
             await this.assertServersAreIndependent();
         } finally {
             fs.rmSync(this.directory, { recursive: true, force: true });
@@ -95,7 +100,7 @@ export class ChannelsQuotaConcurrencyTest extends Test {
     private async assertServersAreIndependent (): Promise<void> {
         const helpers = await this.load();
         const ctx = { cliente: this.client() };
-        const total = channelQuota.crear + 5;
+        const total = ChannelsQuotaConcurrencyTest.quota.crear + 5;
 
         const both = await Promise.all([
             this.launch(total, () => helpers.createChannel(ctx, 'A', { name: 'x' })),
@@ -103,7 +108,7 @@ export class ChannelsQuotaConcurrencyTest extends Test {
         ]);
 
         both.forEach(({ passed }, index) => {
-            if (passed !== channelQuota.crear) throw new Error(`Server ${index === 0 ? 'A' : 'B'} should have let ${channelQuota.crear} through, got ${passed}`);
+            if (passed !== ChannelsQuotaConcurrencyTest.quota.crear) throw new Error(`Server ${index === 0 ? 'A' : 'B'} should have let ${ChannelsQuotaConcurrencyTest.quota.crear} through, got ${passed}`);
         });
     }
 }

@@ -1,9 +1,9 @@
-import { ActionNode, ChannelProperty, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
+import { ActionArgument, ActionArgumentSpec, ActionNode, ActionProperty, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
 import { VisitorHelpers } from "../VisitorHelpers";
 import { fieldKeys, JSFallback } from "../../../../chord/BDOSchema";
 import { TokenTypeUnion } from "../../../../chord/model/types";
-import { ActionArgument, ActionArgumentSpec, DiscordActions } from "../../../tables/actions";
+import { DiscordActions } from "../../../tables/actions";
 
 /**
  * Generator class for every Discord action block (`crear canal`, `listar canales`, `banear miembro`...):
@@ -24,7 +24,7 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @returns The generated `await` expression.
      */
     visit (node: ActionNode): string {
-        const spec = DiscordActions.rows[node.action];
+        const spec = DiscordActions.of(node.action);
         const properties = VisitorHelpers.resolverFor(this.parent).resolve(node.object, spec.schema);
         const args = [ 'ctx', ...this.render(spec.args, node, properties) ];
 
@@ -51,7 +51,7 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @private
      */
     private server (node: ActionNode, properties: Record<string, string>): string {
-        return `${node.object.blocks[ChannelProperty.Servidor] ? properties[ChannelProperty.Servidor] : node.guild!}`;
+        return `${node.object.blocks[ActionProperty.Servidor] ? properties[ActionProperty.Servidor] : node.guild!}`;
     }
 
     /**
@@ -60,7 +60,7 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @private
      */
     private body (node: ActionNode, properties: Record<string, string>): string {
-        const entries = DiscordActions.bodyFields(DiscordActions.rows[node.action].schema)
+        const entries = DiscordActions.bodyFields(DiscordActions.of(node.action).schema)
             .map(field => ({ output: field.output!, value: properties[fieldKeys(field.key)[0]] }))
             .filter(({ value }) => value !== undefined && value !== JSFallback.Undefined)
             .map(({ output, value }) => `${output}: ${value}`);

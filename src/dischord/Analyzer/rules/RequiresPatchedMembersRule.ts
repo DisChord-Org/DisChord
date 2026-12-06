@@ -3,7 +3,7 @@ import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImport
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { Symbol, TokenType } from "../../../chord/model/types";
 import { isAccessNode, isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
-import { ActionFamily, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 import { NodePredicates } from "../NodePredicates";
 
@@ -17,7 +17,7 @@ import { NodePredicates } from "../NodePredicates";
  *  2. the file has Discord context (a `comando`, an `evento` or an `encender bot`);
  *  3. the receiver is not resolved some other way: not `esta`, not an injected object (`cliente`,
  *     `canal`: the classes of the core library marked as injected), and not a variable that holds the
- *     result of a channel action (`obtener canal`...), told by its symbol and not by its name.
+ *     result of an action that gives back channels (`obtener canal`...), told by its symbol and not by its name.
  * Whatever its receiver, a file with `encender bot` always imports the module, since the patch is global
  * to the process. The patched object can be anything (a user, a member, a parameter of a function), so
  * there is no receiver to tell it by; an unused import is harmless (the patch is idempotent). Access by
@@ -62,7 +62,7 @@ export abstract class RequiresPatchedMembersRule extends AnalysisRule<DisChordNo
         let always = false;
         let accessed = false;
 
-        // symbols of the variables that hold the result of a channel action
+        // symbols of the variables that hold the result of an action that gives back channels
         const channelResults: Set<Symbol> = new Set();
 
         this.walkScoped(nodes, node => {
@@ -71,7 +71,7 @@ export abstract class RequiresPatchedMembersRule extends AnalysisRule<DisChordNo
             if (NodePredicates.isScopeOwner(node)) hasDiscordContext = true;
             if (node.type === DisChordTokenType.ENCENDER_BOT || this.triggers(node)) always = true;
 
-            if (isVariableNode(node) && DiscordActions.isOfFamily(node.value, ActionFamily.Canal)) {
+            if (isVariableNode(node) && DiscordActions.yieldsChannels(node.value)) {
                 const symbol = this.context.symbolTable.lookup(node.id);
                 if (symbol) channelResults.add(symbol);
             }

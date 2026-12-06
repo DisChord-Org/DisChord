@@ -3,7 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
-import { channelsModule, channelQuota } from "../../../../src/dischord/corelib";
+import { channelsModule } from "../../../../src/dischord/corelib";
+import { DiscordActions } from "../../../../src/dischord/tables/actions";
+import { ActionFamily } from "../../../../src/dischord/types";
 
 type Helpers = {
     createChannel: (ctx: any, guild: any, body: any) => Promise<any>;
@@ -31,6 +33,9 @@ export class ChannelsContextBarriersTest extends Test {
      * @type {string}
      */
     public readonly description: string = 'It has to keep a channel action inside the server of the command, on channels its invoker sees, with the invoker in the audit log';
+
+    /** The quota of each channel action that changes the server, as the module embeds it. */
+    private static readonly quota = DiscordActions.quotaOf(ActionFamily.Canal);
 
     private directory = '';
     private loaded = 0;
@@ -193,14 +198,14 @@ export class ChannelsContextBarriersTest extends Test {
         const ctx = { cliente };
         const spellings = [ '11', '011', { id: '0011' }, Promise.resolve('00011') ];
 
-        for (let created = 0; created < channelQuota.crear; created++) await helpers.createChannel(ctx, spellings[created % spellings.length], { name: 'x' });
+        for (let created = 0; created < ChannelsContextBarriersTest.quota.crear; created++) await helpers.createChannel(ctx, spellings[created % spellings.length], { name: 'x' });
 
         for (const spelling of spellings) {
             await this.refused(() => helpers.createChannel(ctx, spelling, { name: 'x' }), calls, 'límite de seguridad', `crear in ${JSON.stringify(spelling)} past the quota`);
         }
 
         // the server of a channel counts as well, spelled as the API gave it
-        for (let deleted = 0; deleted < channelQuota.borrar; deleted++) await helpers.deleteChannel(ctx, deleted % 2 ? '21' : '22', 'r', '11');
+        for (let deleted = 0; deleted < ChannelsContextBarriersTest.quota.borrar; deleted++) await helpers.deleteChannel(ctx, deleted % 2 ? '21' : '22', 'r', '11');
         await this.refused(() => helpers.deleteChannel(ctx, '21', 'r', '011'), calls, 'límite de seguridad', 'borrar past the quota');
         await this.refused(() => helpers.deleteChannel(ctx, '22', 'r', undefined), calls, 'límite de seguridad', 'borrar past the quota, with no server named');
     }
