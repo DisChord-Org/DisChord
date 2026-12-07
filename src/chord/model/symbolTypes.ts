@@ -33,15 +33,30 @@ export enum SymbolKind {
 };
 
 /**
- * Defines internal compiler-tracked flags stored per-scope in the Symbol Table.
- * Unlike user-declared symbols, these are compiler-owned state used during
- * generation (or other phases) to track contextual information across nested scopes —
- * e.g. the class whose body is being analyzed.
- * @enum {string}
+ * A key of the compiler-tracked state stored per-scope in the Symbol Table, typed with what it holds.
+ * Unlike user-declared symbols, this is compiler-owned state used during analysis and generation to
+ * track contextual information across nested scopes — e.g. the class whose body is being analyzed.
+ * Keys are objects, not names, so a dialect declares its own next to the code that uses them and
+ * no two can clash. See {@link CompilerMetadata} for the ones of the base language.
+ * @template T The type of the value kept under the key.
  */
-export enum CompilerMetadataKind {
-    CurrentClass = 'currentClass'
-};
+export class MetadataKey<T> {
+    /** Never set: it only makes keys of different value types different types. */
+    declare private readonly valueType?: T;
+
+    /**
+     * @param {string} name - What the key is for, as the debugger shows it.
+     */
+    public constructor (public readonly name: string) {}
+}
+
+/**
+ * The compiler-tracked state of the base language, by key.
+ */
+export class CompilerMetadata {
+    /** The name of the class whose body is being analyzed. */
+    public static readonly CurrentClass = new MetadataKey<string>('currentClass');
+}
 
 /**
  * Represents an entry in the compiler's Symbol Table.

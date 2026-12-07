@@ -1,4 +1,4 @@
-import { Location, Symbol, SymbolKind, CompilerMetadataKind } from "./types";
+import { Location, Symbol, SymbolKind, MetadataKey } from "./types";
 import { ScopeOwnerRegistry, ScopeOwnerOptions } from "./ScopeOwnerRegistry";
 import { DataType } from "./DataType";
 import { ClassRegistry } from "./ClassRegistry";
@@ -11,7 +11,7 @@ import { ErrorLevel } from "../../errors/types";
  */
 interface Scope {
     symbols: Map<string, Symbol>;
-    metadata: Map<CompilerMetadataKind, unknown>;
+    metadata: Map<MetadataKey<unknown>, unknown>;
 }
 
 /**
@@ -221,10 +221,10 @@ export class SymbolTable {
      * Sets a compiler metadata value in the current active scope.
      * 
      * @template T
-     * @param {CompilerMetadataKind} key - The compiler metadata key enum identifier.
-     * @param {unknown} value - The value payload associated with the metadata key.
+     * @param {MetadataKey<T>} key - The compiler metadata key.
+     * @param {T} value - The value payload associated with the metadata key.
      */
-    public setMetadata(key: CompilerMetadataKind, value: unknown): void {
+    public setMetadata<T>(key: MetadataKey<T>, value: T): void {
         this.scopes[this.scopes.length - 1].metadata.set(key, value);
     }
 
@@ -232,10 +232,10 @@ export class SymbolTable {
      * Retrieves a compiler metadata value by searching bottom-up from the current active scope to the global scope.
      * 
      * @template T
-     * @param {CompilerMetadataKind} key - The compiler metadata key enum identifier to look up.
-     * @returns {T | undefined} The metadata value cast to generic type T if found, otherwise undefined.
+     * @param {MetadataKey<T>} key - The compiler metadata key to look up.
+     * @returns {T | undefined} The metadata value if found, otherwise undefined.
      */
-    public getMetadata<T>(key: CompilerMetadataKind): T | undefined {
+    public getMetadata<T>(key: MetadataKey<T>): T | undefined {
         return this.findScope(scope => scope.metadata.has(key))?.metadata.get(key) as T | undefined;
     }
 

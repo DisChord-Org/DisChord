@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { ASTNode, BaseNode, CompilerMetadataKind, IdentificatorNode, ODBMode, ODBNode, SymbolKind, SyntaxFunction, TokenType } from "../../model/types";
+import { ASTNode, BaseNode, CompilerMetadata, IdentificatorNode, ODBMode, ODBNode, SymbolKind, SyntaxFunction, TokenType } from "../../model/types";
 import { JsGlobals } from "../../corelib/JsGlobals";
 import { Suggestion } from "../../../utils/Suggestion";
 
@@ -83,7 +83,7 @@ export class ValidateKnownNamesRule<T extends string, N extends BaseNode<T>> ext
      */
     private rejectBareMember (node: IdentificatorNode<T>): void {
         const table = this.context.symbolTable;
-        const className = table.getMetadata<string>(CompilerMetadataKind.CurrentClass);
+        const className = table.getMetadata(CompilerMetadata.CurrentClass);
         const member = className === undefined ? undefined : table.classes.findMember(className, node.value);
 
         // anything else of that name, declared closer or outside the class, is what the name is in the JavaScript

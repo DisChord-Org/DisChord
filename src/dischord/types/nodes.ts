@@ -109,7 +109,6 @@ export interface MessageNode extends BaseNode<DisChordNodeType> {
  * Syntactic node for every Discord action block, `<verbo> <objeto> { ... }` (`crear canal`,
  * `banear miembro`...): one node for all of them, which differ only in the row of `DiscordActions`
  * their `action` names, and so in the schema their block is checked against and the call generated.
- * `guild` is the server of the enclosing command or event, written by `ValidateActionsRule`.
  * @interface ActionNode
  * @extends BaseNode<DisChordNodeType>
  */
@@ -117,7 +116,6 @@ export interface ActionNode extends BaseNode<DisChordNodeType> {
     type: typeof DisChordTokenType.ACCION;
     action: DiscordAction;
     object: DisChordODBNode;
-    guild?: string;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { UserMemberResolver } from "../UserMemberResolver";
-import { ASTNode, BaseNode, CallNode, CompilerMetadataKind, Symbol, SymbolKind, TokenType } from "../../model/types";
+import { ASTNode, BaseNode, CallNode, CompilerMetadata, Symbol, SymbolKind, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { ArrayDataType, DataType, PrimitiveDataType } from "../../model/DataType";
 import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
@@ -190,7 +190,7 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
         }
 
         if (callee.type === TokenType.Super) {
-            const currentClass = symbolTable.getMetadata<string>(CompilerMetadataKind.CurrentClass);
+            const currentClass = symbolTable.getMetadata(CompilerMetadata.CurrentClass);
             const parent = currentClass === undefined ? undefined : symbolTable.classes.superClassOf(currentClass);
             const constructor = parent === undefined ? undefined : this.constructorOf(parent);
 

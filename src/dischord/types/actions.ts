@@ -107,7 +107,7 @@ export const ChannelPayload = {
 /**
  * The arguments of a generated call that are not a property of the block. `ctx` always goes
  * first and is not listed.
- *  - `Server`: the `servidor` of the block, or else the server of the context (`node.guild`).
+ *  - `Server`: the `servidor` of the block, or else the server of the context (`DisChordMetadata.ContextServer`).
  *  - `ContextServer`: the server of the context alone, which the runtime checks the target against.
  *  - `Body`: the API body, made of the fields of the schema that have an `output` and were declared.
  * @type {const}

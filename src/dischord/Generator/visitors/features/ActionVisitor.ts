@@ -4,6 +4,7 @@ import { VisitorHelpers } from "../VisitorHelpers";
 import { fieldKeys, JSFallback } from "../../../../chord/BDOSchema";
 import { TokenTypeUnion } from "../../../../chord/model/types";
 import { DiscordActions } from "../../../tables/actions";
+import { DisChordMetadata } from "../../../DisChordMetadata";
 
 /**
  * Generator class for every Discord action block (`crear canal`, `listar canales`, `banear miembro`...):
@@ -38,7 +39,7 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
     private render (args: readonly ActionArgumentSpec[], node: ActionNode, properties: Record<string, string>): string[] {
         return args.flatMap(arg => {
             if (arg === ActionArgument.Server) return [ this.server(node, properties) ];
-            if (arg === ActionArgument.ContextServer) return [ `${node.guild}` ];
+            if (arg === ActionArgument.ContextServer) return [ `${this.contextServer()}` ];
             if (arg === ActionArgument.Body) return [ this.body(node, properties) ];
             if ('property' in arg) return [ `${properties[arg.property]}` ];
 
@@ -51,7 +52,15 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @private
      */
     private server (node: ActionNode, properties: Record<string, string>): string {
-        return `${node.object.blocks[ActionProperty.Servidor] ? properties[ActionProperty.Servidor] : node.guild!}`;
+        return `${node.object.blocks[ActionProperty.Servidor] ? properties[ActionProperty.Servidor] : this.contextServer()!}`;
+    }
+
+    /**
+     * The expression the enclosing command or event reads its server from, as the analyzer left it.
+     * @private
+     */
+    private contextServer (): string | undefined {
+        return this.parent.context.symbolTable.getMetadata(DisChordMetadata.ContextServer);
     }
 
     /**

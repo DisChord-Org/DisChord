@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { isClassNode, isFunctionNode, isPropertyNode, isVariableNode } from "../../ast.guards";
-import { ASTNode, BaseNode, ClassNode, CompilerMetadataKind, FunctionNode, Location, LoopNode, SymbolKind, TokenType, VariableNode } from "../../model/types";
+import { ASTNode, BaseNode, ClassNode, CompilerMetadata, FunctionNode, Location, LoopNode, SymbolKind, TokenType, VariableNode } from "../../model/types";
 import { DataType } from "../../model/DataType";
 
 /**
@@ -88,7 +88,7 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
 
         table.enterScope(node);
         table.classes.register(node.id, table.currentMembers, node.superClass);
-        table.setMetadata(CompilerMetadataKind.CurrentClass, node.id);
+        table.setMetadata(CompilerMetadata.CurrentClass, node.id);
     }
 
     private bindFunction (node: FunctionNode<T, N>): void {

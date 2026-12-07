@@ -1,5 +1,6 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { TokenType } from "../../../chord/model/types";
+import { DisChordMetadata } from "../../DisChordMetadata";
 import { fieldKeys } from "../../../chord/BDOSchema";
 import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
 import { DiscordActions } from "../../tables/actions";
@@ -18,8 +19,9 @@ import { CommandGuildSource, eventGuildSource } from "../../tables/mappings";
  *    (`setsOff` of its row: `crear canal` in `canalCreado` would create channels forever).
  *  - The checks of its family and then its own (`editar canal` changes something, `obtener canal`
  *    names one channel, `usuario` can name a user, `borrarMensajes` is in range).
- *  - The server of the context, written on the node as `guild`: the command's own, or the one
- *    carried by the event's first parameter that has one. An action that needs a server
+ *  - The server of the context, kept in the scope of the command or event for the generator
+ *    (`DisChordMetadata.ContextServer`): the command's own, or the one carried by the event's
+ *    first parameter that has one. An action that needs a server
  *    (`requiresServer`) and has neither its own `servidor` nor the context's is an error.
  */
 export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChordNode> {
@@ -38,6 +40,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
         this.walkScoped(nodes, current => {
                 if (NodePredicates.isScopeOwner(current)) {
                     this.enclosing.push(current as CommandNode | EventNode);
+                    this.markContextServer(current as CommandNode | EventNode);
                 }
 
                 if (current.type === TokenType.BUCLE) this.loops++;
@@ -87,9 +90,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
             if (message !== undefined) this.fail(message, node.location);
         });
 
-        node.guild = this.guildOf(context);
-
-        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && node.guild === undefined) this.fail(
+        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && this.context.symbolTable.getMetadata(DisChordMetadata.ContextServer) === undefined) this.fail(
             `El evento '${(context as EventNode).name}' no trae un servidor: indica 'servidor' en '${name}'`,
             node.location
         );
@@ -121,12 +122,13 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
     }
 
     /**
-     * The server of `context`, or `undefined` when it carries none.
+     * Keeps the server of `context` (the command's own, or the one its event carries, if any) in its
+     * scope, which is the current one, for the generator and for the check of the actions that need one.
      * @private
      */
-    private guildOf (context: CommandNode | EventNode): string | undefined {
-        if (context.type === DisChordTokenType.CREAR_COMANDO) return CommandGuildSource;
+    private markContextServer (context: CommandNode | EventNode): void {
+        const guild = context.type === DisChordTokenType.CREAR_COMANDO ? CommandGuildSource : eventGuildSource((context as EventNode).name);
 
-        return eventGuildSource((context as EventNode).name);
+        if (guild !== undefined) this.context.symbolTable.setMetadata(DisChordMetadata.ContextServer, guild);
     }
 }

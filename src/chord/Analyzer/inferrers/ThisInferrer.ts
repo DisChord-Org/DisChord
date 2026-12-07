@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, CompilerMetadataKind, TokenType, TokenTypeUnion } from "../../model/types";
+import { ASTNode, BaseNode, CompilerMetadata, TokenType, TokenTypeUnion } from "../../model/types";
 import { DataType, UserClassDataType } from "../../model/DataType";
 import { SubInferrer } from "../SubInferrer";
 
@@ -10,7 +10,7 @@ export class ThisInferrer<T extends string, N extends BaseNode<T>> extends SubIn
     public static triggerToken: TokenTypeUnion<TokenType> | undefined = TokenType.Esta;
 
     public infer (_node: ASTNode<T, N>): DataType | undefined {
-        const className = this.parent.context.symbolTable.getMetadata<string>(CompilerMetadataKind.CurrentClass);
+        const className = this.parent.context.symbolTable.getMetadata(CompilerMetadata.CurrentClass);
         return className === undefined ? undefined : UserClassDataType.of(className, this.parent.context.symbolTable.classes);
     }
 }

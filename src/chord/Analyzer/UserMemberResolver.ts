@@ -1,4 +1,4 @@
-import { AccessNode, BaseNode, CompilerMetadataKind, Symbol, TokenType } from "../model/types";
+import { AccessNode, BaseNode, CompilerMetadata, Symbol, TokenType } from "../model/types";
 import { isIdentificatorNode } from "../ast.guards";
 import { DataType, UserClassDataType } from "../model/DataType";
 import { CompilationContext } from "../model/CompilationContext";
@@ -21,7 +21,7 @@ export class UserMemberResolver<T extends string> {
     public className<N extends BaseNode<T>> (access: AccessNode<T, N>, receiverType?: DataType): string | undefined {
         const symbolTable = this.context.symbolTable;
         const receiver = access.object;
-        const currentClass = symbolTable.getMetadata<string>(CompilerMetadataKind.CurrentClass);
+        const currentClass = symbolTable.getMetadata(CompilerMetadata.CurrentClass);
 
         let className: string | undefined;
         if (receiver.type === TokenType.Esta) className = currentClass;
