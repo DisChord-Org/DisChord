@@ -90,7 +90,9 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
             if (message !== undefined) this.fail(message, node.location);
         });
 
-        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && this.context.symbolTable.getMetadata(DisChordMetadata.ContextServer) === undefined) this.fail(
+        const contextServer = this.context.symbolTable.getMetadata(DisChordMetadata.ContextServer);
+
+        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && contextServer === undefined) this.fail(
             `El evento '${(context as EventNode).name}' no trae un servidor: indica 'servidor' en '${name}'`,
             node.location
         );

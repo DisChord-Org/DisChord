@@ -72,7 +72,7 @@ export class ActionTableTest extends Test {
                 }
             });
 
-            this.checkSelfTriggers(project);
+            this.checkSelfTriggers(project, rows);
             this.checkAddedRow(project);
         } finally {
             fs.rmSync(project, { recursive: true, force: true });
@@ -189,13 +189,12 @@ export class ActionTableTest extends Test {
     }
 
     /**
-     * Only an action that changes the server says it sets off an event (the only ones with the barrier), and the barrier does reject it in that event.
+     * The barrier rejects every action in each event its row says it sets off (the type already keeps `setsOff`
+     * to the actions that change the server, the only ones with the barrier).
      */
-    private checkSelfTriggers (project: string): void {
-        (Object.entries(DiscordActions.rows) as [DiscordAction, ActionSpec][]).forEach(([action, spec]) => {
+    private checkSelfTriggers (project: string, rows: [DiscordAction, ActionSpec][]): void {
+        rows.forEach(([action, spec]) => {
             (spec.setsOff ?? []).forEach(event => {
-                if (!spec.writes) throw new Error(`'${action}' sets off '${event}' and does not change the server`);
-
                 const error = this.compileSource(project, `nuevo evento ${event} {\n${ActionTableTest.block(action, spec)}\n}\n`, `src/eventos/${event}.chord`);
 
                 if (!error?.includes(`'${action}' dentro del evento '${event}' lo dispararía`)) throw new Error(`'${action}' in '${event}' should be rejected, got: ${error}`);

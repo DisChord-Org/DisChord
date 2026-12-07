@@ -132,7 +132,7 @@ const events = {
     }
 } satisfies Record<string, EventType>;
 
-/** The name an event is written with: one of the keys of `eventsMap`. */
+/** The name an event is written with: one of the keys of the table `eventsMap` is made from. */
 export type EventName = keyof typeof events;
 
 /**
