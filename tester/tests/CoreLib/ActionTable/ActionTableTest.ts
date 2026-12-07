@@ -9,7 +9,6 @@ import { File } from "../../../../src/utils/File";
 import { ErrorMessage } from "../../../../src/errors/ErrorMessage";
 import { ActionFamily, ActionFamilySpec, ActionNode, ActionResult, ActionSpec, DiscordAction, DisChordTokenType } from "../../../../src/dischord/types";
 import { DiscordActions } from "../../../../src/dischord/tables/actions";
-import { EventSelfTriggers } from "../../../../src/dischord/tables/mappings";
 import { KickMemberSchema } from "../../../../src/dischord/tables/schemas";
 import { QuotaRuntime } from "../../../../src/dischord/corelib/QuotaRuntime";
 import { RequiresActionHelpersRule } from "../../../../src/dischord/Analyzer/rules/RequiresActionHelpersRule";
@@ -190,19 +189,18 @@ export class ActionTableTest extends Test {
     }
 
     /**
-     * Every action an event rejects is a row that changes the server, the only ones with the barrier,
-     * and the barrier does reject it in that event.
+     * Only an action that changes the server says it sets off an event (the only ones with the barrier), and the barrier does reject it in that event.
      */
     private checkSelfTriggers (project: string): void {
-        Object.entries(EventSelfTriggers).forEach(([event, actions]) => actions.forEach(action => {
-            const spec = DiscordActions.rows[action];
+        (Object.entries(DiscordActions.rows) as [DiscordAction, ActionSpec][]).forEach(([action, spec]) => {
+            (spec.setsOff ?? []).forEach(event => {
+                if (!spec.writes) throw new Error(`'${action}' sets off '${event}' and does not change the server`);
 
-            if (!spec?.writes) throw new Error(`'${event}' rejects '${action}', which is not an action that changes the server`);
+                const error = this.compileSource(project, `nuevo evento ${event} {\n${ActionTableTest.block(action, spec)}\n}\n`, `src/eventos/${event}.chord`);
 
-            const error = this.compileSource(project, `nuevo evento ${event} {\n${ActionTableTest.block(action, spec)}\n}\n`, `src/eventos/${event}.chord`);
-
-            if (!error?.includes(`'${action}' dentro del evento '${event}' lo dispararía`)) throw new Error(`'${action}' in '${event}' should be rejected, got: ${error}`);
-        }));
+                if (!error?.includes(`'${action}' dentro del evento '${event}' lo dispararía`)) throw new Error(`'${action}' in '${event}' should be rejected, got: ${error}`);
+            });
+        });
     }
 
     /**

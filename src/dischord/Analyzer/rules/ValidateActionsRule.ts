@@ -4,7 +4,7 @@ import { fieldKeys } from "../../../chord/BDOSchema";
 import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 import { NodePredicates } from "../NodePredicates";
-import { CommandGuildSource, EventSelfTriggers, eventGuildSource } from "../../tables/mappings";
+import { CommandGuildSource, eventGuildSource } from "../../tables/mappings";
 
 /**
  * Validates every action block (`crear canal`, `banear miembro`...) as its row of `DiscordActions`
@@ -15,7 +15,7 @@ import { CommandGuildSource, EventSelfTriggers, eventGuildSource } from "../../t
  *    server of that context, which a function or the top level does not have.
  *  - The preventive barriers, for the actions that change the server (`writes`): none inside a loop
  *    (a mass creation, deletion, ban or kick), and none in the event it would set off again
- *    (`EventSelfTriggers`: `crear canal` in `canalCreado` would create channels forever).
+ *    (`setsOff` of its row: `crear canal` in `canalCreado` would create channels forever).
  *  - The checks of its family and then its own (`editar canal` changes something, `obtener canal`
  *    names one channel, `usuario` can name a user, `borrarMensajes` is in range).
  *  - The server of the context, written on the node as `guild`: the command's own, or the one
@@ -74,7 +74,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
         if (spec.writes) {
             if (this.loops > 0) this.fail(`'${name}' no puede usarse dentro de un bucle: ${family.loopPattern}`, node.location);
 
-            this.assertNotSelfTriggering(context, node);
+            this.assertNotSelfTriggering(context, node, spec);
         }
 
         const scope: ActionCheckScope = {
@@ -99,12 +99,12 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
      * An event that performs the action which triggers it (or undoes what set it off) would run again for its own effect.
      * @private
      */
-    private assertNotSelfTriggering (context: CommandNode | EventNode, node: ActionNode): void {
+    private assertNotSelfTriggering (context: CommandNode | EventNode, node: ActionNode, spec: ActionSpec): void {
         if (context.type !== DisChordTokenType.EVENTO) return;
 
         const event = (context as EventNode).name;
 
-        if (EventSelfTriggers[event]?.includes(node.action)) this.fail(
+        if (spec.setsOff?.some(set => set === event)) this.fail(
             `'${node.action}' dentro del evento '${event}' lo dispararía a sí mismo una y otra vez`,
             node.location
         );

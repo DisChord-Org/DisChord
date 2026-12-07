@@ -1,4 +1,3 @@
-import { DiscordAction } from "../../types";
 import { dictionary } from "./dictionary";
 
 /**
@@ -53,11 +52,10 @@ export function eventParamSignature (event: EventType): string {
 const guildUserFields: EventParam = { fields: { user: 'usuario', guildId: 'servidorId' } };
 
 /**
- * Map translating DisChord Spanish event identifiers to their corresponding internal Discord event structures.
- *
- * @type {Readonly<Record<string, EventType>>}
+ * The events, by the Spanish name they are written with. Kept with its keys as literals so `EventName` can be
+ * derived from it; `eventsMap` is the lookup table over it.
  */
-export const eventsMap: Readonly<Record<string, EventType>> = dictionary({
+const events = {
     'encendido': {
         'name': 'ready',
         'params': [ 'usuario', 'cliente' ]
@@ -132,7 +130,17 @@ export const eventsMap: Readonly<Record<string, EventType>> = dictionary({
         'name': 'interactionCreate',
         'params': [ 'interaccion', 'cliente' ]
     }
-} as const);
+} satisfies Record<string, EventType>;
+
+/** The name an event is written with: one of the keys of `eventsMap`. */
+export type EventName = keyof typeof events;
+
+/**
+ * Map translating DisChord Spanish event identifiers to their corresponding internal Discord event structures.
+ *
+ * @type {Readonly<Record<string, EventType>>}
+ */
+export const eventsMap: Readonly<Record<string, EventType>> = dictionary(events);
 
 /**
  * The events that were renamed, by their old name, so that using one says what it is called now.
@@ -159,23 +167,6 @@ export const EventGuildSources: Readonly<Record<string, string>> = dictionary({
     "servidor": "servidor.id",
     "servidorId": "servidorId",
     "interaccion": "interaccion.guildId"
-} as const);
-
-/**
- * The actions each event can be set off by, and that it must therefore not perform. An event that
- * performs one would trigger itself over and over, so the analyzer rejects it there: a channel
- * action in its own channel event, and the pairs of moderation events that undo each other (`desbanear`
- * in `usuarioBaneado` bans again, and the other way round; `expulsar` in `entradaMiembro` kicks whoever just joined).
- *
- * @type {Readonly<Record<string, readonly DiscordAction[]>>}
- */
-export const EventSelfTriggers: Readonly<Record<string, readonly DiscordAction[]>> = dictionary({
-    "canalCreado": [ DiscordAction.CrearCanal ],
-    "canalEditado": [ DiscordAction.EditarCanal ],
-    "canalBorrado": [ DiscordAction.BorrarCanal ],
-    "usuarioBaneado": [ DiscordAction.DesbanearUsuario ],
-    "usuarioDesbaneado": [ DiscordAction.BanearMiembro ],
-    "entradaMiembro": [ DiscordAction.ExpulsarMiembro ]
 } as const);
 
 /**

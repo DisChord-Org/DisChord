@@ -20,13 +20,13 @@ import { ActionChecks } from "./actionChecks";
  *  1. `types/actions.ts`: its key in `DiscordAction` (and, if a property is read by name outside its
  *     schema, in the `*Property` of its family).
  *  2. `tables/schema/<family>.ts`: its schema, named like the action (`tables/schemas.ts` re-exports it).
- *  3. Here: its row, with its `phrase`, its `quota` if it `writes`, its `permission` if the family does
+ *  3. Here: its row, with its `phrase`, its `quota` and `setsOff` if it `writes` (the events that report
+ *     its effect, which it must not run in), its `permission` if the family does
  *     not name one, its `result` if it gives something back, and its `checks` (new ones go in
  *     `ActionChecks`, `tables/actionChecks.ts`).
  *  4. `corelib/<module of the family>.ts`: its helper, `export const ${row.helper}`, with the barriers
  *     of the family and `consumeQuota` if it writes (a read of the channels goes in `ChannelReadRuntime.ts`,
  *     which `channels.ts` embeds). Its phrase, quota and permission reach the module from the row.
- *  If it would set off an event it runs in, also its entry in `EventSelfTriggers` (`tables/mappings/events.ts`).
  *
  * Adding a family (5 files and 2 new ones): its key in `ActionFamily` and its actions
  * (`types/actions.ts`); its entry in `families` and its rows (here); a new schema file and its line in
@@ -73,6 +73,7 @@ export class DiscordActions {
             args: [ ActionArgument.Server, ActionArgument.Body ],
             writes: true,
             quota: 10,
+            setsOff: [ 'canalCreado' ],
             requiresServer: true,
             result: ActionResult.Canal,
             phrase: 'crear el canal'
@@ -84,6 +85,7 @@ export class DiscordActions {
             args: [ { property: ChannelProperty.Canal }, ActionArgument.Body, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
             writes: true,
             quota: 10,
+            setsOff: [ 'canalEditado' ],
             requiresServer: false,
             result: ActionResult.Canal,
             phrase: 'editar el canal',
@@ -96,6 +98,7 @@ export class DiscordActions {
             args: [ { property: ChannelProperty.Canal }, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
             writes: true,
             quota: 5,
+            setsOff: [ 'canalBorrado' ],
             requiresServer: false,
             result: ActionResult.Canal,
             phrase: 'borrar el canal'
@@ -129,6 +132,7 @@ export class DiscordActions {
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon }, { property: ModerationProperty.BorrarMensajes } ],
             writes: true,
             quota: 3,
+            setsOff: [ 'usuarioDesbaneado' ],
             requiresServer: true,
             phrase: 'banear al usuario',
             permission: { flag: 'BanMembers', name: 'Banear miembros' },
@@ -141,6 +145,7 @@ export class DiscordActions {
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
             writes: true,
             quota: 5,
+            setsOff: [ 'usuarioBaneado' ],
             requiresServer: true,
             phrase: 'desbanear al usuario',
             // unbanning needs the same permission as banning
@@ -153,6 +158,7 @@ export class DiscordActions {
             args: [ { property: ModerationProperty.Usuario }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
             writes: true,
             quota: 5,
+            setsOff: [ 'entradaMiembro' ],
             requiresServer: true,
             phrase: 'expulsar al miembro',
             permission: { flag: 'KickMembers', name: 'Expulsar miembros' }

@@ -1,5 +1,6 @@
 import type { BDOSchema } from "../../chord/BDOSchema";
 import type { DataType } from "../../chord/model/DataType";
+import type { EventName } from "../tables/mappings";
 import { ActionNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "./nodes";
 
 /**
@@ -199,9 +200,12 @@ interface ActionSpecBase {
 /**
  * A row of the table of actions. The ones that change the server (`writes`) carry the barriers: no
  * loop around them, not in the event they would set off again, and a quota per server at run time:
- * how many of them a server allows inside one window, for a bot in fewer than ten servers.
+ * how many of them a server allows inside one window, for a bot in fewer than ten servers. `setsOff`
+ * names the events that report the effect of the action: used inside one of them, it would trigger
+ * itself over and over, so the analyzer rejects it there (`crear canal` in `canalCreado`; `desbanear`
+ * in `usuarioBaneado` bans again, and the other way round; `expulsar` in `entradaMiembro`).
  * Deliberately not configurable by whoever writes the bot: a barrier its author can lift is not one.
  */
 export type ActionSpec =
-    | ActionSpecBase & { readonly writes: true; readonly quota: number }
-    | ActionSpecBase & { readonly writes: false; readonly quota?: undefined };
+    | ActionSpecBase & { readonly writes: true; readonly quota: number; readonly setsOff?: readonly EventName[] }
+    | ActionSpecBase & { readonly writes: false; readonly quota?: undefined; readonly setsOff?: undefined };
