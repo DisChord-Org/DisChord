@@ -12,7 +12,9 @@ export type EventParam = string | { readonly destructure: readonly string[] } | 
  * @interface EventType
  * @property {string} name - The internal or low-level Discord event name.
  * @property {EventParam[]} params - The parameters of the event handler callback, in the order Seyfert passes its arguments.
- * @property {string} [guard] - A condition under which the handler returns before running the program (`servidor.unavailable`): the events it is no use to.
+ * @property {string} [guard] - A condition under which the handler returns before running the program: the events it is no use to
+ * (`servidor.unavailable`), or the ones the bot sets off itself (`mensaje.author.id === cliente.botId`, so a `mensajeCreado` that
+ * sends a message does not answer its own messages forever). It is written over the names of `params`.
  * @property {Record<string, string>} [derived] - Names the handler declares from its parameters, each with the expression it is initialized with (`servidorId` of `servidor.id`).
  */
 export interface EventType {
@@ -62,7 +64,8 @@ const events = {
     },
     'mensajeCreado': {
         'name': 'messageCreate',
-        'params': [ 'mensaje', 'cliente' ]
+        'params': [ 'mensaje', 'cliente' ],
+        'guard': 'mensaje.author.id === cliente.botId'
     },
     'mensajeBorrado': {
         'name': 'messageDelete',

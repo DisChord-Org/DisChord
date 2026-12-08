@@ -5,6 +5,8 @@ import { createEvent, Embed, ActionRow, Button } from 'seyfert';
 export default createEvent({
     data: { name: 'messageCreate' },
     async run(mensaje, cliente) {
+        if (mensaje.author.id === cliente.botId) return;
+
         const ctx = { mensaje, cliente };
         await createMessage(canal, { content: 'hola' }, null, ctx);
     },
