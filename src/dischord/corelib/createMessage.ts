@@ -22,11 +22,29 @@ export const createMessageHelperName = 'createMessage';
  * throws if there is none of those. A number as `options.content` is sent as its text, and `channel` is an id or
  * anything with one (a channel). `ctx` carries the injected `cliente`, `contexto` and `mensaje`.
  *
+ * In an interaction or a command only the first message of a run answers it and every other one is a
+ * new message (a follow-up, or a write to the channel), so a second `enviar mensaje` never replaces the
+ * first and each returned message can be deleted or edited on its own. Which one was first is kept, as
+ * the promise of its answer, under a symbol on the context of the run: two sent at once still answer once.
+ *
  * @type {SharedModule}
  */
 export const createMessageModule: SharedModule = {
     path: 'lib/createMessage.js',
     content: `
+    const ANSWER = Symbol.for('dischord.createMessage.answer');
+
+    // the first message of a run answers it and the rest are new ones: the promise of that answer is kept on the context of the run
+    const answer = async (context, first, rest) => {
+        if (context[ANSWER]) {
+            await context[ANSWER].catch(() => {});
+            return await rest();
+        }
+
+        context[ANSWER] = first();
+        return await context[ANSWER];
+    };
+
     export const ${createMessageHelperName} = async (channel, options, interactionContext, ctx, user) => {
         const { cliente, contexto, mensaje } = ctx || {};
 
@@ -48,20 +66,31 @@ export const createMessageModule: SharedModule = {
             return await cliente.messages.write(channelId, options);
         }
 
-        // if we're inside a component interaction
-        if (interactionContext && interactionContext.editOrReply) {
-            if (!interactionContext.deferred) {
-                await interactionContext.deferReply().catch(() => {});
-            }
-            return await interactionContext.editOrReply(options, true);
+        // if we're inside an interaction (a component, or a slash command): its answer, then follow-ups
+        const replyContext = interactionContext?.interaction ? interactionContext : contexto;
+
+        const interaction = replyContext?.interaction;
+
+        if (interaction) {
+            return await answer(replyContext,
+                async () => {
+                    // answered already with a message of its own, not deferred: this one is a new message too
+                    if (interaction.replied && !interaction.deferred) return await interaction.followup(options);
+
+                    // deferring first makes the edit hand back a message that can be deleted; best effort, a failed defer falls through to the edit
+                    if (!interaction.replied) await replyContext.deferReply().catch(() => {});
+                    return await replyContext.editOrReply(options, true);
+                },
+                () => interaction.followup(options)
+            );
         }
 
-        // if we're inside a command
-        if (contexto && contexto.editOrReply) {
-            if (!contexto.deferred) {
-                await contexto.deferReply().catch(() => {});
-            }
-            return await contexto.editOrReply(options, true);
+        // if we're inside a prefix command: a reply with no placeholder (or the edit of one it deferred), then new messages
+        if (contexto && contexto.message) {
+            return await answer(contexto,
+                () => contexto.deferred ? contexto.editOrReply(options, true) : contexto.write(options, true),
+                () => contexto.write(options, true)
+            );
         }
 
         // if we're inside a command events
