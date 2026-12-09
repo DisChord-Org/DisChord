@@ -6,6 +6,9 @@ import { File } from "../../utils/File";
 import { EventName, eventsMap, IntentName, IntentRequirement, PrefixCommandIntents, PrivilegedIntents } from "../tables/mappings";
 import { IntentFacts } from "./IntentFacts";
 
+/** A warning of {@link MissingIntentsCheck}: always at a place of a file. */
+export type IntentWarning = DisChordError & { readonly file: File; readonly location: Location };
+
 /**
  * Warns about what the bot will never receive because `encender bot` does not ask Discord for the
  * Gateway Intent it comes with: an event (`mensajeCreado` without `MensajesDelServidor` nor
@@ -21,6 +24,9 @@ import { IntentFacts } from "./IntentFacts";
  * @class MissingIntentsCheck
  */
 export class MissingIntentsCheck {
+    /** What else to do when the intent to add is privileged (`ContenidoDelMensaje` always is): switching it on in the developer portal. */
+    private static readonly PrivilegedHint = ' Es privilegiada: añádela a \'intenciones\' y actívala también en el portal de Discord.';
+
     /**
      * @param {Directory} projectRoot - Root of the project, the paths of the messages are written from.
      */
@@ -31,15 +37,16 @@ export class MissingIntentsCheck {
      * per use), at the first file that declares the event, and the ones of the prefix commands, at
      * the prefix of `encender bot`.
      * @param {IntentFacts[]} files - The facts of every file compiled, in compilation order.
-     * @returns {DisChordError[]}
+     * @returns {IntentWarning[]}
      */
-    public warnings (files: IntentFacts[]): DisChordError[] {
+    public warnings (files: IntentFacts[]): IntentWarning[] {
         const bots = files.filter(facts => facts.startBot !== undefined);
 
         if (bots.length !== 1) return [];
 
-        const { intents } = bots[0].startBot!;
-        const botName = `'encender bot' (${bots[0].file.relativeTo(this.projectRoot.absolutePath)})`;
+        const [ bot ] = bots;
+        const startBot = bot.startBot!;
+        const botName = `'encender bot' (${bot.file.relativeTo(this.projectRoot.absolutePath)})`;
         const firstUses = new Map<EventName, { file: File; location: Location }>();
 
         files.forEach(({ file, events }) => events.forEach(({ name, location }) => {
@@ -51,64 +58,41 @@ export class MissingIntentsCheck {
 
             if (!requirement) return [];
 
-            const missing = this.missing(requirement, intents);
-            const warnings: DisChordError[] = [];
-
-            if (missing.anyOf) {
-                warnings.push(this.warning(file, location,
-                    `El evento '${name}' no llegará: ${botName} no pide ${this.quoted(requirement.anyOf)}.${this.portalHint(requirement.anyOf)}`));
-            }
-
-            if (missing.content) {
-                warnings.push(this.warning(file, location,
-                    `En el evento '${name}' el contenido de los mensajes llegará vacío (salvo los que mencionan al bot y los privados): ${botName} no pide 'ContenidoDelMensaje'.${this.portalHint([ 'ContenidoDelMensaje' ])}`));
-            }
-
-            return warnings;
+            return this.check(requirement, startBot.intents, file, location,
+                `El evento '${name}' no llegará: ${botName} no pide ${this.quoted(requirement.anyOf)}.${this.portalHint(requirement.anyOf)}`,
+                `En el evento '${name}' el contenido de los mensajes llegará vacío (salvo los que mencionan al bot y los privados): ${botName} no pide 'ContenidoDelMensaje'.${MissingIntentsCheck.PrivilegedHint}`);
         });
 
-        return [ ...eventWarnings, ...this.prefixWarnings(bots[0], files.some(facts => facts.hasPrefixCommands)) ];
+        const prefixCommands = startBot.textPrefix && files.some(facts => facts.hasPrefixCommands);
+        const prefixWarnings = prefixCommands
+            ? this.check(PrefixCommandIntents, startBot.intents, bot.file, startBot.prefixLocation,
+                `Los comandos con prefijo no llegarán: ${botName} no pide ${this.quoted(PrefixCommandIntents.anyOf)}.`,
+                `Los comandos con prefijo no funcionarán: sin 'ContenidoDelMensaje' el texto de los mensajes llega vacío y el bot no ve el prefijo (salvo si mencionan al bot o llegan por privado).${MissingIntentsCheck.PrivilegedHint}`)
+            : [];
+
+        return [ ...eventWarnings, ...prefixWarnings ];
     }
 
     /**
-     * The warnings of the commands run with a prefix, if the bot has a prefix other than `/` and
-     * some command that can be run with it.
+     * The warnings of a requirement the intents asked for do not meet, at one place: one if they
+     * lack all of the ones of `anyOf`, and another if it asks for the text of the messages and they
+     * lack `ContenidoDelMensaje`.
      * @private
-     * @param {IntentFacts} bot - The facts of the file of `encender bot`.
-     * @param {boolean} hasPrefixCommands - Whether some file compiled declares a command that can be run with a prefix.
-     * @returns {DisChordError[]}
+     * @param {IntentRequirement} requirement - What has to be asked for.
+     * @param {ReadonlySet<IntentName>} intents - The intents `encender bot` asks for.
+     * @param {File} file - The file the warnings are at.
+     * @param {Location} location - The place of the file the warnings are at.
+     * @param {string} noneMessage - The warning when none of `anyOf` is asked for.
+     * @param {string} contentMessage - The warning when `ContenidoDelMensaje` is needed and not asked for.
+     * @returns {IntentWarning[]}
      */
-    private prefixWarnings ({ file, startBot }: IntentFacts, hasPrefixCommands: boolean): DisChordError[] {
-        const { textPrefix, intents, prefixLocation } = startBot!;
+    private check (requirement: IntentRequirement, intents: ReadonlySet<IntentName>, file: File, location: Location, noneMessage: string, contentMessage: string): IntentWarning[] {
+        const warnings: IntentWarning[] = [];
 
-        if (!textPrefix || !hasPrefixCommands) return [];
-
-        const missing = this.missing(PrefixCommandIntents, intents);
-        const warnings: DisChordError[] = [];
-
-        if (missing.anyOf) {
-            warnings.push(this.warning(file, prefixLocation,
-                `Los comandos con prefijo no llegarán: 'encender bot' no pide ${this.quoted(PrefixCommandIntents.anyOf)}.${this.portalHint(PrefixCommandIntents.anyOf)}`));
-        }
-
-        if (missing.content) {
-            warnings.push(this.warning(file, prefixLocation,
-                `Los comandos con prefijo no funcionarán: sin 'ContenidoDelMensaje' el texto de los mensajes llega vacío y el bot no ve el prefijo (salvo si mencionan al bot o llegan por privado).${this.portalHint([ 'ContenidoDelMensaje' ])}`));
-        }
+        if (!requirement.anyOf.some(intent => intents.has(intent))) warnings.push(this.warning(file, location, noneMessage));
+        if (requirement.content === true && !intents.has('ContenidoDelMensaje')) warnings.push(this.warning(file, location, contentMessage));
 
         return warnings;
-    }
-
-    /**
-     * What of `requirement` the intents asked for lack: any of the ones of `anyOf`, and, if it asks
-     * for the text of the messages, `ContenidoDelMensaje`.
-     * @private
-     */
-    private missing (requirement: IntentRequirement, intents: ReadonlySet<IntentName>): { anyOf: boolean; content: boolean } {
-        return {
-            anyOf: !requirement.anyOf.some(intent => intents.has(intent)),
-            content: requirement.content === true && !intents.has('ContenidoDelMensaje')
-        };
     }
 
     /**
@@ -120,20 +104,20 @@ export class MissingIntentsCheck {
     }
 
     /**
-     * What else to do when the intent to add is privileged: switching it on in the developer portal.
+     * What else to do when the only intent an event can come with is privileged: switching it on in the developer portal.
      * @private
      */
     private portalHint (intents: readonly IntentName[]): string {
         if (intents.length !== 1 || !PrivilegedIntents.has(intents[0])) return '';
 
-        return ' Es privilegiada: añádela a \'intenciones\' y actívala también en el portal de Discord.';
+        return MissingIntentsCheck.PrivilegedHint;
     }
 
     /**
      * @private
-     * @returns {DisChordError} A warning of the analysis at a place of a file.
+     * @returns {IntentWarning} A warning of the analysis at a place of a file.
      */
-    private warning (file: File, location: Location, message: string): DisChordError {
-        return new DisChordError({ phase: ErrorLevel.Analysis, message, location, file });
+    private warning (file: File, location: Location, message: string): IntentWarning {
+        return new DisChordError({ phase: ErrorLevel.Analysis, message, location, file }) as IntentWarning;
     }
 }

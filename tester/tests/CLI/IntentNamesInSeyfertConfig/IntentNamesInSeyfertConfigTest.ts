@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { Test } from "../../../Test";
+import { Program } from "../../../../src/cli/Program";
 
 /**
  * @class IntentNamesInSeyfertConfigTest
@@ -23,11 +23,10 @@ export class IntentNamesInSeyfertConfigTest extends Test {
     public readonly description: string = "It has to write each intent with the name of its flag in Seyfert's GatewayIntentBits";
 
     /**
-     * Not a comparison with a snapshot: it compiles a project of its own and reads the config it writes.
+     * Not a comparison with a snapshot: it compiles a project of its own in this process and reads the config it writes.
      * @override
      */
     protected override async run (): Promise<void> {
-        const root = path.resolve(__dirname, '../../../..');
         const project = fs.mkdtempSync(path.join(os.tmpdir(), 'dischord-intent-names-'));
         const source = 'encender bot {\n    prefijo "/"\n    token "t"\n    intenciones [ "ConfiguracionDelAutomoderador", "EncuestasDelServidor" ]\n}\n';
 
@@ -36,13 +35,7 @@ export class IntentNamesInSeyfertConfigTest extends Test {
         fs.writeFileSync(path.join(project, 'src', 'index.chord'), source);
 
         try {
-            const result = spawnSync(
-                process.execPath,
-                [ '--import', 'tsx', path.join(root, 'src/index.ts'), path.join(project, 'src'), '--no-run' ],
-                { cwd: root, encoding: 'utf-8' }
-            );
-
-            if (result.status !== 0) throw new Error(`The project should compile, got (${result.status}): ${result.stderr}`);
+            await this.compileProject(path.join(project, 'src'));
 
             const config = fs.readFileSync(path.join(project, 'seyfert.config.mjs'), 'utf-8');
             const intents = config.match(/intents:\s*\[([^\]]*)\]/)?.[1].split(',').map(intent => intent.trim().replace(/^["']|["']$/g, ''));
@@ -52,6 +45,31 @@ export class IntentNamesInSeyfertConfigTest extends Test {
             }
         } finally {
             fs.rmSync(project, { recursive: true, force: true });
+        }
+    }
+
+    /**
+     * Compiles `target` with `--no-run` in this process, quiet, and restores the console and the exit code.
+     * @private
+     * @throws {Error} If the compilation fails.
+     */
+    private async compileProject (target: string): Promise<void> {
+        const printed: string[] = [];
+        const { log, error } = console;
+        const previousExitCode = process.exitCode;
+
+        console.log = (...parts: unknown[]) => { printed.push(parts.join(' ')); };
+        console.error = (...parts: unknown[]) => { printed.push(parts.join(' ')); };
+        process.exitCode = undefined;
+
+        try {
+            await new Program().parse([ 'node', 'dischord', target, '--no-run' ]);
+
+            if (process.exitCode) throw new Error(`The project should compile, got (${process.exitCode}): ${printed.join('\n')}`);
+        } finally {
+            console.log = log;
+            console.error = error;
+            process.exitCode = previousExitCode;
         }
     }
 }

@@ -1,4 +1,4 @@
-import { BDOSchema, FieldKind, fieldKeys } from "../../../chord/BDOSchema";
+import { BDOSchema, fieldEntry, FieldKind, fieldKeys } from "../../../chord/BDOSchema";
 import { ArrayDataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
 import { TokenType } from "../../../chord/model/types";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, StartBotNode } from "../../types";
@@ -31,7 +31,7 @@ export function startBotCustomEntries (object: StartBotNode['object']): [ string
  */
 export function startBotPrefixes (object: StartBotNode['object']): { node: DisChordASTNode; items: DisChordASTNode[] } {
     const field = StartBotSchema.fields.find(field => fieldKeys(field.key).includes('prefijo'))!;
-    const node = fieldKeys(field.key).map(key => object.blocks[key]).find(value => value !== undefined)!;
+    const node = fieldEntry(object.blocks, field)!.value;
 
     return { node, items: node.type === TokenType.LISTA ? node.body : [ node ] };
 }

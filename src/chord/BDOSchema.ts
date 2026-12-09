@@ -161,6 +161,19 @@ export function fieldKeys (key: string | string[]): string[] {
 }
 
 /**
+ * The value a block gives a field, under whichever of its synonyms it is written (the first one
+ * of {@link FieldSpec.key} that the block has), with that key.
+ * @param {Record<string, V>} blocks - The properties of a block, by key.
+ * @param {FieldSpec} field - The field to read.
+ * @returns {{ key: string; value: V } | undefined} The key it is written with and its value, or `undefined` if the block does not give it.
+ */
+export function fieldEntry<V> (blocks: Record<string, V>, field: FieldSpec): { key: string; value: V } | undefined {
+    const key = fieldKeys(field.key).find(candidate => blocks[candidate] !== undefined);
+
+    return key === undefined ? undefined : { key, value: blocks[key] };
+}
+
+/**
  * Reads a node's value as a plain string, only when it's a string literal — the only shape a
  * closed-vocabulary check (an event name, an intent, a button style, an option type, ...) can
  * resolve without running the Generator. `undefined` for anything else (a reference, a property

@@ -170,14 +170,26 @@ export class CoreLibClasses<C extends string = string> {
 
     /**
      * @param {C} className - Core library class.
-     * @param {string} name - A member name as written in source code.
-     * @returns {boolean} Whether the JavaScript class behind the instances of `className` has that member (`toUpperCase` for a `Texto`). It is not accepted for that: it only lets an error say the name is JavaScript's.
+     * @returns {object | undefined} The prototype of the JavaScript class behind the instances of `className` (`String.prototype`
+     * for a `Texto`), or `undefined` if the class is open or the running JavaScript has no such class.
      */
-    hasNativeMember(className: C, name: string): boolean {
+    nativePrototype(className: C): object | undefined {
         const native = this.corelib.classes[className].native;
         const prototype: unknown = native === undefined ? undefined : (globalThis as unknown as Record<string, { prototype?: unknown } | undefined>)[native]?.prototype;
 
-        return prototype !== undefined && prototype !== null && Reflect.has(Object(prototype), name);
+        return prototype === undefined || prototype === null ? undefined : Object(prototype);
+    }
+
+    /**
+     * Only data for a diagnostic: a name it gives true for is never accepted for that, it only lets an error say the name is JavaScript's.
+     * @param {C} className - Core library class.
+     * @param {string} name - A member name as written in source code.
+     * @returns {boolean} Whether the JavaScript class behind the instances of `className` has that member (`toUpperCase` for a `Texto`).
+     */
+    isNativeName(className: C, name: string): boolean {
+        const prototype = this.nativePrototype(className);
+
+        return prototype !== undefined && Reflect.has(prototype, name);
     }
 
     /**

@@ -66,7 +66,7 @@ export class NativeMemberGapsTest extends Test {
         const newer = Number(process.versions.node.split('.')[0]) >= NativeMemberGapsTest.NewerNode;
         const problems: string[] = [];
 
-        if ([ ...closed ].sort().join() !== [ ...pinned ].sort().join()) {
+        if (closed.sort().join() !== pinned.sort().join()) {
             problems.push(`The closed classes are not the pinned ones.\nExpected: ${pinned.join(', ')}\nActual:   ${closed.join(', ')}`);
         }
 
@@ -93,9 +93,6 @@ export class NativeMemberGapsTest extends Test {
      * @returns {string[]} The own members of the prototype of the JavaScript class behind `className`, `constructor` aside.
      */
     private nativeMembers (coreLib: CoreLibUtils<string>, className: string): string[] {
-        const native = coreLib.corelib.classes[className].native!;
-        const prototype = (globalThis as unknown as Record<string, { prototype: object }>)[native].prototype;
-
-        return Object.getOwnPropertyNames(prototype).filter(member => member !== 'constructor');
+        return Object.getOwnPropertyNames(coreLib.nativePrototype(className)!).filter(member => member !== 'constructor');
     }
 }

@@ -1,4 +1,4 @@
-import { BDOSchema, fieldKeys, FieldKind, FieldSpec, literalStringValue, NestedSpec } from "../BDOSchema";
+import { BDOSchema, fieldEntry, fieldKeys, FieldKind, FieldSpec, literalStringValue, NestedSpec } from "../BDOSchema";
 import { ASTNode, BaseNode, ListNode, Location, ODBNode, PrimitiveType, TokenType } from "../model/types";
 import { DataType, PrimitiveDataType, UnionDataType } from "../model/DataType";
 
@@ -90,22 +90,23 @@ export class BDOValidator<T extends string, N extends BaseNode<T>> {
      * @private
      */
     private validateField (node: ODBNode<T, N>, field: FieldSpec, schema: BDOSchema<T, N>): void {
-        const key = fieldKeys(field.key).find(candidate => node.blocks[candidate]);
-        const value = key ? node.blocks[key] : undefined;
+        const entry = fieldEntry(node.blocks, field);
 
-        if (!value) {
+        if (!entry) {
             if (field.required && field.missingMessage) this.fail(field.missingMessage, node.location);
             return;
         }
+
+        const { key, value } = entry;
 
         if (field.kind === FieldKind.List && value.type !== TokenType.LISTA && field.invalidMessage) {
             this.fail(field.invalidMessage, value.location);
         }
 
-        if (field.type) this.validateType(value, field.type, schema, key!);
+        if (field.type) this.validateType(value, field.type, schema, key);
 
-        if (field.kind === FieldKind.MappedLiteral) this.validateMappedLiteral(value, field, schema, key!);
-        if (field.kind === FieldKind.MappedList) this.validateMappedList(value, field, schema, key!);
+        if (field.kind === FieldKind.MappedLiteral) this.validateMappedLiteral(value, field, schema, key);
+        if (field.kind === FieldKind.MappedList) this.validateMappedList(value, field, schema, key);
         if (field.kind === FieldKind.NamedValue) this.validateNamedValue(value, field);
     }
 

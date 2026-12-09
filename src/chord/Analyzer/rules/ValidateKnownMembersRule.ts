@@ -41,10 +41,10 @@ export class ValidateKnownMembersRule<T extends string, N extends BaseNode<T>> e
         const className = coreLib.classOf(receiverType);
         if (className === undefined || !coreLib.isClosed(className)) return;
 
-        const members = coreLib.instanceMemberNames(className);
-        if (members.includes(access.property)) return;
+        const member = coreLib.findMember(className, access.property);
+        if (member && !member.member.static) return;
 
-        this.fail(`'${access.property}' no existe en un valor de tipo '${receiverType.format()}'.${this.hint(access.property, className, members)}`, access);
+        this.fail(`'${access.property}' no existe en un valor de tipo '${receiverType.format()}'.${this.hint(access.property, className)}`, access);
     }
 
     /**
@@ -52,13 +52,14 @@ export class ValidateKnownMembersRule<T extends string, N extends BaseNode<T>> e
      * language lacks a JavaScript one, the member that was probably meant, or the ones there are when they are few.
      * @private
      */
-    private hint (name: string, className: string, members: string[]): string {
+    private hint (name: string, className: string): string {
         const coreLib = this.context.coreLib;
         const spanishNames = coreLib.spanishNamesFor(className, name);
 
         if (spanishNames.length > 0) return ` Es el nombre en JavaScript; en DisChord se escribe ${spanishNames.map(spanish => `'${spanish}'`).join(' o ')}.`;
-        if (coreLib.hasNativeMember(className, name)) return ` Es de JavaScript y DisChord no lo tiene en ${className}; si lo necesitas, usa js(...).`;
+        if (coreLib.isNativeName(className, name)) return ` Es de JavaScript y DisChord no lo tiene en ${className}; si lo necesitas, usa js(...).`;
 
+        const members = coreLib.instanceMemberNames(className);
         const suggestion = Suggestion.didYouMean(name, members);
 
         if (suggestion) return suggestion;

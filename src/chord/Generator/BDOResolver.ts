@@ -1,4 +1,4 @@
-import { BDOSchema, fieldKeys, FieldKind, FieldSpec, JSFallback, literalStringValue } from "../BDOSchema";
+import { BDOSchema, fieldEntry, fieldKeys, FieldKind, FieldSpec, JSFallback, literalStringValue } from "../BDOSchema";
 import { ASTNode, BaseNode, ListNode, ODBNode, TokenType } from "../model/types";
 
 /**
@@ -37,8 +37,7 @@ export class BDOResolver<T extends string, N extends BaseNode<T>> {
      * @private
      */
     private resolveField (node: ODBNode<T, N>, field: FieldSpec): string {
-        const key = fieldKeys(field.key).find(candidate => node.blocks[candidate]);
-        const value = key ? node.blocks[key] : undefined;
+        const value = fieldEntry(node.blocks, field)?.value;
 
         if (!value) return field.default ?? (field.kind === FieldKind.MappedList ? JSFallback.EmptyArray : JSFallback.Undefined);
 

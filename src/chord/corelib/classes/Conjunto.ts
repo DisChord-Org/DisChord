@@ -52,6 +52,12 @@ export const conjuntoClass = {
             params: [],
             doc: 'Quita todos los valores.'
         },
+        claves: {
+            transpile: 'keys',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Lo mismo que valores: un conjunto no tiene claves aparte.'
+        },
         valores: {
             transpile: 'values',
             returns: AnyDataType.Any,
@@ -74,12 +80,6 @@ export const conjuntoClass = {
                 }
             ],
             doc: 'Ejecuta la función con cada valor.'
-        },
-        claves: {
-            transpile: 'keys',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Lo mismo que valores: un conjunto no tiene claves aparte.'
         }
     },
     properties: {

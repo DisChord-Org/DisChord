@@ -65,7 +65,8 @@ export interface CoreLibClass {
     /**
      * The JavaScript class its instances are when the program runs (`Texto` → `String`). A class that names it is closed:
      * on a value of its type, a member that is not in this table is an error, also one of that JavaScript class written
-     * with its JavaScript name (`toUpperCase`), which the error then translates.
+     * with its JavaScript name (`toUpperCase`), which the error then translates (the JavaScript class is read only for that
+     * message, see `CoreLibClasses.isNativeName`, and never makes a member valid).
      * Omitted leaves the class open: its values hold members the table can't know (the fields of a `bdo`).
      */
     readonly native?: string;

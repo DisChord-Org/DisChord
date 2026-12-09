@@ -5,7 +5,6 @@ import { CompilerConfig, FileSystem } from '../../utils/FileSystem';
 import Prettifier from '../../utils/Prettifier';
 import { BaseChordError } from '../../errors/BaseChordError';
 import { Diagnostic } from '../../errors/types';
-import { DisChordError } from '../../errors/DisChordError';
 import { File } from '../../utils/File';
 import { Stdin } from '../../utils/Stdin';
 import { Directory } from '../../utils/Directory';
@@ -13,7 +12,7 @@ import { ExitCode } from '../ExitCode';
 import { FileCompiler, FileCompilation } from './FileCompiler';
 import { EmitPhase } from './EmitPhase';
 import { RunCommand } from './RunCommand';
-import { MissingIntentsCheck } from '../../dischord/Analyzer/MissingIntentsCheck';
+import { IntentWarning, MissingIntentsCheck } from '../../dischord/Analyzer/MissingIntentsCheck';
 import { IntentFacts } from '../../dischord/Analyzer/IntentFacts';
 
 /**
@@ -41,8 +40,8 @@ export class CompileCommand {
     /** Absolute paths of every file written during the current compile, see `removeStaleOutputs` */
     private emitted = new Set<string>();
 
-    /** The warnings of the current compile: they never stop it. `MissingIntentsCheck` runs here, over every file at once, since an analyzer rule sees one file. */
-    private warnings: DisChordError[] = [];
+    /** The warnings of the current compile, which never stop it. */
+    private warnings: IntentWarning[] = [];
 
     /**
      * Executes the main compilation process and optionally runs the generated code. With `--json`
@@ -255,17 +254,17 @@ export class CompileCommand {
      * (`AVISO [src/eventos/mensaje.chord:1:1] ...`), so they are seen before the bot runs.
      *
      * @private
-     * @param {DisChordError[]} warnings - The warnings.
+     * @param {IntentWarning[]} warnings - The warnings.
      * @param {CompilerConfig} config - Layout of the project, the paths are written from.
      * @param {GlobalCLIOptions} options - Active CLI options.
      */
-    private warn(warnings: DisChordError[], config: CompilerConfig, options: GlobalCLIOptions): void {
+    private warn(warnings: IntentWarning[], config: CompilerConfig, options: GlobalCLIOptions): void {
         this.warnings = warnings;
 
         if (options.json) return;
 
         warnings.forEach(({ file, location, message }) => {
-            console.error(`AVISO [${file?.relativeTo(config.projectRoot.absolutePath) ?? ''}:${location?.line}:${location?.column}] ${message}`);
+            console.error(`AVISO [${file.relativeTo(config.projectRoot.absolutePath)}:${location.line}:${location.column}] ${message}`);
         });
     }
 
