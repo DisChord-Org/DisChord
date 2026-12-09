@@ -1,12 +1,13 @@
 import { dictionary } from "./dictionary";
 
 /**
- * Map translating DisChord Gateway Intent aliases into standard Discord Gateway Intent flags.
- *
- * @type {Readonly<Record<string, string>>}
+ * The Gateway Intents, by the Spanish name they are written with, each with the name of its flag in
+ * Seyfert's `GatewayIntentBits` (Seyfert ORs `GatewayIntentBits[name]`, so a name it does not know is
+ * dropped without a word). Kept with its keys as literals so `IntentName` can be derived from it;
+ * `intentsMap` is the lookup table over it.
  */
-export const intentsMap: Readonly<Record<string, string>> = dictionary({
-    'ConfiguracionDelAutomoderador': 'AutoModeratorConfiguration',
+const intents = {
+    'ConfiguracionDelAutomoderador': 'AutoModerationConfiguration',
     'EjecucionDelAutomoderador': 'AutoModerationExecution',
     'EncuestasPorPrivado': 'DirectMessagePolls',
     'ReaccionesPorPrivado': 'DirectMessageReactions',
@@ -16,7 +17,7 @@ export const intentsMap: Readonly<Record<string, string>> = dictionary({
     'IntegracionesDelServidor': 'GuildIntegrations',
     'InvitacionesDelServidor': 'GuildInvites',
     'MiembrosDelServidor': 'GuildMembers',
-    'EncuestasDelServidor': 'GuildPolls',
+    'EncuestasDelServidor': 'GuildMessagePolls',
     'ReaccionesEnServidor': 'GuildMessageReactions',
     'EscribiendoEnElServidor': 'GuildMessageTyping',
     'MensajesDelServidor': 'GuildMessages',
@@ -27,7 +28,49 @@ export const intentsMap: Readonly<Record<string, string>> = dictionary({
     'WebhooksDelServidor': 'GuildWebhooks',
     'Servidores': 'Guilds',
     'ContenidoDelMensaje': 'MessageContent'
-} as const);
+} as const;
+
+/** The name an intent is written with in `intenciones`: one of the keys of the table `intentsMap` is made from. */
+export type IntentName = keyof typeof intents;
+
+/** The lookup table over `intents`: the Seyfert flag of each intent, by its Spanish name. */
+export const intentsMap: Readonly<Record<string, string>> = dictionary(intents);
+
+/**
+ * The privileged intents: besides being asked for in `intenciones`, each has to be switched on for
+ * the bot in the Discord developer portal, or the connection is refused.
+ *
+ * @type {ReadonlySet<IntentName>}
+ */
+export const PrivilegedIntents: ReadonlySet<IntentName> = new Set<IntentName>([ 'MiembrosDelServidor', 'EstadosDelServidor', 'ContenidoDelMensaje' ]);
+
+/**
+ * What something of the bot (an event, the prefix commands) needs from `intenciones` to reach it:
+ * at least one intent of `anyOf`, and with `content`, also `ContenidoDelMensaje`, without which the
+ * text of a message arrives empty (unless it mentions the bot or is a direct message).
+ */
+export interface IntentRequirement {
+    readonly anyOf: readonly IntentName[];
+    readonly content?: true;
+}
+
+/**
+ * What the events of the servers, their channels and their roles need: `Servidores`.
+ * @type {IntentRequirement}
+ */
+export const GuildIntents: IntentRequirement = { anyOf: [ 'Servidores' ] };
+
+/**
+ * What a message reaches the bot with: `MensajesDelServidor` (in a server) or `MensajesDirectos` (by private).
+ * @type {IntentRequirement}
+ */
+export const MessageIntents: IntentRequirement = { anyOf: [ 'MensajesDelServidor', 'MensajesDirectos' ] };
+
+/**
+ * What a message reaches the bot with, with its text: `MessageIntents` and `ContenidoDelMensaje`.
+ * @type {IntentRequirement}
+ */
+export const MessageContentIntents: IntentRequirement = { ...MessageIntents, content: true };
 
 /**
  * Map translating DisChord color aliases to standardized Discord Embed color identifiers.

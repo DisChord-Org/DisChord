@@ -5,7 +5,7 @@ import { CompilerConfig, FileSystem } from '../../utils/FileSystem';
 import Prettifier from '../../utils/Prettifier';
 import { BaseChordError } from '../../errors/BaseChordError';
 import { Diagnostic } from '../../errors/types';
-import { ErrorMessage } from '../../errors/ErrorMessage';
+import { DisChordError } from '../../errors/DisChordError';
 import { File } from '../../utils/File';
 import { Stdin } from '../../utils/Stdin';
 import { Directory } from '../../utils/Directory';
@@ -13,11 +13,17 @@ import { ExitCode } from '../ExitCode';
 import { FileCompiler, FileCompilation } from './FileCompiler';
 import { EmitPhase } from './EmitPhase';
 import { RunCommand } from './RunCommand';
+import { MissingIntentsCheck } from '../../dischord/Analyzer/MissingIntentsCheck';
+import { IntentFacts } from '../../dischord/Analyzer/IntentFacts';
 
-/** What compiling a whole project gathers: the content to write by absolute path, and the directories to create. */
+/**
+ * What compiling a whole project gathers: the content to write by absolute path, the directories
+ * to create, and what each file tells about the Gateway Intents of the bot.
+ */
 type Compilation = {
     outputs: Map<string, string>;
     extraDirectories: Set<string>;
+    intentFacts: IntentFacts[];
 };
 
 /** What compiling one file gives: where its output belongs and what the compilation produced. */
@@ -35,10 +41,14 @@ export class CompileCommand {
     /** Absolute paths of every file written during the current compile, see `removeStaleOutputs` */
     private emitted = new Set<string>();
 
+    /** The warnings of the current compile: they never stop it. `MissingIntentsCheck` runs here, over every file at once, since an analyzer rule sees one file. */
+    private warnings: DisChordError[] = [];
+
     /**
      * Executes the main compilation process and optionally runs the generated code. With `--json`
      * nothing is printed but a single document holding the diagnostics (and, with `--emit`, what
-     * was asked to be emitted).
+     * was asked to be emitted): the errors and the warnings, each with its `severity`. `ok` says
+     * there is no error; a warning alone leaves it `true` and the exit code at 0.
      *
      * @param {string} rawPath - Raw path string passed from CLI arguments.
      * @param {GlobalCLIOptions} options - Parsed Commander options.
@@ -58,11 +68,13 @@ export class CompileCommand {
         try {
             emitted = await this.compile(rawPath, options);
         } catch (error) {
-            diagnostics.push(this.toDiagnostic(error));
+            diagnostics.push(BaseChordError.diagnosticOf(error));
             process.exitCode = ExitCode.of(error);
         }
 
-        console.log(JSON.stringify({ ok: diagnostics.length === 0, diagnostics, ...emitted }));
+        diagnostics.push(...this.warnings.map(warning => warning.toDiagnostic('warning')));
+
+        console.log(JSON.stringify({ ok: !diagnostics.some(diagnostic => diagnostic.severity === 'error'), diagnostics, ...emitted }));
     }
 
     /**
@@ -74,14 +86,14 @@ export class CompileCommand {
      * @returns {Promise<object | undefined>} What `--emit` asked for, if it did.
      */
     private async compile(rawPath: string, options: GlobalCLIOptions): Promise<object | undefined> {
-        const stdinFile = options.stdin ? await this.readStdinFile(options) : undefined;
+        const stdinFile = options.stdin ? await Stdin.readAsFile(options.stdinFilepath) : undefined;
 
         if (stdinFile) options = { ...options, check: true };
 
         const config = stdinFile ? FileSystem.layoutOf(stdinFile) : FileSystem.configure(rawPath);
         this.emitted.clear();
 
-        if (options.emit) return EmitPhase.run(stdinFile ?? this.singleFile(config), options.emit, config, options);
+        if (options.emit) return EmitPhase.run(options.emit, config, options);
 
         FileSystem.assertEsmProject(config.projectRoot);
 
@@ -90,7 +102,12 @@ export class CompileCommand {
 
         this.log(options, `Compilando proyecto: ${config.projectRoot}`);
 
-        const { outputs, extraDirectories } = this.compileAll(files, config, options);
+        const { outputs, extraDirectories, intentFacts } = this.compileAll(files, config, options);
+
+        // a file checked alone (`--stdin` always is one) is not the whole bot: its events would be judged against no `encender bot`
+        const wholeBot = !(options.check && config.input instanceof File);
+
+        if (wholeBot) this.warn(new MissingIntentsCheck(config.projectRoot).warnings(intentFacts), config, options);
 
         if (options.check) return undefined;
 
@@ -116,16 +133,19 @@ export class CompileCommand {
      * @param {CompilerConfig} config - Layout of the project.
      * @param {GlobalCLIOptions} options - Parsed Commander options.
      * @returns {Compilation} The content to write
-     * keyed by absolute path (the compiled files first, then the extra files: an extra file wins a clash)
-     * and the directories the compilation asked for.
+     * keyed by absolute path (the compiled files first, then the extra files: an extra file wins a clash),
+     * the directories the compilation asked for and the intent facts of each file, in order.
      */
     private compileAll(files: File[], config: CompilerConfig, options: GlobalCLIOptions): Compilation {
         const outputs = new Map<string, string>();
         const extraFiles = new Map<string, string>();
         const extraDirectories = new Set<string>();
+        const intentFacts: IntentFacts[] = [];
 
         for (const file of files) {
             const { target, compiled } = this.compileFile(file, config, options);
+
+            intentFacts.push(compiled.intentFacts);
 
             outputs.set(target, compiled.output);
             compiled.extraFiles.forEach((content, absolutePath) => extraFiles.set(absolutePath, content));
@@ -134,7 +154,7 @@ export class CompileCommand {
 
         extraFiles.forEach((content, absolutePath) => outputs.set(absolutePath, content));
 
-        return { outputs, extraDirectories };
+        return { outputs, extraDirectories, intentFacts };
     }
 
     /**
@@ -172,44 +192,6 @@ export class CompileCommand {
 
         const relativePath = path.relative(config.projectRoot.resolve(FileSystem.SOURCE_DIR), file.absolutePath);
         return path.join(config.distDir, path.dirname(relativePath));
-    }
-
-    /**
-     * The one file `--emit` is about when it does not come through `--stdin`.
-     *
-     * @private
-     * @param {CompilerConfig} config - The configuration for the entry.
-     * @returns {File}
-     * @throws {Error} If the entry is a directory.
-     */
-    private singleFile(config: CompilerConfig): File {
-        if (config.input instanceof Directory) {
-            throw new Error('--emit trabaja sobre un único archivo .chord, no sobre un directorio');
-        }
-
-        return config.input;
-    }
-
-    /**
-     * The file a `--stdin` check is about: the path `--stdin-filepath` names, with the content
-     * read from standard input. The path need not exist yet (a buffer that was never saved), but
-     * the directory it lives in must, so imports and the project can be resolved from it.
-     *
-     * @private
-     * @param {GlobalCLIOptions} options - Parsed Commander options.
-     * @returns {Promise<File>}
-     * @throws {Error} If `--stdin-filepath` is missing or does not name a `.chord` file.
-     */
-    private async readStdinFile(options: GlobalCLIOptions): Promise<File> {
-        if (!options.stdinFilepath) throw new Error('--stdin necesita --stdin-filepath <ruta> con el archivo al que corresponde el código');
-
-        const file = File.withContent(options.stdinFilepath, await Stdin.read());
-
-        if (!file.hasExtension('.chord')) {
-            throw new Error(`--stdin-filepath debe ser un archivo .chord: ${file}`);
-        }
-
-        return file;
     }
 
     /**
@@ -269,21 +251,22 @@ export class CompileCommand {
     }
 
     /**
-     * Converts whatever a failed compilation threw into a diagnostic. A compiler error carries its
-     * own; anything else is a failure of the tool itself (missing project, unreadable file, ...).
+     * Keeps the warnings of the compile for the `--json` document, or prints them on stderr
+     * (`AVISO [src/eventos/mensaje.chord:1:1] ...`), so they are seen before the bot runs.
      *
      * @private
-     * @param {unknown} error - The thrown value.
-     * @returns {Diagnostic}
+     * @param {DisChordError[]} warnings - The warnings.
+     * @param {CompilerConfig} config - Layout of the project, the paths are written from.
+     * @param {GlobalCLIOptions} options - Active CLI options.
      */
-    private toDiagnostic(error: unknown): Diagnostic {
-        if (error instanceof BaseChordError) return error.toDiagnostic();
+    private warn(warnings: DisChordError[], config: CompilerConfig, options: GlobalCLIOptions): void {
+        this.warnings = warnings;
 
-        return {
-            phase: 'Interno',
-            severity: 'error',
-            message: ErrorMessage.of(error)
-        };
+        if (options.json) return;
+
+        warnings.forEach(({ file, location, message }) => {
+            console.error(`AVISO [${file?.relativeTo(config.projectRoot.absolutePath) ?? ''}:${location?.line}:${location?.column}] ${message}`);
+        });
     }
 
     /**

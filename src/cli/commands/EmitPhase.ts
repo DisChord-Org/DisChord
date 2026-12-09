@@ -1,7 +1,7 @@
 import { EmitKind, GlobalCLIOptions } from '../Program';
 import { CompilerConfig } from '../../utils/FileSystem';
 import { BaseChordError } from '../../errors/BaseChordError';
-import { File } from '../../utils/File';
+import { Directory } from '../../utils/Directory';
 import { Location } from '../../chord/model/types';
 import { FileCompiler } from './FileCompiler';
 
@@ -20,13 +20,19 @@ export class EmitPhase {
     /**
      * Runs only the phase `--emit` asks for over a file and describes what it produced.
      *
-     * @param {File} file - The file to emit.
      * @param {EmitKind} kind - The phase to stop at.
-     * @param {CompilerConfig} config - The layout of the project the file belongs to.
+     * @param {CompilerConfig} config - The layout of the project the file belongs to; its entry is the file (the one read through `--stdin`, if it was).
      * @param {GlobalCLIOptions} options - Parsed Commander options.
      * @returns {object} The keys the document gains.
+     * @throws {Error} If the entry is a directory.
      */
-    public static run(file: File, kind: EmitKind, config: CompilerConfig, options: GlobalCLIOptions): object {
+    public static run(kind: EmitKind, config: CompilerConfig, options: GlobalCLIOptions): object {
+        const file = config.input;
+
+        if (file instanceof Directory) {
+            throw new Error('--emit trabaja sobre un único archivo .chord, no sobre un directorio');
+        }
+
         const compiler = new FileCompiler(options);
 
         try {

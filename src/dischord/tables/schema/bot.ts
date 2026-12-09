@@ -1,6 +1,7 @@
 import { BDOSchema, FieldKind, fieldKeys } from "../../../chord/BDOSchema";
 import { ArrayDataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
-import { DisChordNode, DisChordNodeType, StartBotNode } from "../../types";
+import { TokenType } from "../../../chord/model/types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, StartBotNode } from "../../types";
 import { intentsMap } from "../mappings";
 import { SchemaFields } from "./SchemaFields";
 
@@ -20,6 +21,19 @@ export function startBotDeclaredKeys (): string[] {
  */
 export function startBotCustomEntries (object: StartBotNode['object']): [ string, DisChordNode ][] {
     return Object.entries(object.blocks).filter(([ key ]) => !startBotDeclaredKeys().includes(key)) as [ string, DisChordNode ][];
+}
+
+/**
+ * The prefix of an `encender bot` block, under whichever of its synonyms it is written (the schema
+ * requires one), and its prefixes one by one: the items of a list, or the value itself.
+ * @param {StartBotNode['object']} object - The block of `encender bot`.
+ * @returns {{ node: DisChordASTNode; items: DisChordASTNode[] }} The value of the prefix and each prefix it holds.
+ */
+export function startBotPrefixes (object: StartBotNode['object']): { node: DisChordASTNode; items: DisChordASTNode[] } {
+    const field = StartBotSchema.fields.find(field => fieldKeys(field.key).includes('prefijo'))!;
+    const node = fieldKeys(field.key).map(key => object.blocks[key]).find(value => value !== undefined)!;
+
+    return { node, items: node.type === TokenType.LISTA ? node.body : [ node ] };
 }
 
 /**

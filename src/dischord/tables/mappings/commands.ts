@@ -1,6 +1,7 @@
 import { PrimitiveTypeName } from "../../../chord/model/types";
 import { ApplicationIntegrationType, DiscordOptionType, IgnoreCommandType, InteractionContextType } from "../../types";
 import { dictionary } from "./dictionary";
+import { IntentRequirement, MessageContentIntents } from "./discord";
 
 /**
  * Name of the parameter of a command's handler: the interaction context Seyfert hands it.
@@ -21,6 +22,13 @@ export const CommandScope: Readonly<Record<string, string>> = {
     canal: 'contexto.interaction ? contexto.interaction.channel : await cliente.channels.fetch(contexto.channelId)',
     ctx: '{ cliente, contexto }'
 };
+
+/**
+ * The Gateway Intents a command needs to be run with a prefix (`!hola`): the ones of a message with
+ * its text, where the prefix is, the same as `mensajeCreado`. A slash command needs none.
+ * @type {IntentRequirement}
+ */
+export const PrefixCommandIntents: IntentRequirement = MessageContentIntents;
 
 /**
  * The server a command's channel action defaults to: the one the command was run in.

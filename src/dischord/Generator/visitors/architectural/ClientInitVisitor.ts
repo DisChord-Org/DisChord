@@ -3,7 +3,7 @@ import { GeneratedNames } from "../../constants/GeneratedNames";
 
 import { DisChordNode, DisChordNodeType, DisChordTokenType, StartBotNode } from "../../../types";
 import { intentsMap, SeyfertLocations } from "../../../tables/mappings";
-import { startBotCustomEntries } from "../../../tables/schemas";
+import { startBotCustomEntries, startBotPrefixes } from "../../../tables/schemas";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
 import { IdentificatorNode, ImportNode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { walkAST } from "../../../../chord/walkAST";
@@ -29,12 +29,10 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
      * @returns The generated code for starting the bot.
      */
     visit (node: StartBotNode): string {
-        const { blocks } = node.object;
-        const prefixNode = (blocks['prefijo'] || blocks['prefijos'])!;
+        const { node: prefixNode, items: prefixes } = startBotPrefixes(node.object);
 
         const prefix = this.parent.visit(prefixNode);
         const isArray = prefixNode.type === TokenType.LISTA;
-        const prefixes = prefixNode.type === TokenType.LISTA ? prefixNode.body : [ prefixNode ];
         const includeSlash = prefixes.some(p => p.type === TokenType.LITERAL && p.value === '/');
 
         const seyfertConfig = this.generateSeyfertConfig(node);

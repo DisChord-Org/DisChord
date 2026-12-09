@@ -9,6 +9,7 @@ import { DisChordAnalyzer } from '../../dischord/Analyzer/Analyzer';
 import { DisChordGenerator } from '../../dischord/Generator/Generator';
 import { DisChordASTNode, DisChordNodeType, DisChordTokenType } from '../../dischord/types';
 import { DisChordCompilationContext } from "../DisChordCompilationContext";
+import { IntentFacts } from '../../dischord/Analyzer/IntentFacts';
 
 /** What compiling one source file produces. */
 export interface FileCompilation {
@@ -18,6 +19,8 @@ export interface FileCompilation {
     extraFiles: Map<string, string>;
     /** Directories (absolute paths) the compiled project needs to exist. */
     extraDirectories: Set<string>;
+    /** What the file tells about the Gateway Intents of the bot, for `MissingIntentsCheck`. */
+    intentFacts: IntentFacts;
 }
 
 /**
@@ -55,7 +58,7 @@ export class FileCompiler {
      * @param {File} file - The .chord file.
      * @param {CompilerConfig} config - Layout of the project the file belongs to.
      * @param {string} outputDir - Directory its output will be written to.
-     * @returns {FileCompilation & { ast: DisChordASTNode[] }} The generated code, the extra files it needs and the tree.
+     * @returns {FileCompilation & { ast: DisChordASTNode[] }} The generated code, the extra files it needs, its intent facts and the tree.
      */
     public compileWithTree(file: File, config: CompilerConfig, outputDir: string): FileCompilation & { ast: DisChordASTNode[] } {
         const context = this.createContext(file, config, outputDir);
@@ -68,7 +71,7 @@ export class FileCompiler {
         const output = new DisChordGenerator(context, ast).generate();
         this.logDebug(DebugFlags.Generator, output);
 
-        return { ast, output, extraFiles: context.extraFiles, extraDirectories: context.extraDirectories };
+        return { ast, output, extraFiles: context.extraFiles, extraDirectories: context.extraDirectories, intentFacts: IntentFacts.of(file, ast) };
     }
 
     /**

@@ -1,4 +1,5 @@
 import { dictionary } from "./dictionary";
+import { GuildIntents, IntentRequirement, MessageContentIntents, MessageIntents } from "./discord";
 
 /**
  * A parameter of an event handler: a name; several names taken from the array Seyfert passes as
@@ -16,12 +17,16 @@ export type EventParam = string | { readonly destructure: readonly string[] } | 
  * (`servidor.unavailable`), or the ones the bot sets off itself (`mensaje.author.id === cliente.botId`, so a `mensajeCreado` that
  * sends a message does not answer its own messages forever). It is written over the names of `params`.
  * @property {Record<string, string>} [derived] - Names the handler declares from its parameters, each with the expression it is initialized with (`servidorId` of `servidor.id`).
+ * @property {IntentRequirement} [intents] - The Gateway Intents `encender bot` has to ask for so Discord sends the event: at least one
+ * of `anyOf` (`mensajeCreado` comes with `MensajesDelServidor` or with `MensajesDirectos`), and with `content`, also `ContenidoDelMensaje`
+ * for the text of the message not to arrive empty. An event without it needs none (`encendido`, `interaccion`).
  */
 export interface EventType {
     name: string;
     params: EventParam[];
     guard?: string;
     derived?: Record<string, string>;
+    intents?: IntentRequirement;
 }
 
 /**
@@ -65,65 +70,80 @@ const events = {
     'mensajeCreado': {
         'name': 'messageCreate',
         'params': [ 'mensaje', 'cliente' ],
-        'guard': 'mensaje.author.id === cliente.botId'
+        'guard': 'mensaje.author.id === cliente.botId',
+        'intents': MessageContentIntents
     },
     'mensajeBorrado': {
         'name': 'messageDelete',
-        'params': [ 'mensaje', 'cliente' ]
+        'params': [ 'mensaje', 'cliente' ],
+        'intents': MessageIntents
     },
     'mensajeEditado': {
         'name': 'messageUpdate',
-        'params': [ { destructure: [ 'mensaje', 'mensajeAnterior' ] }, 'cliente' ]
+        'params': [ { destructure: [ 'mensaje', 'mensajeAnterior' ] }, 'cliente' ],
+        'intents': MessageContentIntents
     },
     'canalCreado': {
         'name': 'channelCreate',
-        'params': [ 'canal', 'cliente' ]
+        'params': [ 'canal', 'cliente' ],
+        'intents': GuildIntents
     },
     'canalBorrado': {
         'name': 'channelDelete',
-        'params': [ 'canal', 'cliente' ]
+        'params': [ 'canal', 'cliente' ],
+        'intents': GuildIntents
     },
     'canalEditado': {
         'name': 'channelUpdate',
-        'params': [ { destructure: [ 'canal', 'canalAnterior' ] }, 'cliente' ]
+        'params': [ { destructure: [ 'canal', 'canalAnterior' ] }, 'cliente' ],
+        'intents': GuildIntents
     },
     'usuarioBaneado': {
         'name': 'guildBanAdd',
-        'params': [ guildUserFields, 'cliente' ]
+        'params': [ guildUserFields, 'cliente' ],
+        'intents': { anyOf: [ 'ModeracionDelServidor' ] }
     },
     'usuarioDesbaneado': {
         'name': 'guildBanRemove',
-        'params': [ guildUserFields, 'cliente' ]
+        'params': [ guildUserFields, 'cliente' ],
+        'intents': { anyOf: [ 'ModeracionDelServidor' ] }
     },
     'invitado': {
         'name': 'guildCreate',
-        'params': [ 'servidor', 'cliente' ]
+        'params': [ 'servidor', 'cliente' ],
+        'intents': GuildIntents
     },
     'expulsado': {
         'name': 'guildDelete',
         'params': [ 'servidor', 'cliente' ],
         'guard': 'servidor.unavailable',
-        'derived': { 'servidorId': 'servidor.id' }
+        'derived': { 'servidorId': 'servidor.id' },
+        'intents': GuildIntents
     },
     'entradaMiembro': {
         'name': 'guildMemberAdd',
-        'params': [ 'miembro', 'cliente' ]
+        'params': [ 'miembro', 'cliente' ],
+        'intents': { anyOf: [ 'MiembrosDelServidor' ] }
     },
     'idaMiembro': {
         'name': 'guildMemberRemove',
-        'params': [ guildUserFields, 'cliente' ]
+        'params': [ guildUserFields, 'cliente' ],
+        'intents': { anyOf: [ 'MiembrosDelServidor' ] }
     },
     'rolCreado': {
         'name': 'guildRoleCreate',
-        'params': [ 'rol', 'cliente' ]
+        'params': [ 'rol', 'cliente' ],
+        'intents': GuildIntents
     },
     'rolBorrado': {
         'name': 'guildRoleDelete',
-        'params': [ 'rol', 'cliente' ]
+        'params': [ 'rol', 'cliente' ],
+        'intents': GuildIntents
     },
     'rolEditado': {
         'name': 'guildRoleUpdate',
-        'params': [ { destructure: [ 'rol', 'rolAnterior' ] }, 'cliente' ]
+        'params': [ { destructure: [ 'rol', 'rolAnterior' ] }, 'cliente' ],
+        'intents': GuildIntents
     },
     'limitado': {
         'name': 'rateLimited',

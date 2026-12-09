@@ -111,7 +111,21 @@ The language is taught in the tutorials of the DisChord website.
 
 Exit codes: `0` ok, `1` the code has errors (or the bot failed), `2` the tool could not do its job.
 
+The `--json` document is `{ "ok", "diagnostics": [ { file, phase, severity, message, line, column } ] }`. `severity` is
+`error` or `warning`; `ok` is `true` when there is no `error`, so a warning alone keeps `ok` and the exit code `0`.
+
 A project is compiled all at once: if any file fails, nothing is written to `dist/`.
+
+#### Warnings: missing intents
+
+When the files compiled are the whole bot (exactly one `encender bot`, so not a file checked on its own nor `--stdin`), the
+compiler warns about what Discord will never send the bot because `intenciones` does not ask for it: an event without its
+intent (`mensajeCreado` needs `MensajesDelServidor` or `MensajesDirectos`, `entradaMiembro` needs `MiembrosDelServidor`...),
+the text of the messages of `mensajeCreado`/`mensajeEditado` without `ContenidoDelMensaje`, and the commands run with a prefix
+other than `/`, which need both. Without `--json` they are printed on stderr as `AVISO [file:line:column] ...` after compiling
+and before running the bot. A warning never stops the compilation and the compiler never adds an intent by itself. The
+privileged ones (`MiembrosDelServidor`, `EstadosDelServidor`, `ContenidoDelMensaje`) also have to be switched on in the Discord
+developer portal.
 
 ### What the compiler checks
 

@@ -28,11 +28,15 @@ export interface ErrorPayload<P> {
     file?: File;
 }
 
-/** Machine-readable form of a failure, as printed by `--json`. */
+/**
+ * Machine-readable form of a failure or a warning, as printed by `--json`. An `error` fails the
+ * compilation; a `warning` is only reported, and the code still compiles. `severity` is not the
+ * `ErrorType` of an error: an `ERROR` and a `FATAL` are both `error`.
+ */
 export interface Diagnostic {
     file?: string;
     phase: string;
-    severity: 'error';
+    severity: 'error' | 'warning';
     message: string;
     line?: number;
     column?: number;
