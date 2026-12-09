@@ -19,3 +19,5 @@ console.log(f);
 console.log(g);
 console.log(h);
 console.log(i);
+let ex = n.toExponential(2);
+console.log(ex);

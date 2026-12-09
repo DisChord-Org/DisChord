@@ -105,6 +105,18 @@ export const numeroClass = {
             ],
             doc: 'Texto con la cantidad de cifras significativas dada.'
         },
+        aExponencial: {
+            transpile: 'toExponential',
+            returns: PrimitiveDataType.Texto,
+            params: [
+                {
+                    name: 'decimales',
+                    type: PrimitiveDataType.Numero,
+                    optional: true
+                }
+            ],
+            doc: 'Texto en notación exponencial con la cantidad de decimales dada.'
+        },
         aTexto: {
             transpile: 'toString',
             returns: PrimitiveDataType.Texto,

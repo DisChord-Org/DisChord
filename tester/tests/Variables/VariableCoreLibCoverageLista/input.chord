@@ -33,3 +33,9 @@ consola.imprimir(n)
 consola.imprimir(ny)
 consola.imprimir(p)
 consola.imprimir(q)
+
+funcion esDos(x) {
+    devolver x igual 2
+}
+var ui tipo numero es l.buscarUltimoIndice(esDos)
+consola.imprimir(ui)

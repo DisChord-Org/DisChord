@@ -51,6 +51,35 @@ export const conjuntoClass = {
             returns: VoidDataType.Void,
             params: [],
             doc: 'Quita todos los valores.'
+        },
+        valores: {
+            transpile: 'values',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Iterador con los valores del conjunto.'
+        },
+        entradas: {
+            transpile: 'entries',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Iterador de pares valor y valor, como los de un mapa.'
+        },
+        paraCada: {
+            transpile: 'forEach',
+            returns: VoidDataType.Void,
+            params: [
+                {
+                    name: 'accion',
+                    type: AnyDataType.Any
+                }
+            ],
+            doc: 'Ejecuta la función con cada valor.'
+        },
+        claves: {
+            transpile: 'keys',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Lo mismo que valores: un conjunto no tiene claves aparte.'
         }
     },
     properties: {

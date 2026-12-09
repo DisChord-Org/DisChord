@@ -118,6 +118,30 @@ export const textoClass = {
             params: [],
             doc: 'Convierte el texto a mayúsculas.'
         },
+        minusculasLocal: {
+            transpile: 'toLocaleLowerCase',
+            returns: PrimitiveDataType.Texto,
+            params: [
+                {
+                    name: 'idioma',
+                    type: PrimitiveDataType.Texto,
+                    optional: true
+                }
+            ],
+            doc: 'Convierte el texto a minúsculas según las reglas del idioma dado.'
+        },
+        mayusculasLocal: {
+            transpile: 'toLocaleUpperCase',
+            returns: PrimitiveDataType.Texto,
+            params: [
+                {
+                    name: 'idioma',
+                    type: PrimitiveDataType.Texto,
+                    optional: true
+                }
+            ],
+            doc: 'Convierte el texto a mayúsculas según las reglas del idioma dado.'
+        },
         tiene: {
             transpile: 'includes',
             returns: PrimitiveDataType.Booleano,
@@ -288,6 +312,17 @@ export const textoClass = {
                 }
             ],
             doc: 'Código Unicode del carácter en la posición dada.'
+        },
+        codigoPuntoEn: {
+            transpile: 'codePointAt',
+            returns: UnionDataType.of([PrimitiveType.Numero, PrimitiveType.Indefinido]),
+            params: [
+                {
+                    name: 'indice',
+                    type: PrimitiveDataType.Numero
+                }
+            ],
+            doc: 'Punto de código Unicode completo en la posición dada (también los emojis), o indefinido fuera del texto.'
         },
         subcadena: {
             transpile: 'substring',

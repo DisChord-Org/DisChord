@@ -64,7 +64,8 @@ export interface CoreLibClass {
     readonly injected?: boolean;
     /**
      * The JavaScript class its instances are when the program runs (`Texto` → `String`). A class that names it is closed:
-     * on a value of its type, a member that is neither in this table nor a member of that JavaScript class is an error.
+     * on a value of its type, a member that is not in this table is an error, also one of that JavaScript class written
+     * with its JavaScript name (`toUpperCase`), which the error then translates.
      * Omitted leaves the class open: its values hold members the table can't know (the fields of a `bdo`).
      */
     readonly native?: string;

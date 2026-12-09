@@ -1,0 +1,22 @@
+funcion ejecutor(cumplir, rechazar) {
+    cumplir(1)
+}
+funcion mostrar(valor) {
+    consola.imprimir(valor)
+}
+funcion avisar(motivo) {
+    consola.imprimir("Falló:", motivo)
+}
+funcion cerrar() {
+    consola.imprimir("Terminado")
+}
+funcion proteger(promesa) {
+    devolver promesa.capturar(avisar)
+}
+
+var p tipo Promesa es nuevo Promesa(ejecutor)
+var siguiente tipo Promesa es p.luego(mostrar).capturar(avisar).finalmente(cerrar)
+var q es js("Promise.reject(2)")
+q.luego(mostrar, avisar)
+proteger(q)
+consola.imprimir(siguiente)

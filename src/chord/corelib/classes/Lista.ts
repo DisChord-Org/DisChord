@@ -287,6 +287,17 @@ export const listaClass = {
             ],
             doc: 'Devuelve el último elemento que cumple la condición.'
         },
+        buscarUltimoIndice: {
+            transpile: 'findLastIndex',
+            returns: PrimitiveDataType.Numero,
+            params: [
+                {
+                    name: 'condicion',
+                    type: AnyDataType.Any
+                }
+            ],
+            doc: 'Posición del último elemento que cumple la condición, o -1.'
+        },
         aplanarMapear: {
             transpile: 'flatMap',
             returns: ArrayDataType.AnyList,

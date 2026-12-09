@@ -18,5 +18,5 @@ export class KnownMemberListsMembersTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "'guardar' no existe en un valor de tipo 'Mapa'. Mapa tiene: obtener / poner / tiene / borrar / limpiar / tamano.";
+    public readonly expectedError: string = "'guardar' no existe en un valor de tipo 'Mapa'. Mapa tiene: obtener / poner / tiene / borrar / limpiar / claves / valores / entradas / paraCada / tamano.";
 }

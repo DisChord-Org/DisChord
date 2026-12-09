@@ -33,3 +33,8 @@ console.log(n);
 console.log(ny);
 console.log(p);
 console.log(q);
+function esDos(x) {
+    return x == 2;
+}
+let ui = l.findLastIndex(esDos);
+console.log(ui);

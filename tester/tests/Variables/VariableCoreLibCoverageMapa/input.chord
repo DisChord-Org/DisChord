@@ -1,0 +1,11 @@
+funcion mostrar(valor, clave) {
+    consola.imprimir(clave, valor)
+}
+
+var m tipo Mapa es nuevo Mapa()
+m.poner("a", 1)
+m.paraCada(mostrar)
+var k es m.claves()
+var v es m.valores()
+var e es m.entradas()
+consola.imprimir(k, v, e)

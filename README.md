@@ -121,8 +121,9 @@ Besides the types, the compiler rejects before generating code:
   commands and events; the value can be any expression and it can be reassigned). A key that already exists in `cliente`
   (`cache`, `logger`...) is an error, and so is one that looks like a typo of the bot's own (`intencion`).
 - A field of a block with a value of a type that can never fit (`embed 5`, `boton "x"`, `color "noexiste"`...).
-- A member that does not exist on a core library value (`t.noExiste()` on a `texto`), with a suggestion; the native JavaScript
-  members (`toUpperCase`, `push`) are still allowed.
+- A member that does not exist on a core library value (`t.noExiste()` on a `texto`), with a suggestion. A JavaScript member
+  written with its JavaScript name is rejected too, and the error gives its name in the language (`toUpperCase` is `mayusculas`,
+  `splice` is `insertar` or `eliminar`), or says to use `js("...")` when the language has none (`bold`).
 - An argument of the wrong type in a call to a core library member such as `Archivo.leer(5)`, or in a `rango`.
 - An assignment where a condition goes (`si (x es 5)`: the comparison is `igual`), and `exportar { x }`, which would be invalid JavaScript.
 - A statement that is only a value or an operation with no effect (`var u es 1 2 3`, `x igual 4`), which would run and do nothing.

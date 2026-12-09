@@ -1,6 +1,6 @@
 import { AnyDataType, ClassDataType, DataType, PrimitiveDataType, UnionDataType } from "../model/DataType";
 import { PrimitiveType } from "../model/types";
-import { CoreLib, CoreLibClass, ResolvedMember } from "./corelib.types";
+import { CoreLib, CoreLibClass, CoreLibMember, ResolvedMember } from "./corelib.types";
 
 /**
  * Lookups by name over a `CoreLib`: its classes, the receiver and constructor of each, and the
@@ -171,7 +171,7 @@ export class CoreLibClasses<C extends string = string> {
     /**
      * @param {C} className - Core library class.
      * @param {string} name - A member name as written in source code.
-     * @returns {boolean} Whether the JavaScript class behind the instances of `className` has that member (`toUpperCase` for a `Texto`), so it works as written.
+     * @returns {boolean} Whether the JavaScript class behind the instances of `className` has that member (`toUpperCase` for a `Texto`). It is not accepted for that: it only lets an error say the name is JavaScript's.
      */
     hasNativeMember(className: C, name: string): boolean {
         const native = this.corelib.classes[className].native;
@@ -181,15 +181,37 @@ export class CoreLibClasses<C extends string = string> {
     }
 
     /**
+     * The names a JavaScript member is written with in the language, read from the table itself: the
+     * instance members of the class, methods and properties, that are emitted as that very member
+     * (`splice` gives `insertar` and `eliminar`, `length` gives `longitud`). A static member and one a
+     * runtime module provides are not translations of a member.
+     * @param {C} className - Core library class.
+     * @param {string} jsName - A member name of the JavaScript class behind it, as written in source code.
+     * @returns {string[]} The names in the language, in declaration order; empty if it has none.
+     */
+    spanishNamesFor(className: C, jsName: string): string[] {
+        return this.instanceMembers(className)
+            .filter(([, member]) => !member.runtime && member.transpile === jsName)
+            .map(([name]) => name);
+    }
+
+    /**
      * @param {C} className - Core library class.
      * @returns {string[]} The names of the members a value of that class has: its methods and then its properties, without the static ones.
      */
     instanceMemberNames(className: C): string[] {
+        return this.instanceMembers(className).map(([name]) => name);
+    }
+
+    /**
+     * @param {C} className - Core library class.
+     * @returns {[string, CoreLibMember][]} The members a value of that class has, with their names: its methods and then its properties, without the static ones.
+     * @private
+     */
+    private instanceMembers(className: C): [ string, CoreLibMember ][] {
         const entry: CoreLibClass = this.corelib.classes[className];
 
-        return Object.entries({ ...entry.methods, ...entry.properties })
-            .filter(([, member]) => !member.static)
-            .map(([name]) => name);
+        return Object.entries({ ...entry.methods, ...entry.properties }).filter(([, member]) => !member.static);
     }
 
     /** The names of the classes, kept with the table they were read from. */

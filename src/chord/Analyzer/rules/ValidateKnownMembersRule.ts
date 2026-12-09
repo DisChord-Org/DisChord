@@ -7,8 +7,9 @@ import { Suggestion } from "../../../utils/Suggestion";
 /**
  * Rejects a member that a value of a known type does not have: `t.noExiste()` on a `texto`, or
  * `m.guardar("a", 1)` on a `Mapa`, would compile and fail only when run. It only speaks for the closed
- * classes of the core library (see `CoreLibClass.native`), and for them a member is known when the table
- * has it or the JavaScript class behind has it (`t.toUpperCase()`), which works as written. A receiver of
+ * classes of the core library (see `CoreLibClass.native`), and for them a member is known only when the table
+ * has it: a member of the JavaScript class behind written with its JavaScript name (`t.toUpperCase()`) is
+ * rejected too, so a program is written in Spanish, and the error gives its name in the language. A receiver of
  * unknown type or `cualquiera` is not checked, and neither is a union that belongs to no single class
  * (`texto|numero`), an open class (a `bdo`, whose fields are the user's) nor an access through the
  * class itself (`Mates.x`), whose receiver has no type.
@@ -41,16 +42,23 @@ export class ValidateKnownMembersRule<T extends string, N extends BaseNode<T>> e
         if (className === undefined || !coreLib.isClosed(className)) return;
 
         const members = coreLib.instanceMemberNames(className);
-        if (members.includes(access.property) || coreLib.hasNativeMember(className, access.property)) return;
+        if (members.includes(access.property)) return;
 
         this.fail(`'${access.property}' no existe en un valor de tipo '${receiverType.format()}'.${this.hint(access.property, className, members)}`, access);
     }
 
     /**
-     * @returns {string} What to add to the message: the member that was probably meant, or the ones there are when they are few.
+     * @returns {string} What to add to the message: the name in the language of a JavaScript member, that the
+     * language lacks a JavaScript one, the member that was probably meant, or the ones there are when they are few.
      * @private
      */
     private hint (name: string, className: string, members: string[]): string {
+        const coreLib = this.context.coreLib;
+        const spanishNames = coreLib.spanishNamesFor(className, name);
+
+        if (spanishNames.length > 0) return ` Es el nombre en JavaScript; en DisChord se escribe ${spanishNames.map(spanish => `'${spanish}'`).join(' o ')}.`;
+        if (coreLib.hasNativeMember(className, name)) return ` Es de JavaScript y DisChord no lo tiene en ${className}; si lo necesitas, usa js(...).`;
+
         const suggestion = Suggestion.didYouMean(name, members);
 
         if (suggestion) return suggestion;

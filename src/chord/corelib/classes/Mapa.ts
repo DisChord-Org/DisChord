@@ -59,6 +59,35 @@ export const mapaClass = {
             returns: VoidDataType.Void,
             params: [],
             doc: 'Borra todas las claves.'
+        },
+        claves: {
+            transpile: 'keys',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Iterador con las claves del mapa.'
+        },
+        valores: {
+            transpile: 'values',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Iterador con los valores del mapa.'
+        },
+        entradas: {
+            transpile: 'entries',
+            returns: AnyDataType.Any,
+            params: [],
+            doc: 'Iterador de pares clave y valor.'
+        },
+        paraCada: {
+            transpile: 'forEach',
+            returns: VoidDataType.Void,
+            params: [
+                {
+                    name: 'accion',
+                    type: AnyDataType.Any
+                }
+            ],
+            doc: 'Ejecuta la función con cada valor y su clave.'
         }
     },
     properties: {

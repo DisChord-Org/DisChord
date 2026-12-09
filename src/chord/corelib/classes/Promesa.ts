@@ -85,6 +85,44 @@ export const promesaClass = {
                 }
             ],
             doc: 'Crea una promesa ya rechazada con el motivo.'
+        },
+        luego: {
+            transpile: 'then',
+            returns: ClassDataType.of(ClassesEnum.Promesa),
+            params: [
+                {
+                    name: 'alCumplirse',
+                    type: AnyDataType.Any
+                },
+                {
+                    name: 'alRechazarse',
+                    type: AnyDataType.Any,
+                    optional: true
+                }
+            ],
+            doc: 'Ejecuta la función con el resultado cuando la promesa se cumpla y devuelve una nueva promesa, sin esperarla.'
+        },
+        capturar: {
+            transpile: 'catch',
+            returns: ClassDataType.of(ClassesEnum.Promesa),
+            params: [
+                {
+                    name: 'alRechazarse',
+                    type: AnyDataType.Any
+                }
+            ],
+            doc: 'Ejecuta la función con el motivo si la promesa se rechaza y devuelve una nueva promesa, sin esperarla.'
+        },
+        finalmente: {
+            transpile: 'finally',
+            returns: ClassDataType.of(ClassesEnum.Promesa),
+            params: [
+                {
+                    name: 'accion',
+                    type: AnyDataType.Any
+                }
+            ],
+            doc: 'Ejecuta la función cuando la promesa termine, se cumpla o se rechace, y devuelve una nueva promesa, sin esperarla.'
         }
     }
 } as const;

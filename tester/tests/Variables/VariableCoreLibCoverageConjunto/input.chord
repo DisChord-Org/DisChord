@@ -1,0 +1,11 @@
+funcion mostrar(valor) {
+    consola.imprimir(valor)
+}
+
+var c tipo Conjunto es nuevo Conjunto()
+c.agregar(1)
+c.paraCada(mostrar)
+var v es c.valores()
+var k es c.claves()
+var e es c.entradas()
+consola.imprimir(v, k, e)
