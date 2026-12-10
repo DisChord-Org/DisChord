@@ -1,100 +1,23 @@
 import { AnyDataType, ClassDataType, PrimitiveDataType, VoidDataType } from "../../model/DataType";
 import { ClassesEnum } from "./ClassesEnum";
+import { CoreLibMembers } from "../CoreLibMembers";
 
 export const mapaClass = {
     receiver: ClassDataType.of(ClassesEnum.Mapa),
     native: 'Map',
     constructs: 'Map',
     methods: {
-        obtener: {
-            transpile: 'get',
-            returns: AnyDataType.Any,
-            params: [
-                {
-                    name: 'clave',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Devuelve el valor guardado para la clave.'
-        },
-        poner: {
-            transpile: 'set',
-            returns: ClassDataType.of(ClassesEnum.Mapa),
-            params: [
-                {
-                    name: 'clave',
-                    type: AnyDataType.Any
-                },
-                {
-                    name: 'valor',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Guarda un valor para la clave y devuelve el mapa.'
-        },
-        tiene: {
-            transpile: 'has',
-            returns: PrimitiveDataType.Booleano,
-            params: [
-                {
-                    name: 'clave',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Indica si hay un valor para la clave.'
-        },
-        borrar: {
-            transpile: 'delete',
-            returns: PrimitiveDataType.Booleano,
-            params: [
-                {
-                    name: 'clave',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Borra la clave y devuelve si existía.'
-        },
-        limpiar: {
-            transpile: 'clear',
-            returns: VoidDataType.Void,
-            params: [],
-            doc: 'Borra todas las claves.'
-        },
-        claves: {
-            transpile: 'keys',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Iterador con las claves del mapa.'
-        },
-        valores: {
-            transpile: 'values',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Iterador con los valores del mapa.'
-        },
-        entradas: {
-            transpile: 'entries',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Iterador de pares clave y valor.'
-        },
-        paraCada: {
-            transpile: 'forEach',
-            returns: VoidDataType.Void,
-            params: [
-                {
-                    name: 'accion',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Ejecuta la función con cada valor y su clave.'
-        }
+        obtener: CoreLibMembers.method('get', AnyDataType.Any, [ CoreLibMembers.any('clave') ], 'Devuelve el valor guardado para la clave.'),
+        poner: CoreLibMembers.method('set', ClassDataType.of(ClassesEnum.Mapa), [ CoreLibMembers.any('clave'), CoreLibMembers.any('valor') ], 'Guarda un valor para la clave y devuelve el mapa.'),
+        tiene: CoreLibMembers.method('has', PrimitiveDataType.Booleano, [ CoreLibMembers.any('clave') ], 'Indica si hay un valor para la clave.'),
+        borrar: CoreLibMembers.method('delete', PrimitiveDataType.Booleano, [ CoreLibMembers.any('clave') ], 'Borra la clave y devuelve si existía.'),
+        limpiar: CoreLibMembers.method('clear', VoidDataType.Void, [], 'Borra todas las claves.'),
+        claves: CoreLibMembers.method('keys', AnyDataType.Any, [], 'Iterador con las claves del mapa.'),
+        valores: CoreLibMembers.method('values', AnyDataType.Any, [], 'Iterador con los valores del mapa.'),
+        entradas: CoreLibMembers.method('entries', AnyDataType.Any, [], 'Iterador de pares clave y valor.'),
+        paraCada: CoreLibMembers.method('forEach', VoidDataType.Void, [ CoreLibMembers.any('accion') ], 'Ejecuta la función con cada valor y su clave.')
     },
     properties: {
-        tamano: {
-            transpile: 'size',
-            returns: PrimitiveDataType.Numero,
-            doc: 'Cantidad de claves del mapa.'
-        }
+        tamano: CoreLibMembers.property('size', PrimitiveDataType.Numero, 'Cantidad de claves del mapa.')
     }
 } as const;

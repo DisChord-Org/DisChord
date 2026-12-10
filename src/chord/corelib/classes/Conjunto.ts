@@ -1,5 +1,6 @@
 import { AnyDataType, ClassDataType, PrimitiveDataType, VoidDataType } from "../../model/DataType";
 import { ClassesEnum } from "./ClassesEnum";
+import { CoreLibMembers } from "../CoreLibMembers";
 
 /**
  * `tiene`, `borrar` and `limpiar` share their names with members of `Texto`, `Lista` or
@@ -13,80 +14,16 @@ export const conjuntoClass = {
     native: 'Set',
     constructs: 'Set',
     methods: {
-        agregar: {
-            transpile: 'add',
-            returns: ClassDataType.of(ClassesEnum.Conjunto),
-            params: [
-                {
-                    name: 'valor',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Agrega un valor y devuelve el conjunto.'
-        },
-        tiene: {
-            transpile: 'has',
-            returns: PrimitiveDataType.Booleano,
-            params: [
-                {
-                    name: 'valor',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Indica si el conjunto contiene el valor.'
-        },
-        borrar: {
-            transpile: 'delete',
-            returns: PrimitiveDataType.Booleano,
-            params: [
-                {
-                    name: 'valor',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Quita el valor y devuelve si estaba.'
-        },
-        limpiar: {
-            transpile: 'clear',
-            returns: VoidDataType.Void,
-            params: [],
-            doc: 'Quita todos los valores.'
-        },
-        claves: {
-            transpile: 'keys',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Lo mismo que valores: un conjunto no tiene claves aparte.'
-        },
-        valores: {
-            transpile: 'values',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Iterador con los valores del conjunto.'
-        },
-        entradas: {
-            transpile: 'entries',
-            returns: AnyDataType.Any,
-            params: [],
-            doc: 'Iterador de pares valor y valor, como los de un mapa.'
-        },
-        paraCada: {
-            transpile: 'forEach',
-            returns: VoidDataType.Void,
-            params: [
-                {
-                    name: 'accion',
-                    type: AnyDataType.Any
-                }
-            ],
-            doc: 'Ejecuta la función con cada valor.'
-        }
+        agregar: CoreLibMembers.method('add', ClassDataType.of(ClassesEnum.Conjunto), [ CoreLibMembers.any('valor') ], 'Agrega un valor y devuelve el conjunto.'),
+        tiene: CoreLibMembers.method('has', PrimitiveDataType.Booleano, [ CoreLibMembers.any('valor') ], 'Indica si el conjunto contiene el valor.'),
+        borrar: CoreLibMembers.method('delete', PrimitiveDataType.Booleano, [ CoreLibMembers.any('valor') ], 'Quita el valor y devuelve si estaba.'),
+        limpiar: CoreLibMembers.method('clear', VoidDataType.Void, [], 'Quita todos los valores.'),
+        claves: CoreLibMembers.method('keys', AnyDataType.Any, [], 'Lo mismo que valores: un conjunto no tiene claves aparte.'),
+        valores: CoreLibMembers.method('values', AnyDataType.Any, [], 'Iterador con los valores del conjunto.'),
+        entradas: CoreLibMembers.method('entries', AnyDataType.Any, [], 'Iterador de pares valor y valor, como los de un mapa.'),
+        paraCada: CoreLibMembers.method('forEach', VoidDataType.Void, [ CoreLibMembers.any('accion') ], 'Ejecuta la función con cada valor.')
     },
     properties: {
-        tamano: {
-            transpile: 'size',
-            returns: PrimitiveDataType.Numero,
-            doc: 'Cantidad de valores del conjunto.'
-        }
+        tamano: CoreLibMembers.property('size', PrimitiveDataType.Numero, 'Cantidad de valores del conjunto.')
     }
 } as const;

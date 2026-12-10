@@ -3,6 +3,7 @@ import { CoreLibClass } from "../../../chord/corelib/corelib.types";
 import { ArrayDataType, ClassDataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../../../chord/model/DataType";
 import { PrimitiveType } from "../../../chord/model/types";
 import { DisChordClassesEnum } from "./DisChordClassesEnum";
+import { CoreLibMembers } from "../../../chord/corelib/CoreLibMembers";
 
 /**
  * Seyfert message data under Spanish names, for the message of an event or of a reply
@@ -18,118 +19,20 @@ import { DisChordClassesEnum } from "./DisChordClassesEnum";
 export const mensajeClass: CoreLibClass = {
     receiver: ClassDataType.of(DisChordClassesEnum.Mensaje),
     methods: {
-        borrar: {
-            transpile: 'delete(razon)',
-            returns: VoidDataType.Void,
-            runtime: true,
-            async: true,
-            checksArguments: true,
-            params: [
-                {
-                    name: 'razon',
-                    type: PrimitiveDataType.Texto,
-                    optional: true
-                }
-            ],
-            doc: 'Borra el mensaje. La razón queda en el registro de auditoría.'
-        },
-        editar: {
-            transpile: 'edit({ content: contenido })',
-            returns: ClassDataType.of(DisChordClassesEnum.Mensaje),
-            runtime: true,
-            async: true,
-            checksArguments: true,
-            params: [
-                {
-                    name: 'contenido',
-                    type: PrimitiveDataType.Texto
-                }
-            ],
-            doc: 'Cambia el texto del mensaje (solo si es del bot).'
-        },
-        reaccionar: {
-            transpile: 'react(emoji)',
-            returns: VoidDataType.Void,
-            runtime: true,
-            async: true,
-            checksArguments: true,
-            params: [
-                {
-                    name: 'emoji',
-                    type: PrimitiveDataType.Texto
-                }
-            ],
-            doc: 'Añade al mensaje una reacción del bot.'
-        },
-        responder: {
-            transpile: 'client.messages.write(this.channelId, { content: contenido, message_reference: { message_id: this.id, channel_id: this.channelId, guild_id: this.guildId } })',
-            returns: ClassDataType.of(DisChordClassesEnum.Mensaje),
-            runtime: true,
-            async: true,
-            checksArguments: true,
-            params: [
-                {
-                    name: 'contenido',
-                    type: PrimitiveDataType.Texto
-                }
-            ],
-            doc: 'Responde al mensaje con un texto.'
-        }
+        borrar: CoreLibMembers.method('delete(razon)', VoidDataType.Void, [ CoreLibMembers.text('razon', { optional: true }) ], 'Borra el mensaje. La razón queda en el registro de auditoría.', { runtime: true, async: true, checksArguments: true }),
+        editar: CoreLibMembers.method('edit({ content: contenido })', ClassDataType.of(DisChordClassesEnum.Mensaje), [ CoreLibMembers.text('contenido') ], 'Cambia el texto del mensaje (solo si es del bot).', { runtime: true, async: true, checksArguments: true }),
+        reaccionar: CoreLibMembers.method('react(emoji)', VoidDataType.Void, [ CoreLibMembers.text('emoji') ], 'Añade al mensaje una reacción del bot.', { runtime: true, async: true, checksArguments: true }),
+        responder: CoreLibMembers.method('client.messages.write(this.channelId, { content: contenido, message_reference: { message_id: this.id, channel_id: this.channelId, guild_id: this.guildId } })', ClassDataType.of(DisChordClassesEnum.Mensaje), [ CoreLibMembers.text('contenido') ], 'Responde al mensaje con un texto.', { runtime: true, async: true, checksArguments: true })
     },
     properties: {
-        contenido: {
-            transpile: 'content',
-            returns: PrimitiveDataType.Texto,
-            runtime: true,
-            doc: 'Texto del mensaje.'
-        },
-        autor: {
-            transpile: 'author',
-            returns: ClassDataType.of(DisChordClassesEnum.Usuario),
-            runtime: true,
-            doc: 'Usuario que escribió el mensaje.'
-        },
-        miembro: {
-            transpile: 'member',
-            returns: UnionDataType.ofTypes([ClassDataType.of(DisChordClassesEnum.Miembro), PrimitiveDataType.Indefinido]),
-            runtime: true,
-            doc: 'Miembro del servidor que escribió el mensaje, si lo hay.'
-        },
-        canalId: {
-            transpile: 'channelId',
-            returns: PrimitiveDataType.Texto,
-            runtime: true,
-            doc: 'Identificador del canal del mensaje.'
-        },
-        servidorId: {
-            transpile: 'guildId',
-            returns: OptionalTypes.of(PrimitiveType.Texto),
-            runtime: true,
-            doc: 'Identificador del servidor del mensaje, si lo tiene.'
-        },
-        enlace: {
-            transpile: 'url',
-            returns: PrimitiveDataType.Texto,
-            runtime: true,
-            doc: 'Enlace al mensaje.'
-        },
-        fijado: {
-            transpile: 'pinned',
-            returns: PrimitiveDataType.Booleano,
-            runtime: true,
-            doc: 'Indica si el mensaje está fijado.'
-        },
-        adjuntos: {
-            transpile: 'attachments.map(adjunto => adjunto.url)',
-            returns: ArrayDataType.of(PrimitiveDataType.Texto),
-            runtime: true,
-            doc: 'Enlaces de los archivos adjuntos del mensaje.'
-        },
-        menciones: {
-            transpile: 'mentions.users',
-            returns: ArrayDataType.of(ClassDataType.of(DisChordClassesEnum.Usuario)),
-            runtime: true,
-            doc: 'Usuarios mencionados en el mensaje.'
-        }
+        contenido: CoreLibMembers.property('content', PrimitiveDataType.Texto, 'Texto del mensaje.', { runtime: true }),
+        autor: CoreLibMembers.property('author', ClassDataType.of(DisChordClassesEnum.Usuario), 'Usuario que escribió el mensaje.', { runtime: true }),
+        miembro: CoreLibMembers.property('member', UnionDataType.ofTypes([ClassDataType.of(DisChordClassesEnum.Miembro), PrimitiveDataType.Indefinido]), 'Miembro del servidor que escribió el mensaje, si lo hay.', { runtime: true }),
+        canalId: CoreLibMembers.property('channelId', PrimitiveDataType.Texto, 'Identificador del canal del mensaje.', { runtime: true }),
+        servidorId: CoreLibMembers.property('guildId', OptionalTypes.of(PrimitiveType.Texto), 'Identificador del servidor del mensaje, si lo tiene.', { runtime: true }),
+        enlace: CoreLibMembers.property('url', PrimitiveDataType.Texto, 'Enlace al mensaje.', { runtime: true }),
+        fijado: CoreLibMembers.property('pinned', PrimitiveDataType.Booleano, 'Indica si el mensaje está fijado.', { runtime: true }),
+        adjuntos: CoreLibMembers.property('attachments.map(adjunto => adjunto.url)', ArrayDataType.of(PrimitiveDataType.Texto), 'Enlaces de los archivos adjuntos del mensaje.', { runtime: true }),
+        menciones: CoreLibMembers.property('mentions.users', ArrayDataType.of(ClassDataType.of(DisChordClassesEnum.Usuario)), 'Usuarios mencionados en el mensaje.', { runtime: true })
     }
 };

@@ -1,5 +1,6 @@
 import { ClassDataType, PrimitiveDataType } from "../../model/DataType";
 import { ClassesEnum } from "./ClassesEnum";
+import { CoreLibMembers } from "../CoreLibMembers";
 
 /**
  * The error a `capturar` receives, and the one `nuevo Error("...")` creates. JavaScript can throw any
@@ -15,20 +16,8 @@ export const errorClass = {
     typedOnly: true,
     methods: {},
     properties: {
-        mensaje: {
-            transpile: 'message',
-            returns: PrimitiveDataType.Texto,
-            doc: 'Qué salió mal, en una frase.'
-        },
-        nombre: {
-            transpile: 'name',
-            returns: PrimitiveDataType.Texto,
-            doc: 'Tipo del error (Error, TypeError, RangeError...).'
-        },
-        pila: {
-            transpile: 'stack',
-            returns: PrimitiveDataType.Texto,
-            doc: 'El mensaje y las llamadas en curso cuando se creó el error, una por línea.'
-        }
+        mensaje: CoreLibMembers.property('message', PrimitiveDataType.Texto, 'Qué salió mal, en una frase.'),
+        nombre: CoreLibMembers.property('name', PrimitiveDataType.Texto, 'Tipo del error (Error, TypeError, RangeError...).'),
+        pila: CoreLibMembers.property('stack', PrimitiveDataType.Texto, 'El mensaje y las llamadas en curso cuando se creó el error, una por línea.')
     }
 } as const;

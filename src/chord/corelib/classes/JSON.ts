@@ -1,40 +1,13 @@
 import { AnyDataType, PrimitiveDataType } from "../../model/DataType";
+import { CoreLibMembers } from "../CoreLibMembers";
 
 export const jsonClass = {
     methods: {
-        leer: {
-            transpile: 'JSON.parse',
-            returns: AnyDataType.Any,
-            static: true,
-            params: [
-                {
-                    name: 'texto',
-                    type: PrimitiveDataType.Texto
-                }
-            ],
-            doc: 'Convierte un texto JSON en un valor.'
-        },
-        escribir: {
-            transpile: 'JSON.stringify',
-            returns: PrimitiveDataType.Texto,
-            static: true,
-            params: [
-                {
-                    name: 'valor',
-                    type: AnyDataType.Any
-                },
-                {
-                    name: 'reemplazo',
-                    type: AnyDataType.Any,
-                    optional: true
-                },
-                {
-                    name: 'espacios',
-                    type: PrimitiveDataType.Numero,
-                    optional: true
-                }
-            ],
-            doc: 'Convierte un valor en un texto JSON.'
-        }
+        leer: CoreLibMembers.staticMethod('JSON.parse', AnyDataType.Any, [ CoreLibMembers.text('texto') ], 'Convierte un texto JSON en un valor.'),
+        escribir: CoreLibMembers.staticMethod('JSON.stringify', PrimitiveDataType.Texto, [
+            CoreLibMembers.any('valor'),
+            CoreLibMembers.any('reemplazo', { optional: true }),
+            CoreLibMembers.number('espacios', { optional: true })
+        ], 'Convierte un valor en un texto JSON.')
     }
 } as const;
