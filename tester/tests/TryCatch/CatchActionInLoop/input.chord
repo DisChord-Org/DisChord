@@ -1,0 +1,12 @@
+nuevo evento entradaMiembro {
+    intentar {
+        consola.imprimir(1)
+    } capturar {
+        para (i en [1, 2]) {
+            banear miembro {
+                usuario miembro
+                razon "spam"
+            }
+        }
+    }
+}

@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
-import { LoopNode, TokenType } from "../../../chord/model/types";
+import { CatchNode, LoopNode, TokenType } from "../../../chord/model/types";
 import { isFunctionNode, isVariableNode } from "../../../chord/ast.guards";
 import { InjectedNames } from "../../InjectedNames";
 import { NodePredicates } from "../NodePredicates";
@@ -16,7 +16,8 @@ interface InjectedOwner {
  * Rejects declaring, inside a command or an event, a name the construct already defines for its body
  * (`usuario`, the parameters of the event, the options of the command): the generated code declares
  * those itself, and a second declaration of the same name in the same scope is a SyntaxError when it
- * runs. It covers a `var`, the parameters of a function declared inside, and the variable of a loop.
+ * runs. It covers a `var`, the parameters of a function declared inside, the variable of a loop and the
+ * name of the error of a `capturar`.
  * A function declared outside the construct is not affected. The names come from `InjectedNames`.
  *
  * An option named like an injected name is a different case, rejected by `ValidateCommandRule`.
@@ -47,6 +48,7 @@ export class ValidateInjectedNamesRule extends AnalysisRule<DisChordNodeType, Di
 
         if (isVariableNode(node)) this.reject(node.id, node);
         if (node.type === TokenType.BUCLE) this.reject((node as LoopNode<DisChordNodeType, DisChordNode>).var, node);
+        if (node.type === TokenType.CAPTURA && (node as CatchNode<DisChordNodeType, DisChordNode>).param !== undefined) this.reject((node as CatchNode<DisChordNodeType, DisChordNode>).param!, node);
         if (isFunctionNode(node)) node.params.forEach(param => this.reject(param, node));
     }
 

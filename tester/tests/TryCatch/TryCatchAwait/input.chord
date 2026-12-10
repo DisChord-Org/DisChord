@@ -1,0 +1,16 @@
+@asincrono
+funcion obtener(url) {
+    devolver { datos url }
+}
+
+@asincrono
+funcion cargarDatos(url) {
+    intentar {
+        devolver obtener(url).datos
+    } capturar error {
+        consola.imprimir("No se pudo cargar: " mas error.mensaje)
+        devolver indefinido
+    }
+}
+
+consola.imprimir(cargarDatos("https://ejemplo.com"))

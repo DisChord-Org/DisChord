@@ -1,0 +1,13 @@
+intentar {
+    intentar {
+        consola.imprimir(JSON.leer("{"))
+    } capturar error {
+        consola.imprimir("dentro: " mas error.mensaje)
+    }
+} capturar error {
+    intentar {
+        consola.imprimir(error.mensaje)
+    } capturar error {
+        consola.imprimir("otra vez: " mas error.mensaje)
+    }
+}

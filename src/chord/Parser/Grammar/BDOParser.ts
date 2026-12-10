@@ -1,7 +1,7 @@
 import { ChordError } from "../../../errors/ChordError";
 import { ErrorLevel } from "../../../errors/types";
 import { ASTNode, BaseNode, isBinaryOperator, isLiteralToken, ODBMode, ODBNode, Token, TokenType, TokenTypeUnion } from "../../model/types";
-import { SubParser } from "../SubParser";
+import { SubParser, SubParserClass } from "../SubParser";
 import { ExpressionParser } from "./Expressions/ExpressionParser";
 
 /**
@@ -205,7 +205,9 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      * statement (`consola.imprimir`, `f(x)`, `x es 1`, `lista[0]`, `a mas b`), when it is the
      * start of a statement of the dialect (`enviar mensaje {`), when nothing
      * follows it, or when it starts a statement (`var`, `si`, `funcion`...) and what follows is
-     * not a plain value (`si 1` is a property, `si (x)` is not).
+     * not a plain value (`si 1` is a property, `si (x)` is not). A block is not a plain value after
+     * a statement whose syntax goes on with one (`SubParserClass.opensBlock`: `intentar { ... }` is code,
+     * `intentar 1` a property).
      * @private
      */
     private looksLikeProperty (): boolean {
@@ -222,6 +224,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         const touching = next.location.line === word.end.line && next.location.column === word.end.column;
         if (touching && (next.type === TokenType.L_PAREN || next.type === TokenType.L_SQUARE)) return false;
 
+        if (next.type === TokenType.L_BRACE && this.opensBlock(word.type)) return false;
         if (this.startsStatement(word.type)) return this.isPlainValue(next.type);
 
         return true;
@@ -248,6 +251,17 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      */
     private startsStatement (type: string): boolean {
         return BDOParser.STATEMENTS_BY_CONTEXT.includes(type) || this.parent.getChordSubParserByToken(type as TokenTypeUnion<T>) !== undefined;
+    }
+
+    /**
+     * Whether a token of this type begins a statement whose syntax goes on with a block: the sub-parser
+     * it triggers says so (`SubParserClass.opensBlock`).
+     * @private
+     */
+    private opensBlock (type: string): boolean {
+        const subParser = this.parent.getChordSubParserByToken(type as TokenTypeUnion<T>);
+
+        return (subParser?.constructor as SubParserClass<T, N> | undefined)?.opensBlock === true;
     }
 
     /**

@@ -1,7 +1,8 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { isClassNode, isFunctionNode, isPropertyNode, isVariableNode } from "../../ast.guards";
-import { ASTNode, BaseNode, ClassNode, CompilerMetadata, FunctionNode, Location, LoopNode, SymbolKind, TokenType, VariableNode } from "../../model/types";
+import { ASTNode, BaseNode, ClassNode, CompilerMetadata, FunctionNode, Location, SymbolKind, VariableNode } from "../../model/types";
 import { DataType } from "../../model/DataType";
+import { DeclaredNames } from "../DeclaredNames";
 
 /**
  * Pass 2 of the Analyzer's binding model ("Variables"): walks the complete AST and registers
@@ -43,7 +44,6 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
 
         if (isClassNode(node)) this.bindClass(node);
         else if (isFunctionNode(node)) this.bindFunction(node);
-        else if (node.type === TokenType.BUCLE) this.bindLoopVariable(node as LoopNode<T, N>);
         else if (isVariableNode(node)) this.bindVariable(node);
         else if (isPropertyNode(node)) this.context.symbolTable.register(node.id, { name: node.id, kind: SymbolKind.Property, metadata: { isStatic: node.isStatic } }, node.location);
     }
@@ -70,12 +70,17 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
 
     /**
      * Enters the scope of a node that owns one, other than a class or a function (a loop, an event...),
-     * and registers the variables the dialect puts in it.
+     * and registers the names the node declares in it (the variable of a `para`, the error of a `capturar`:
+     * not seen outside the node) and the variables the dialect puts in it.
      * @private
      */
     private bindScopeOwner (node: ASTNode<T, N>): void {
         const table = this.context.symbolTable;
         table.enterScope(node);
+
+        DeclaredNames.of(node).filter(declared => declared.ownScope).forEach(({ name }) => {
+            this.declare(name, SymbolKind.Variable, node.location);
+        });
 
         this.scopeSymbols(node).forEach(({ name, dataType }) => {
             table.register(name, { name, kind: SymbolKind.Variable, dataType }, node.location);
@@ -118,14 +123,6 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
                 dataType: node.paramTypes?.[index]
             }, node.location);
         });
-    }
-
-    /**
-     * The variable of a `para` is a symbol of the scope of the loop, which is already entered.
-     * @private
-     */
-    private bindLoopVariable (node: LoopNode<T, N>): void {
-        this.declare(node.var, SymbolKind.Variable, node.location);
     }
 
     private exit (node: ASTNode<T, N>): void {

@@ -1,8 +1,9 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { ASTNode, AssignmentNode, BaseNode, ListNode, LoopNode, Symbol, TokenType, VariableNode } from "../../model/types";
+import { ASTNode, AssignmentNode, BaseNode, CatchNode, ListNode, LoopNode, Symbol, TokenType, VariableNode } from "../../model/types";
 import { isIdentificatorNode } from "../../ast.guards";
 import { AnyDataType, DataType, TupleDataType, VoidDataType } from "../../model/DataType";
 import { ReturnTypeInference } from "../ReturnTypeInference";
+import { ClassesEnum } from "../../corelib/corelib.data";
 
 /**
  * Pass 3 of the Analyzer's binding model ("Tipos"): resolves and validates each variable's
@@ -92,6 +93,11 @@ export class ResolveVariableTypesRule<T extends string, N extends BaseNode<T>> e
             return;
         }
 
+        if (node.type === TokenType.CAPTURA) {
+            this.declareCaughtError(node as CatchNode<T, N>);
+            return;
+        }
+
         if (node.type !== TokenType.VARIABLE) return;
 
         const variableNode = node as VariableNode<T, N>;
@@ -126,6 +132,16 @@ export class ResolveVariableTypesRule<T extends string, N extends BaseNode<T>> e
      */
     private declareLoopVariable (loop: LoopNode<T, N>): void {
         this.declareUnannotated(loop.var, () => this.inferrer.inferLoopVariable(loop));
+    }
+
+    /**
+     * Types the name of the error of a `capturar` as the `Error` of the core library, even though JavaScript
+     * can throw any value (see `errorClass`). Like any variable without an annotation, a reassignment of
+     * another type degrades it to `cualquiera`.
+     * @private
+     */
+    private declareCaughtError (handler: CatchNode<T, N>): void {
+        if (handler.param !== undefined) this.declareUnannotated(handler.param, () => this.context.coreLib.resolveClassType(ClassesEnum.Error));
     }
 
     /**

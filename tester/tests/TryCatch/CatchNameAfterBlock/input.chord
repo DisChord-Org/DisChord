@@ -1,0 +1,7 @@
+intentar {
+    consola.imprimir(1)
+} capturar error {
+    consola.imprimir(error.mensaje)
+}
+
+consola.imprimir(error.mensaje)

@@ -1,0 +1,5 @@
+intentar {
+    consola.imprimir(1)
+}
+
+consola.imprimir(2)

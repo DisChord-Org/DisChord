@@ -158,4 +158,10 @@ export interface SubParserClass<T extends string, N extends BaseNode<T>> {
      * Collection of reserved keywords this specific sub-parser registers
      */
     keywords: TokenTypeUnion<T | string>[];
+
+    /**
+     * Whether the syntax of the statement its trigger starts goes on with a block (`intentar { ... }`), so a
+     * `{` after the trigger is not the value of a property of a block (see `BDOParser`). Omitted means `false`.
+     */
+    opensBlock?: boolean;
 }

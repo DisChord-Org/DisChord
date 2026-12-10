@@ -17,5 +17,6 @@ export enum ClassesEnum {
     Aleatorio = 'Aleatorio',
     Archivo = 'Archivo',
     Directorio = 'Directorio',
-    Ruta = 'Ruta'
+    Ruta = 'Ruta',
+    Error = 'Error'
 }

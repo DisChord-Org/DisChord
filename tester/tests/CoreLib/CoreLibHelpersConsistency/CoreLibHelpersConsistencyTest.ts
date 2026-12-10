@@ -1,10 +1,11 @@
 import { Test } from "../../../Test";
 import { corelib } from "../../../../src/dischord/corelib/corelib.data";
 import { runtimeHelperNames } from "../../../../src/chord/corelib/runtimeHelpers";
+import { CoreLibClass } from "../../../../src/chord/corelib/corelib.types";
 
 /**
  * @class CoreLibHelpersConsistencyTest
- * @description Validates that every instance property, and every instance method name the core library maps to different JavaScript members in different classes has a runtime helper (`chord<Name>`) to pick between them when the receiver's class isn't known. Without it the call would silently go to the first class by name.
+ * @description Validates that every instance property, and every instance method name the core library maps to different JavaScript members in different classes has a runtime helper (`chord<Name>`) to pick between them when the receiver's class isn't known. Without it the call would silently go to the first class by name. A class whose members are found only on a value typed as it (`CoreLibClass.typedOnly`) is never searched by name, so it needs none.
  */
 export class CoreLibHelpersConsistencyTest extends Test {
     /**
@@ -23,8 +24,9 @@ export class CoreLibHelpersConsistencyTest extends Test {
      */
     protected override async run (): Promise<void> {
         const transpilesByName = new Map<string, Set<string>>();
+        const searchedByName = Object.values<CoreLibClass>(corelib.classes).filter(entry => !entry.typedOnly);
 
-        Object.values(corelib.classes).forEach(entry => {
+        searchedByName.forEach(entry => {
             Object.entries(entry.methods).forEach(([ name, member ]) => {
                 if (member.static || member.runtime) return;
 
@@ -39,7 +41,7 @@ export class CoreLibHelpersConsistencyTest extends Test {
             .map(([ name ]) => `${name} -> chord${name.charAt(0).toUpperCase()}${name.slice(1)}`)
             .filter(entry => !runtimeHelperNames.has(entry.split(' -> ')[1]));
 
-        const missingProperties = Object.values(corelib.classes)
+        const missingProperties = searchedByName
             .flatMap(entry => Object.entries(entry.properties ?? {}).filter(([ , member ]) => !member.static && !member.runtime).map(([ name ]) => name))
             .map(name => `chord${name.charAt(0).toUpperCase()}${name.slice(1)}`)
             .filter(helper => !runtimeHelperNames.has(helper));

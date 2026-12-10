@@ -42,13 +42,14 @@ export class CoreLibUtils<C extends string = string> extends CoreLibClasses<C> {
     /**
      * Every class's non-static member called `access.property`, in declaration order. Unlike
      * {@link resolveInstance} it doesn't keep only the first one, so a caller that needs to know
-     * whether the name is ambiguous across classes can tell.
+     * whether the name is ambiguous across classes can tell. A class whose members are found only by
+     * the type of the receiver (`CoreLibClass.typedOnly`) is not searched.
      * @param {AccessNode<T, N>} access - The access node.
      * @returns {ResolvedMember[]} The matches, empty if no class has it as an instance member.
      */
     resolveInstanceMembers<T extends string, N extends BaseNode<T>> (access: AccessNode<T, N>): ResolvedMember[] {
         return this.classNames()
-            .map(key => this.findRewritable(key, access.property))
+            .map(key => this.corelib.classes[key].typedOnly ? undefined : this.findRewritable(key, access.property))
             .filter((found): found is ResolvedMember => found !== undefined && !found.member.static);
     }
 

@@ -1,0 +1,11 @@
+var error es "ninguno"
+var texto es "{"
+
+intentar {
+    consola.imprimir(JSON.leer(texto))
+} capturar error {
+    consola.imprimir(error.nombre mas ": " mas error.mensaje)
+    consola.imprimir(error.pila)
+}
+
+consola.imprimir(error)

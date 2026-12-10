@@ -20,6 +20,38 @@ export interface ConditionNode<T extends string, N extends BaseNode<T>> extends 
 }
 
 /**
+ * Syntax node representing an `intentar { ... } capturar error { ... }`: runs its body and, if
+ * something in it throws (or an awaited call in it rejects), runs the block of its `capturar`.
+ * @interface TryNode
+ * @extends BaseNode<T>
+ * @template {string} T - Token extensions vector.
+ * @template {BaseNode<T>} N - Node extensions vector.
+ */
+export interface TryNode<T extends string, N extends BaseNode<T>> extends BaseNode<T> {
+    type: typeof TokenType.INTENTO;
+    /** The statements that are tried. They share the scope of the body that holds them, like a branch of a `si` */
+    body: ASTNode<T, N>[];
+    /** What runs when the body throws */
+    handler: CatchNode<T, N>;
+}
+
+/**
+ * Syntax node representing the `capturar` of an `intentar`: a node of its own, so it owns the scope
+ * its error name lives in, which neither the tried body nor what follows the `intentar` can see.
+ * @interface CatchNode
+ * @extends BaseNode<T>
+ * @template {string} T - Token extensions vector.
+ * @template {BaseNode<T>} N - Node extensions vector.
+ */
+export interface CatchNode<T extends string, N extends BaseNode<T>> extends BaseNode<T> {
+    type: typeof TokenType.CAPTURA;
+    /** The name the thrown error is bound to inside the block, if one was written */
+    param?: string;
+    /** The statements run when the tried body throws */
+    body: ASTNode<T, N>[];
+}
+
+/**
  * Syntax node representing short-circuit termination directives in active looping frames.
  * @interface ExitLoopNode
  * @extends BaseNode<T>

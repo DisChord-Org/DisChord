@@ -1,6 +1,6 @@
 import type { BaseNode } from "./base";
 import type { ClassNode, FunctionNode, LoopNode, PropertyNode, VariableNode } from "./declarations";
-import type { ConditionNode, ExitLoopNode, PassLoopNode, ReturnNode, ExportNode, ImportNode, AssignmentNode, JSNode, BlockNode, EOF, SOF, ODBNode } from "./statements";
+import type { ConditionNode, TryNode, CatchNode, ExitLoopNode, PassLoopNode, ReturnNode, ExportNode, ImportNode, AssignmentNode, JSNode, BlockNode, EOF, SOF, ODBNode } from "./statements";
 import type { BinaryExpressionNode, LiteralNode, NewNode, NoUnaryNode, UnaryNode, ListNode, ExpressionNode, IdentificatorNode, AccessNode, AccessNodeByIndex, CallNode, SuperNode, ThisNode } from "./expressions";
 
 /**
@@ -14,6 +14,8 @@ export type ASTNode<T extends string, N extends BaseNode<T>> =
     | LiteralNode<T>
     | BinaryExpressionNode<T, N>
     | ConditionNode<T, N>
+    | TryNode<T, N>
+    | CatchNode<T, N>
     | VariableNode<T, N>
     | PropertyNode<T, N>
     | LoopNode<T, N>

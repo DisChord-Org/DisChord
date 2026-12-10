@@ -107,6 +107,8 @@ export const TokenType = {
     JS: 'js',
     Super: 'super',
     Esta: 'esta',
+    Intentar: 'intentar',
+    Capturar: 'capturar',
 
     // Reserved keywords as primitive literal types
     Verdadero: 'verdadero',
@@ -166,6 +168,8 @@ export const TokenType = {
         (Virtual structures created by the Parser)
     */
     BUCLE: 'Bucle',
+    INTENTO: 'Intento',
+    CAPTURA: 'Captura',
     PROPIEDAD: 'Propiedad',
     VARIABLE: 'Variable',
     CONDICION: 'Condicion',

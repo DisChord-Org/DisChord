@@ -1,0 +1,9 @@
+var fallo es nuevo Error("algo salió mal")
+consola.imprimir(fallo.mensaje, fallo.nombre)
+
+funcion describir(persona) {
+    devolver persona.nombre mas ": " mas persona.mensaje
+}
+
+consola.imprimir(describir({ nombre "Ana"
+    mensaje "hola" }))

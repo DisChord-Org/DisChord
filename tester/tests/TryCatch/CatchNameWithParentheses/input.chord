@@ -1,0 +1,5 @@
+intentar {
+    consola.imprimir(1)
+} capturar (error) {
+    consola.imprimir(2)
+}

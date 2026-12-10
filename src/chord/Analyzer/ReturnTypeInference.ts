@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, ConditionNode, FunctionNode, ReturnNode, TokenType } from "../model/types";
+import { ASTNode, BaseNode, ConditionNode, FunctionNode, ReturnNode, TokenType, TryNode } from "../model/types";
 import { isFunctionNode } from "../ast.guards";
 import { DataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../model/DataType";
 import { CompilationContext } from "../model/CompilationContext";
@@ -95,15 +95,21 @@ export class ReturnTypeInference<T extends string, N extends BaseNode<T>> {
     }
 
     /**
-     * Whether every path through some statements ends in a `devolver`: one of them is a `devolver`, or a
-     * `si` with an `sino` where every branch does. A loop may not run at all, so it never counts, and a
-     * function declared inside is another function.
+     * Whether every path through some statements ends in a `devolver`: one of them is a `devolver`, a
+     * `si` with an `sino` where every branch does, or an `intentar` whose body and `capturar` both do. A
+     * loop may not run at all, so it never counts, and a function declared inside is another function.
      * @param {ASTNode<T, N>[]} statements - The statements of a body or a branch.
      * @private
      */
     private alwaysReturns (statements: ASTNode<T, N>[]): boolean {
         return statements.some(statement => {
             if (statement.type === TokenType.Devolver) return true;
+
+            if (statement.type === TokenType.INTENTO) {
+                const { body, handler } = statement as TryNode<T, N>;
+                return this.alwaysReturns(body) && this.alwaysReturns(handler.body);
+            }
+
             if (statement.type !== TokenType.CONDICION) return false;
 
             const { consequent, alternate } = statement as ConditionNode<T, N>;

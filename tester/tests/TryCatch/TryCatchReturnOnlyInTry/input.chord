@@ -1,0 +1,10 @@
+funcion medir(texto tipo texto) {
+    intentar {
+        devolver texto.longitud
+    } capturar {
+        consola.imprimir("no se pudo medir")
+    }
+}
+
+var n tipo numero es medir("doce")
+consola.imprimir(n)

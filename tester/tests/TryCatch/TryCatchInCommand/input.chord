@@ -1,0 +1,26 @@
+nuevo comando banear {
+    descripcion "banea a un usuario"
+
+    opciones {
+        objetivo {
+            tipo "usuario"
+            descripcion "a quien"
+            requerido verdadero
+        }
+    }
+
+    intentar {
+        banear miembro {
+            usuario objetivo
+            razon "Spam"
+        }
+
+        enviar mensaje {
+            contenido "Hecho"
+        }
+    } capturar err {
+        enviar mensaje {
+            contenido "No pude banearlo: " mas err.mensaje
+        }
+    }
+}

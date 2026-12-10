@@ -1,0 +1,6 @@
+intentar {
+    consola.imprimir(1)
+} capturar error {
+    var error es 2
+    consola.imprimir(error)
+}

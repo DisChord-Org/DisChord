@@ -12,7 +12,7 @@ export class ReturnParser<T extends string, N extends BaseNode<T>> extends SubPa
     static keywords: TokenTypeUnion<string>[] = [ TokenType.Devolver ];
 
     /** What can follow `devolver` when it returns nothing. */
-    private static readonly END_OF_STATEMENT: readonly string[] = [ TokenType.R_BRACE, TokenType.Sino, TokenType.Ademas, TokenType.EOF ];
+    private static readonly END_OF_STATEMENT: readonly string[] = [ TokenType.R_BRACE, TokenType.Sino, TokenType.Ademas, TokenType.Capturar, TokenType.EOF ];
 
     public parse(): ReturnNode<T, N> {
         const keyword = this.consume(TokenType.Devolver);

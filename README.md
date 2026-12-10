@@ -147,6 +147,33 @@ Besides the types, the compiler rejects before generating code:
 - A command or an event inside `src/` but outside `src/comandos/` or `src/eventos/` (Seyfert would not load it), a text or a block comment that is
   never closed, a block whose closing `}` is missing at the end of the file, and the JavaScript reserved words used as names.
 
+### Error handling
+
+`intentar { ... } capturar error { ... }` runs the first block and, if something in it fails, the second one. It is a
+`try`/`catch`: the calls the compiler awaits on its own (an `@asincrono` function, a Discord action, `enviar mensaje`) are
+awaited inside it, so a failed one is caught too.
+
+```js
+@asincrono
+funcion cargarDatos(url) {
+    intentar {
+        devolver obtener(url).datos
+    } capturar error {
+        consola.imprimir("No se pudo cargar: " mas error.mensaje)
+    }
+}
+```
+
+- `capturar` is required after `intentar`, and there is no `finalmente`.
+- The name after `capturar` goes without parentheses and can be left out (`capturar { ... }`). It only exists inside the
+  `capturar` block, may hide a name of the enclosing code (like the variable of a `para`), and cannot be a name the
+  command or event already defines (`contexto`, `mensaje`...).
+- It is an `Error`: `error.mensaje`, `error.nombre` and `error.pila` (`message`, `name`, `stack`). JavaScript can throw
+  anything, not only an error; for a value thrown that is not one, those members are `indefinido`. Those names are only
+  translated on a value the compiler knows is an `Error` (the name of a `capturar`, `nuevo Error("...")`, or `tipo Error`):
+  passed to a parameter without a type, `e.mensaje` stays `mensaje`.
+- `devolver` works in both blocks; a function returns on every path when both blocks do.
+
 ---
 
 ## Safety

@@ -1,0 +1,7 @@
+nuevo comando prueba {
+    intentar {
+        consola.imprimir(1)
+    } capturar contexto {
+        consola.imprimir(2)
+    }
+}

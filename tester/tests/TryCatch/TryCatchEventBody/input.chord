@@ -1,0 +1,7 @@
+nuevo evento encendido {
+    intentar {
+        consola.imprimir("Conectado como " mas usuario.nombre)
+    } capturar {
+        consola.imprimir("no se pudo")
+    }
+}

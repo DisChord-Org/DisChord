@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, ClassNode, FunctionNode, ImportNode, LoopNode, TokenType, VariableNode } from "../model/types";
+import { ASTNode, BaseNode, CatchNode, ClassNode, FunctionNode, ImportNode, LoopNode, TokenType, VariableNode } from "../model/types";
 import { SharedModuleImporter } from "./SharedModuleImporter";
 
 /**
@@ -6,13 +6,15 @@ import { SharedModuleImporter } from "./SharedModuleImporter";
  * @property {string} name - The name.
  * @property {string} description - What it declares, to say in a message ("la variable").
  * @property {boolean} isParameter - Whether it is a parameter of a function.
- * @property {boolean} isFileLevel - Whether it lives in the scope of the file when the node does (everything but a parameter and the variable of a loop).
+ * @property {boolean} isFileLevel - Whether it lives in the scope of the file when the node does (everything but a parameter, the variable of a loop and the error of a `capturar`).
+ * @property {boolean} ownScope - Whether it lives in the scope the node itself owns (the variable of a loop and the error of a `capturar`).
  */
 export interface DeclaredName {
     name: string;
     description: string;
     isParameter: boolean;
     isFileLevel: boolean;
+    ownScope: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ export class DeclaredNames {
      * @returns {DeclaredName[]} The names it declares; none if it declares none.
      */
     public static of<T extends string, N extends BaseNode<T>> (node: ASTNode<T, N>): DeclaredName[] {
-        const named = (name: string, description: string, isFileLevel = true): DeclaredName => ({ name, description, isParameter: false, isFileLevel });
+        const named = (name: string, description: string, isFileLevel = true, ownScope = false): DeclaredName => ({ name, description, isParameter: false, isFileLevel, ownScope });
 
         switch (node.type) {
             case TokenType.Clase:
@@ -37,14 +39,19 @@ export class DeclaredNames {
                 const fn = node as FunctionNode<T, N>;
                 const own = !fn.metadata.isMethod && !fn.metadata.isConstructor ? [ named(fn.id, 'la función') ] : [];
 
-                return [ ...own, ...fn.params.map(param => ({ name: param, description: 'el parámetro', isParameter: true, isFileLevel: false })) ];
+                return [ ...own, ...fn.params.map(param => ({ name: param, description: 'el parámetro', isParameter: true, isFileLevel: false, ownScope: false })) ];
             }
 
             case TokenType.VARIABLE:
                 return [ named((node as VariableNode<T, N>).id, 'la variable') ];
 
             case TokenType.BUCLE:
-                return [ named((node as LoopNode<T, N>).var, 'la variable del bucle', false) ];
+                return [ named((node as LoopNode<T, N>).var, 'la variable del bucle', false, true) ];
+
+            case TokenType.CAPTURA: {
+                const param = (node as CatchNode<T, N>).param;
+                return param === undefined ? [] : [ named(param, 'el error capturado', false, true) ];
+            }
 
             case TokenType.Importar:
                 return SharedModuleImporter.isSynthetic(node) ? [] : (node as ImportNode<T>).identificators.map(name => named(name, 'el nombre importado'));

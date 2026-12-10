@@ -70,6 +70,13 @@ export interface CoreLibClass {
      * Omitted leaves the class open: its values hold members the table can't know (the fields of a `bdo`).
      */
     readonly native?: string;
+    /**
+     * Whether its members are found only on a value typed as the class. On a receiver of unknown type (no type,
+     * `cualquiera`) the members of the other classes are looked up by name, but not these: their names are common
+     * names of fields (`mensaje`, `pila`), and a field of the user's called like one (`p.mensaje` on a parameter
+     * without a type) must stay as written. Omitted means `false`.
+     */
+    readonly typedOnly?: boolean;
     readonly methods: Readonly<Record<string, CoreLibMember>>;
     readonly properties?: Readonly<Record<string, CoreLibMember>>;
 }

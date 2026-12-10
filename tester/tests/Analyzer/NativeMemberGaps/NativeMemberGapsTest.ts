@@ -41,7 +41,8 @@ export class NativeMemberGapsTest extends Test {
             'toDateString', 'toTimeString', 'toUTCString', 'toGMTString', 'getUTCDate', 'setUTCDate', 'getUTCDay', 'getUTCFullYear', 'setUTCFullYear',
             'getUTCHours', 'setUTCHours', 'getUTCMilliseconds', 'setUTCMilliseconds', 'getUTCMinutes', 'setUTCMinutes', 'getUTCMonth', 'setUTCMonth',
             'getUTCSeconds', 'setUTCSeconds', 'valueOf', 'getYear', 'setYear', 'toJSON'
-        ]
+        ],
+        Error: [ 'toString' ]
     };
 
     /** The members without a name in the language that Node 22 has and Node 18 does not, by class. */

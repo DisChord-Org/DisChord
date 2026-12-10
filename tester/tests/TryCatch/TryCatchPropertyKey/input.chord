@@ -1,0 +1,2 @@
+var opciones es { intentar 3 }
+consola.imprimir(opciones.intentar)

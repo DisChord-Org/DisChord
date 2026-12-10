@@ -9,12 +9,13 @@ export interface ScopeOwnerOptions {
 }
 
 /**
- * Which AST node types own a scope for their body. Chord's own are classes, functions and loops (the
- * variable of a `para` lives in its scope); a dialect adds its own through {@link register}.
+ * Which AST node types own a scope for their body. Chord's own are classes, functions, loops (the
+ * variable of a `para` lives in its scope) and the `capturar` of an `intentar` (so does the name of its
+ * error); a dialect adds its own through {@link register}.
  *
  * A registered type is a scope owner; `callable` marks the ones that are a body running by itself
  * (a function, a class, or a dialect's own handler) as opposed to only scoping a block of the body that
- * holds them (a loop), which decides nothing about `await`; `asyncBody` marks the ones whose body always
+ * holds them (a loop, a `capturar`), which decides nothing about `await`; `asyncBody` marks the ones whose body always
  * runs in an async context (a function is async only if marked, so it is not listed here).
  */
 export class ScopeOwnerRegistry {
@@ -25,6 +26,7 @@ export class ScopeOwnerRegistry {
 
     constructor () {
         this.register(TokenType.BUCLE, { callable: false });
+        this.register(TokenType.CAPTURA, { callable: false });
     }
 
     /**
