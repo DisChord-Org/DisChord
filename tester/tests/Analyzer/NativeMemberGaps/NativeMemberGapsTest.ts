@@ -35,7 +35,7 @@ export class NativeMemberGapsTest extends Test {
         Numero: [ 'valueOf' ],
         Mapa: [],
         Conjunto: [],
-        Promesa: [],
+        Promesa: [ 'then', 'catch', 'finally' ],
         Expresion: [ 'dotAll', 'flags', 'global', 'hasIndices', 'ignoreCase', 'multiline', 'source', 'sticky', 'unicode', 'compile', 'toString' ],
         Fecha: [
             'toDateString', 'toTimeString', 'toUTCString', 'toGMTString', 'getUTCDate', 'setUTCDate', 'getUTCDay', 'getUTCFullYear', 'setUTCFullYear',
