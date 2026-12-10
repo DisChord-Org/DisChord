@@ -1,5 +1,3 @@
-import { DisChordError } from "../../../../errors/DisChordError";
-import { ErrorLevel } from "../../../../errors/types";
 import { EmbedColors } from "../../../tables/mappings";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
@@ -62,7 +60,7 @@ export default class EmbedVisitor extends SubGenerator<DisChordNodeType, DisChor
      * Entry point for embed code generation.
      * Maps the BDO (Object Data Block) properties to their corresponding Embed builder methods.
      * @param node The AST node (must be of type 'BDO') containing embed definitions.
-     * @throws Error if the node is not a BDO.
+     * @throws {DisChordError} See `VisitorHelpers.assertBDO`.
      * @returns A string representing the instantiation and configuration of a new Embed.
      */
     visit (node: DisChordASTNode): string {
@@ -82,15 +80,11 @@ export default class EmbedVisitor extends SubGenerator<DisChordNodeType, DisChor
      * by hand since their output shape — a nested `setAuthor` call, a list of objects — doesn't
      * reduce to a single value the way the others do).
      * @param node The AST node (must be of type 'BDO') containing embed definitions.
-     * @throws Error if the node is not a BDO.
+     * @throws {DisChordError} See `VisitorHelpers.assertBDO`.
      * @returns The `.setX(...)` method chain, without the `new Embed()` prefix.
      */
     private buildChain (node: DisChordASTNode): string {
-        if (node.type !== TokenType.BDO) throw new DisChordError({
-            phase: ErrorLevel.Compiler,
-            message: `Se esperaba un BDO, se recibió '${node.type}'`,
-            location: node.location
-        });
+        VisitorHelpers.assertBDO(node);
 
         const resolver = VisitorHelpers.resolverFor(this.parent);
         const fields = resolver.resolve(node, EmbedSchema);

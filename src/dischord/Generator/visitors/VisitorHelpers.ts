@@ -1,12 +1,29 @@
 import { BDOResolver } from "../../../chord/Generator/BDOResolver";
 import { Generator } from "../../../chord/Generator/Generator";
-import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
+import { TokenType } from "../../../chord/model/types";
+import { DisChordError } from "../../../errors/DisChordError";
+import { ErrorLevel } from "../../../errors/types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode } from "../../types";
 
 /**
- * What the DisChord visitors share when they translate a node: resolving a BDO against a schema and
- * rendering the statements of a body.
+ * What the DisChord visitors share when they translate a node: checking that it is a BDO, resolving
+ * a BDO against a schema and rendering the statements of a body.
  */
 export class VisitorHelpers {
+    /**
+     * Asserts that the node a component visitor was handed is a BDO. An internal consistency check:
+     * every caller already confirmed it, so a malformed `.chord` file never reaches it.
+     * @param node - The node to translate.
+     * @throws {DisChordError} If it is not a BDO.
+     */
+    public static assertBDO (node: DisChordASTNode): asserts node is DisChordODBNode {
+        if (node.type !== TokenType.BDO) throw new DisChordError({
+            phase: ErrorLevel.Compiler,
+            message: `Se esperaba un BDO, se recibió '${node.type}'`,
+            location: node.location
+        });
+    }
+
     /**
      * A `BDOResolver` bound to how `generator` visits an expression: the one every DisChord visitor
      * that resolves a BDO against a schema builds.

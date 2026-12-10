@@ -1,9 +1,7 @@
-import { DisChordError } from "../../../../errors/DisChordError";
-import { ErrorLevel } from "../../../../errors/types";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
 import { VisitorHelpers } from "../VisitorHelpers";
-import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
+import { TokenTypeUnion } from "../../../../chord/model/types";
 import { BDOVisitor } from "../../../../chord/Generator/visitors/expressions/BDOVisitor";
 import ActionRowVisitor from "./ActionRowVisitor";
 import { ButtonSchema } from "../../../tables/schemas";
@@ -47,17 +45,11 @@ export default class ButtonVisitor extends SubGenerator<DisChordNodeType, DisCho
      * `id`/`etiqueta`/`estilo` are resolved straight from {@link ButtonSchema} — the same schema
      * the Analyzer's `ValidateButtonsRule` already validated this BDO against.
      * @param node The ODBNode containing button definitions.
-     * @throws {DisChordError} If the node is not a BDO (an internal consistency assertion — every
-     * caller of `visit` already confirmed this itself, so a malformed `.chord` file can never
-     * reach this check).
+     * @throws {DisChordError} See `VisitorHelpers.assertBDO`.
      * @returns A string representing the instantiation and configuration of a new Button.
      */
     visit (node: DisChordASTNode): string {
-        if (node.type !== TokenType.BDO) throw new DisChordError({
-            phase: ErrorLevel.Compiler,
-            message: `Se esperaba un BDO, se recibió '${node.type}'`,
-            location: node.location
-        });
+        VisitorHelpers.assertBDO(node);
 
         const resolver = VisitorHelpers.resolverFor(this.parent);
         const button = resolver.resolve(node, ButtonSchema);

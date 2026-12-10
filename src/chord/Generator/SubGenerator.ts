@@ -44,6 +44,25 @@ export abstract class SubGenerator<T extends string, N extends BaseNode<T>> {
     }
 
     /**
+     * Renders with the `SymbolTable` scope the analyzer bound to `node` reopened, so lookups see the
+     * names declared in it (a function's locals, a class's members, a command's options...).
+     * @param node - The node that owns the scope.
+     * @param render - Renders what has to be translated inside the scope.
+     * @returns {R} What `render` answers.
+     * @protected
+     */
+    protected withinScope<R>(node: object, render: () => R): R {
+        const symbolTable = this.parent.context.symbolTable;
+
+        symbolTable.enterScope(node);
+        try {
+            return render();
+        } finally {
+            symbolTable.exitScope();
+        }
+    }
+
+    /**
      * Wraps generated code in parens when it starts with `await`, so a member or index can be taken
      * from the awaited value instead of from the promise.
      * @param code - The generated receiver.

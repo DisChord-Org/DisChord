@@ -25,18 +25,11 @@ export class FunctionVisitor<T extends string, N extends BaseNode<T>> extends Su
     public visit(node: FunctionNode<T, N>): string {
         const params = node.params.join(', ');
         
-        // reopening the scope the analyzer bound to this node lets lookups see the function's locals.
-        this.parent.context.symbolTable.enterScope(node);
-
-        const body = this.renderBlock(node.body);
-
-        this.parent.context.symbolTable.exitScope();
+        const body = this.withinScope(node, () => this.renderBlock(node.body));
 
         const asyncPrefix = node.metadata.isAsync ? 'async ' : '';
 
-        if (node.metadata.isConstructor) {
-            return `constructor(${params}) {\n${body}\n  }`;
-        }
+        if (node.metadata.isConstructor) return `constructor(${params}) {\n${body}\n  }`;
 
         if (node.metadata.isMethod) {
             const isStatic = node.metadata.isStatic ? 'static ' : '';

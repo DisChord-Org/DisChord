@@ -26,9 +26,11 @@ export default class CommandVisitor extends SubGenerator<DisChordNodeType, DisCh
      * @returns The generated code for the command definition.
      */
     visit (node: CommandNode): string {
-        // reopening the scope the analyzer bound to this command
-        this.parent.context.symbolTable.enterScope(node);
+        return this.withinScope(node, () => this.renderCommand(node));
+    }
 
+    /** The body of `visit`, run with the scope of the command entered. */
+    private renderCommand (node: CommandNode): string {
         // generating command flags & body
         const commandName = node.value;
         const commandFlags = this.generateCommandFlags(node);
@@ -65,8 +67,6 @@ export default class CommandVisitor extends SubGenerator<DisChordNodeType, DisCh
                 }
             }
         `;
-
-        this.parent.context.symbolTable.exitScope();
 
         return commandBody;
     }

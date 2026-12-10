@@ -25,12 +25,7 @@ export default class EventVisitor extends SubGenerator<DisChordNodeType, DisChor
     visit (node: EventNode): string {
         const event = eventsMap[node.name];
 
-        // reopening the scope the analyzer bound to this event
-        this.parent.context.symbolTable.enterScope(node);
-
-        const body = VisitorHelpers.renderStatements(this.parent, node.body);
-
-        this.parent.context.symbolTable.exitScope();
+        const body = this.withinScope(node, () => VisitorHelpers.renderStatements(this.parent, node.body));
 
         const guard = event.guard ? `if (${event.guard}) return;` : '';
         const derived = Object.entries(event.derived ?? {}).map(([ name, expression ]) => `const ${name} = ${expression};`).join('\n');
