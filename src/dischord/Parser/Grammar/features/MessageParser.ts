@@ -1,9 +1,6 @@
-import { DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, MessageNode } from "../../../types";
-import { ODBMode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
+import { DisChordNode, DisChordNodeType, DisChordTokenType, MessageNode } from "../../../types";
+import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
-import { ChordError } from "../../../../errors/ChordError";
-import { ErrorLevel } from "../../../../errors/types";
 
 /**
  * The Message Parser.
@@ -36,15 +33,11 @@ export default class MessageParser extends SubParser<DisChordNodeType, DisChordN
 
         const word = this.peek();
 
-        if (word.type !== TokenType.IDENTIFICADOR || word.value.toLowerCase() !== 'mensaje') throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: `Después de 'enviar' se esperaba 'mensaje'. (En su lugar se encontró '${word.value}')`,
-            location: word.location
-        });
+        if (word.type !== TokenType.IDENTIFICADOR || word.value.toLowerCase() !== 'mensaje') this.fail(`Después de 'enviar' se esperaba 'mensaje'. (En su lugar se encontró '${word.value}')`, word);
 
         this.consume(TokenType.IDENTIFICADOR);
 
-        const object = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const object = this.parseBDO();
 
         return this.createNode<MessageNode>({
             type: DisChordTokenType.CREAR_MENSAJE,

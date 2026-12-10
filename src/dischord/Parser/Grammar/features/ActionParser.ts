@@ -1,7 +1,6 @@
-import { ActionNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
-import { ODBMode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
+import { ActionNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
+import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 import { Parser } from "../../../../chord/Parser/Parser";
 import { DiscordActions } from "../../../tables/actions";
 
@@ -41,7 +40,7 @@ export default class ActionParser extends SubParser<DisChordNodeType, DisChordNo
         const verb = this.consume(TokenType.IDENTIFICADOR);
         const objectWord = this.consume(TokenType.IDENTIFICADOR);
 
-        const object = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const object = this.parseBDO();
 
         return this.createNode<ActionNode>({
             type: DisChordTokenType.ACCION,

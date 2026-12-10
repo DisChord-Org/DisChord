@@ -2,8 +2,6 @@ import { BaseNode, PrimitiveType, PrimitiveTypeName, TokenType } from "../../../
 import { AnyDataType, ArrayDataType, DataType, PrimitiveDataType, TupleDataType, UnionDataType, UserClassDataType, VoidDataType } from "../../../model/DataType";
 
 import { Parser } from "../../Parser";
-import { ChordError } from "../../../../errors/ChordError";
-import { ErrorLevel } from "../../../../errors/types";
 
 /**
  * Parses a `tipo <anotación>` clause: a primitive (`texto`), a core library class (`Mapa`, `Lista`),
@@ -100,11 +98,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
     private parseTupleElements (): DataType[] {
         this.stream.consume(TokenType.L_SQUARE);
 
-        if (this.stream.peek().type === TokenType.R_SQUARE) throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: `Una tupla necesita al menos un tipo: 'tipo [<tipo>, ...]'`,
-            location: this.stream.peek().location
-        });
+        if (this.stream.peek().type === TokenType.R_SQUARE) this.parser.fail(`Una tupla necesita al menos un tipo: 'tipo [<tipo>, ...]'`, this.stream.peek());
 
         const elements: DataType[] = [ this.parseUnion(false) ];
         while (this.stream.match(TokenType.COMA)) elements.push(this.parseUnion(false));
@@ -132,11 +126,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
         const union = UnionDataType.ofTypes(members);
         if (inGroup || !this.peekArraySuffix()) return union;
 
-        if (members.length > 1) throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: `Una unión de tipos usada como array debe ir entre paréntesis: (${union.format()})[]`,
-            location: this.stream.peek().location
-        });
+        if (members.length > 1) this.parser.fail(`Una unión de tipos usada como array debe ir entre paréntesis: (${union.format()})[]`, this.stream.peek());
 
         const array = this.consumeArraySuffixes(union);
 
@@ -145,11 +135,7 @@ export class TypeAnnotationParser<T extends string, N extends BaseNode<T>> {
             const rest: DataType[] = [];
             while (this.stream.match(TokenType.PIPE)) rest.push(this.parseMember(false));
 
-            throw new ChordError({
-                phase: ErrorLevel.Parser,
-                message: `Un tipo con '[]' dentro de una unión debe ir entre paréntesis: ${UnionDataType.ofTypes([ array, ...rest ]).format()}`,
-                location
-            });
+            this.parser.fail(`Un tipo con '[]' dentro de una unión debe ir entre paréntesis: ${UnionDataType.ofTypes([ array, ...rest ]).format()}`, location);
         }
 
         return array;

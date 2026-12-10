@@ -1,7 +1,5 @@
 import { SubParser } from "../../SubParser";
 import { BaseNode, TokenType, TokenTypeUnion } from "../../../model/types";
-import { ChordError } from "../../../../errors/ChordError";
-import { ErrorLevel } from "../../../../errors/types";
 
 /**
  * Rejects a `capturar` that starts a statement: the one that closes an `intentar` is parsed by
@@ -28,10 +26,6 @@ export class CatchParser<T extends string, N extends BaseNode<T>> extends SubPar
      * @throws {ChordError} Always.
      */
     public parse(): never {
-        throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: `'capturar' solo puede ir justo después del bloque de un 'intentar': intentar { ... } capturar error { ... }`,
-            location: this.peek().location
-        });
+        this.fail(`'capturar' solo puede ir justo después del bloque de un 'intentar': intentar { ... } capturar error { ... }`, this.peek());
     }
 }

@@ -1,7 +1,6 @@
 import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../../types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
 import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
-import { BlockParser } from "../../../../chord/Parser/Grammar/BlockParser";
 
 /**
  * The Event Parser.
@@ -28,7 +27,7 @@ export default class EventParser extends SubParser<DisChordNodeType, DisChordNod
 
         const eventName = this.declare(DisChordDeclarationKind.Event, this.consume(TokenType.IDENTIFICADOR));
 
-        const body = this.within(eventName, () => this.parent.get(BlockParser).parse().body);
+        const body = this.within(eventName, () => this.parseBlockBody());
     
         return this.createNode<EventNode>({
             type: DisChordTokenType.EVENTO,

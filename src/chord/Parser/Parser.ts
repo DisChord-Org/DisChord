@@ -1,7 +1,7 @@
 import { TokenStream } from "./TokenStream";
 import { ChordError } from "../../errors/ChordError";
 import { ErrorLevel } from "../../errors/types";
-import { ASTNode, Token, TokenType, BaseNode, Location, TokenTypeUnion } from "../model/types";
+import { ASTNode, Token, TokenType, BaseNode, Location, ODBMode, ODBNode, TokenTypeUnion } from "../model/types";
 
 import { CompilationContext } from "../model/CompilationContext";
 import { DeclarationLog } from "../model/DeclarationLog";
@@ -192,10 +192,18 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
     public requireTopLevel (construct: string): void {
         if (this.stream.cursor - this.topLevelStart <= 1) return;
 
+        this.fail(`'${construct}' solo puede declararse en el nivel superior del archivo, no dentro de una función, una clase u otro bloque`, this.stream.peek());
+    }
+
+    /**
+     * Reports a syntax error at a place in the source: a location, or the token or node it is about.
+     * @throws {ChordError} Always.
+     */
+    public fail (message: string, at: Location | { location: Location }): never {
         throw new ChordError({
             phase: ErrorLevel.Parser,
-            message: `'${construct}' solo puede declararse en el nivel superior del archivo, no dentro de una función, una clase u otro bloque`,
-            location: this.stream.peek().location
+            message,
+            location: 'location' in at ? at.location : at
         });
     }
 
@@ -280,5 +288,10 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      */
     public parseBlockBody (): ASTNode<T, N>[] {
         return this.get(BlockParser).parse().body;
+    }
+
+    /** Parses a `{ ... }` block of properties (a BDO) in the mode requested; a block with code is intelligent whatever it is. */
+    public parseBDO (mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
+        return this.get(BDOParser).parse(mode);
     }
 }

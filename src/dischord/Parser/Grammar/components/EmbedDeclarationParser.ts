@@ -1,7 +1,6 @@
-import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, EmbedDeclarationNode } from "../../../types";
-import { ODBMode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
+import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType, EmbedDeclarationNode } from "../../../types";
+import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 
 /**
  * The Embed Declaration Parser.
@@ -36,7 +35,7 @@ export default class EmbedDeclarationParser extends SubParser<DisChordNodeType, 
         // the word `embed`, already consumed by the dispatcher
         const start = this.peek('prev');
         const name = this.declare(DisChordDeclarationKind.Embed, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del embed"));
-        const body = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const body = this.parseBDO();
 
         return this.createNode<EmbedDeclarationNode>({
             type: DisChordTokenType.CREAR_EMBED,

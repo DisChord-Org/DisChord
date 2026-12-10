@@ -1,8 +1,7 @@
-import { CollectorNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
-import { ODBMode, TokenTypeUnion } from "../../../../chord/model/types";
+import { CollectorNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
+import { TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
 import { PrimaryParser } from "../../../../chord/Parser/Grammar/PrimaryParser/PrimaryParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 
 /**
  * The Collector Parser.
@@ -29,7 +28,7 @@ export default class CollectorParser extends SubParser<DisChordNodeType, DisChor
         this.consume(DisChordTokenType.Recolector);
 
         const variable = this.parent.get(PrimaryParser).parse();
-        const methods = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const methods = this.parseBDO();
 
         return this.createNode<CollectorNode>({
             type: DisChordTokenType.CREAR_RECOLECTOR,

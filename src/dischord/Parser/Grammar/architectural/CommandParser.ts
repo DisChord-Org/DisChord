@@ -1,7 +1,6 @@
-import { CommandNode, DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
+import { CommandNode, DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
 import { ODBMode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 
 /**
  * The Commands Parser.
@@ -28,7 +27,7 @@ export default class CommandParser extends SubParser<DisChordNodeType, DisChordN
         
         const commandName = this.declare(DisChordDeclarationKind.Command, this.consume(TokenType.IDENTIFICADOR));
 
-        const body = this.within(commandName, () => this.parent.get(BDOParser).setMode(ODBMode.Intelligent).parse() as DisChordODBNode);
+        const body = this.within(commandName, () => this.parseBDO(ODBMode.Intelligent));
 
         return this.createNode<CommandNode>({
             type: DisChordTokenType.CREAR_COMANDO,

@@ -1,7 +1,6 @@
-import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, ButtonDeclarationNode } from "../../../types";
-import { ODBMode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
+import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType, ButtonDeclarationNode } from "../../../types";
+import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 
 /**
  * The Button Declaration Parser.
@@ -36,7 +35,7 @@ export default class ButtonDeclarationParser extends SubParser<DisChordNodeType,
         // the word `boton`, already consumed by the dispatcher
         const start = this.peek('prev');
         const name = this.declare(DisChordDeclarationKind.Button, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del botón"));
-        const body = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const body = this.parseBDO();
 
         return this.createNode<ButtonDeclarationNode>({
             type: DisChordTokenType.CREAR_BOTON,

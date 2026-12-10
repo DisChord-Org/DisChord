@@ -2,9 +2,6 @@ import { SubParser } from "../../SubParser";
 import { ASTNode, BaseNode, ExpressionNode, IdentificatorNode, JSNode, ListNode, isLiteralToken, NewNode, ODBMode, SuperNode, ThisNode, TokenType, TokenTypeUnion } from "../../../model/types";
 import { ExpressionParser } from "../Expressions/ExpressionParser";
 import { AssignmentParser } from "../Expressions/AssignmentParser";
-import { ChordError } from "../../../../errors/ChordError";
-import { ErrorLevel } from "../../../../errors/types";
-import { BDOParser } from "../BDOParser";
 import { LiteralParser } from "../Expressions/LiteralParser";
 import { AccessParser } from "../Expressions/AccessParser";
 
@@ -34,13 +31,9 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
         if (token.type === TokenType.IDENTIFICADOR) return this.parseIdentifier();
         if (isLiteralToken(token.type)) return this.parent.get(LiteralParser).parse();
 
-        throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: token.type === TokenType.EOF
-                ? 'Token inesperado: el archivo termina donde se esperaba un valor (un número, un texto, un nombre...)'
-                : `Token inesperado: se esperaba un valor (un número, un texto, un nombre...) y se encontró '${token.value}'`,
-            location: token.location
-        });
+        this.fail(token.type === TokenType.EOF
+            ? 'Token inesperado: el archivo termina donde se esperaba un valor (un número, un texto, un nombre...)'
+            : `Token inesperado: se esperaba un valor (un número, un texto, un nombre...) y se encontró '${token.value}'`, token);
     }
 
     /** `nuevo`: a dialect's statement, the class shorthand, or an instantiation. */
@@ -75,9 +68,8 @@ export class PrimaryParser<T extends string, N extends BaseNode<T>> extends SubP
     /** `{ ... }`: an object, simple or intelligent when a `@BDOI` decorator precedes it. */
     private parseObject(): ASTNode<T, N> {
         const isIntelligent = this.parent.decorators.matchAndDelete('BDOI', true);
-        const parser: BDOParser<T, N> = this.parent.get(BDOParser) as BDOParser<T, N>;
 
-        return parser.setMode(isIntelligent ? ODBMode.Intelligent : ODBMode.Simple).parse();
+        return this.parseBDO(isIntelligent ? ODBMode.Intelligent : ODBMode.Simple);
     }
 
     /** `( expr )`; the parentheses an interpolated text is rewritten to are marked. */

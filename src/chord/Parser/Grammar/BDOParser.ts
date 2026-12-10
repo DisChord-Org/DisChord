@@ -1,5 +1,3 @@
-import { ChordError } from "../../../errors/ChordError";
-import { ErrorLevel } from "../../../errors/types";
 import { ASTNode, BaseNode, isBinaryOperator, isLiteralToken, ODBMode, ODBNode, Token, TokenType, TokenTypeUnion } from "../../model/types";
 import { SubParser, SubParserClass } from "../SubParser";
 import { ExpressionParser } from "./Expressions/ExpressionParser";
@@ -24,29 +22,11 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
     private static readonly STATEMENTS_BY_CONTEXT: readonly string[] = [ TokenType.Funcion, TokenType.Prop, TokenType.Decorador, TokenType.Nuevo ];
 
     /**
-     * Stores the mode for the next parsing operation. 
-     * Defaults to Simple but can be upgraded to Intelligent via decorators.
+     * Entry point for the SubParser: consumes the BDO and answers its node.
+     * @param mode - The mode requested for the block (see `parseODB`).
      */
-    private nextMode: ODBMode = ODBMode.Simple;
-
-    /**
-     * Configures the behavior mode for the upcoming ODB parsing.
-     * @param mode - The ODBMode to apply (Simple or Intelligent).
-     * @returns The current instance for method chaining.
-     */
-    public setMode (mode: ODBMode): this {
-        this.nextMode = mode;
-        return this;
-    }
-
-    /**
-     * Entry point for the SubParser.
-     * Consumes the BDO, generates the node, and resets the configuration mode.
-     */
-    public parse(): ASTNode<T, N> {
-        const node = this.parseODB(this.nextMode);
-        this.nextMode = ODBMode.Simple;
-        return node;
+    public parse(mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
+        return this.parseODB(mode);
     }
 
     /**
@@ -104,11 +84,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
     private assertNotAtEndOfFile (): void {
         if (this.peek().type !== TokenType.EOF) return;
 
-        throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: "Falta '}' para cerrar el bloque",
-            location: this.peek().location
-        });
+        this.fail("Falta '}' para cerrar el bloque", this.peek());
     }
 
     /** @throws {ChordError} If the block has properties and the code that follows them is not set apart by an empty line. */
@@ -122,13 +98,9 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
 
         const sameLine = this.peek(last).end.line === token.location.line;
 
-        throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: sameLine
-                ? `Sobra '${token.value}': una propiedad se escribe como 'clave valor' y la siguiente va en otra línea`
-                : 'Separa el código de las propiedades con una línea en blanco',
-            location: token.location
-        });
+        this.fail(sameLine
+            ? `Sobra '${token.value}': una propiedad se escribe como 'clave valor' y la siguiente va en otra línea`
+            : 'Separa el código de las propiedades con una línea en blanco', token);
     }
 
     /**
@@ -140,11 +112,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         const keyToken = this.consume(this.peek().type);
         const key = keyToken.value;
 
-        if (Object.prototype.hasOwnProperty.call(blocks, key)) throw new ChordError({
-            phase: ErrorLevel.Parser,
-            message: `La propiedad '${key}' está repetida en el bloque`,
-            location: keyToken.location
-        });
+        if (Object.prototype.hasOwnProperty.call(blocks, key)) this.fail(`La propiedad '${key}' está repetida en el bloque`, keyToken);
 
         this.endEntryAtLineBreak();
         blocks[key] = this.parent.get(ExpressionParser).parse();

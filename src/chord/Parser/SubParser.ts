@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, LiteralNode, Location, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
+import { ASTNode, BaseNode, LiteralNode, Location, ODBMode, ODBNode, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
 import { Parser } from "./Parser";
 import { TokenStream } from "./TokenStream";
 
@@ -86,6 +86,16 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
      */
     protected parseBlockBody(): ASTNode<T, N>[] {
         return this.parent.parseBlockBody();
+    }
+
+    /** See `Parser.parseBDO`. */
+    protected parseBDO(mode?: ODBMode): ODBNode<T, N> {
+        return this.parent.parseBDO(mode);
+    }
+
+    /** See `Parser.fail`. */
+    protected fail(message: string, at: Location | { location: Location }): never {
+        return this.parent.fail(message, at);
     }
 
     /**

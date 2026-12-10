@@ -1,7 +1,6 @@
-import { DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, StartBotNode } from "../../../types";
-import { ODBMode, TokenTypeUnion } from "../../../../chord/model/types";
+import { DisChordNode, DisChordNodeType, DisChordTokenType, StartBotNode } from "../../../types";
+import { TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { BDOParser } from "../../../../chord/Parser/Grammar/BDOParser";
 
 /**
  * Handles the initial bot declaration.
@@ -28,7 +27,7 @@ export default class ClientParser extends SubParser<DisChordNodeType, DisChordNo
 
         this.consume(DisChordTokenType.Bot);
 
-        const configBody = this.parent.get(BDOParser).setMode(ODBMode.Simple).parse() as DisChordODBNode;
+        const configBody = this.parseBDO();
     
         return this.createNode<StartBotNode>({
             type: DisChordTokenType.ENCENDER_BOT,

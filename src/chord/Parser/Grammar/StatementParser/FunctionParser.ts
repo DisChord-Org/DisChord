@@ -2,8 +2,6 @@ import { SubParser } from "../../SubParser";
 import { BaseNode, DeclarationKind, FunctionNode, TokenType, TokenTypeUnion } from "../../../model/types";
 import { DataType } from "../../../model/DataType";
 import { TypeAnnotationParser } from "./TypeAnnotationParser";
-import { ChordError } from "../../../../errors/ChordError";
-import { ErrorLevel } from "../../../../errors/types";
 
 export class FunctionParser<T extends string, N extends BaseNode<T>> extends SubParser<T, N> {
     /** To identify when this parser should be used */
@@ -58,11 +56,7 @@ export class FunctionParser<T extends string, N extends BaseNode<T>> extends Sub
 
             let returnType: DataType | undefined;
             if (this.peek().type === TokenType.Flecha) {
-                if (flags.constructor) throw new ChordError({
-                    phase: ErrorLevel.Parser,
-                    message: "Un constructor no puede declarar un tipo de retorno",
-                    location: this.peek().location
-                });
+                if (flags.constructor) this.fail("Un constructor no puede declarar un tipo de retorno", this.peek());
 
                 this.consume(TokenType.Flecha);
                 returnType = typeParser.parseType();
