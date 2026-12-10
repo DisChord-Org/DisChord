@@ -1,5 +1,4 @@
 import { BDOSchema, JSFallback } from "../../../chord/BDOSchema";
-import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
 import { ChannelProperty, DisChordNode, DisChordNodeType } from "../../types";
 import { SchemaFields } from "./SchemaFields";
 
@@ -13,8 +12,8 @@ export const MessageSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'mensaje',
     passthrough: ['boton', 'embed'],
     fields: [
-        SchemaFields.value(ChannelProperty.Canal, JSFallback.Undefined, UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])),
+        SchemaFields.value(ChannelProperty.Canal, JSFallback.Undefined, SchemaFields.TextOrObject),
         SchemaFields.value('usuario', JSFallback.Undefined),
-        SchemaFields.value('contenido', JSFallback.Undefined, UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.Numero ]))
+        SchemaFields.value('contenido', JSFallback.Undefined, SchemaFields.TextOrNumber)
     ]
 };

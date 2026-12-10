@@ -1,5 +1,5 @@
 import { BDOSchema, FieldKind, JSFallback } from "../../../chord/BDOSchema";
-import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { PrimitiveDataType } from "../../../chord/model/DataType";
 import { ButtonStyles, DisChordNode, DisChordNodeType } from "../../types";
 import { SchemaFields } from "./SchemaFields";
 
@@ -20,6 +20,6 @@ export const ButtonSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
             missingMessage: `Se debe especificar el estilo en el botón`,
             unknownMessage: value => `Estilo inválido: '${value}'`
         },
-        SchemaFields.value('emoji', JSFallback.Empty, UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ]))
+        SchemaFields.value('emoji', JSFallback.Empty, SchemaFields.TextOrObject)
     ]
 };

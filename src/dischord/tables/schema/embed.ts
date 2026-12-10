@@ -1,5 +1,5 @@
 import { BDOSchema, FieldKind, JSFallback } from "../../../chord/BDOSchema";
-import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { PrimitiveDataType } from "../../../chord/model/DataType";
 import { EmbedColors } from "../mappings";
 import { DisChordNode, DisChordNodeType } from "../../types";
 import { SchemaFields } from "./SchemaFields";
@@ -56,7 +56,7 @@ export const EmbedSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
             kind: FieldKind.NamedValue,
             mapping: EmbedColors,
             default: JSFallback.Empty,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.Numero ]),
+            type: SchemaFields.TextOrNumber,
             unknownMessage: value => `Color de embed desconocido: '${value}'. Se admite: ${Object.keys(EmbedColors).join(' / ')}. Para otro color, pasa un número o una variable.`
         },
         SchemaFields.value('titulo', JSFallback.Empty, PrimitiveDataType.Texto),

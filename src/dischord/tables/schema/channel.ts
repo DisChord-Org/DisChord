@@ -1,7 +1,8 @@
 import { BDOSchema, FieldKind, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
 import { DiscordAction, ChannelPayload, ChannelProperty, DisChordNode, DisChordNodeType } from "../../types";
 import { ChannelTypes } from "../mappings";
-import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { PrimitiveDataType } from "../../../chord/model/DataType";
+import { SchemaFields } from "./SchemaFields";
 
 /**
  * The properties describing a channel, shared by `crear canal` and `editar canal`. Every one is
@@ -33,7 +34,7 @@ const ChannelCategoryField = {
     kind: FieldKind.Value,
     default: JSFallback.Undefined,
     output: ChannelPayload.Parent,
-    type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
+    type: SchemaFields.TextOrObject
 } satisfies FieldSpec;
 
 /** The properties of a channel besides its name, shared by `crear canal` and `editar canal`. */
@@ -88,16 +89,11 @@ const ChannelPropertyFields = [
 export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.CrearCanal,
     fields: [
-        {
-            key: ChannelProperty.Servidor,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        },
+        SchemaFields.Server,
         {
             ...ChannelNameField,
             required: true,
-            missingMessage: `En '${DiscordAction.CrearCanal}' se esperaba '${ChannelNameField.key}'.`
+            missingMessage: SchemaFields.missingIn(DiscordAction.CrearCanal, ChannelNameField.key)
         },
         ...ChannelPropertyFields
     ]
@@ -107,21 +103,10 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.EditarCanal,
     fields: [
-        {
-            key: ChannelProperty.Canal,
-            kind: FieldKind.Value,
-            required: true,
-            missingMessage: `En '${DiscordAction.EditarCanal}' se esperaba '${ChannelProperty.Canal}'.`,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        },
+        SchemaFields.requiredIn(DiscordAction.EditarCanal, ChannelProperty.Canal, SchemaFields.TextOrObject),
         ChannelNameField,
         ...ChannelPropertyFields,
-        {
-            key: ChannelProperty.Razon,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: PrimitiveDataType.Texto
-        }
+        SchemaFields.value(ChannelProperty.Razon, JSFallback.Undefined, PrimitiveDataType.Texto)
     ]
 };
 
@@ -130,20 +115,8 @@ export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.BorrarCanal,
     fields: [
-        {
-            key: ChannelProperty.Canal,
-            kind: FieldKind.Value,
-            required: true,
-            missingMessage: `En '${DiscordAction.BorrarCanal}' se esperaba '${ChannelProperty.Canal}'.`,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        },
-        {
-            key: ChannelProperty.Razon,
-            kind: FieldKind.Value,
-            required: true,
-            missingMessage: `En '${DiscordAction.BorrarCanal}' se esperaba '${ChannelProperty.Razon}': queda en el registro de auditoría.`,
-            type: PrimitiveDataType.Texto
-        }
+        SchemaFields.requiredIn(DiscordAction.BorrarCanal, ChannelProperty.Canal, SchemaFields.TextOrObject),
+        SchemaFields.auditReason(DiscordAction.BorrarCanal)
     ]
 };
 
@@ -157,26 +130,11 @@ export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const GetChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.ObtenerCanal,
     fields: [
-        {
-            key: ChannelProperty.Id,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        },
-        {
-            key: ChannelNameField.key,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.Numero ])
-        },
+        SchemaFields.value(ChannelProperty.Id, JSFallback.Undefined, SchemaFields.TextOrObject),
+        SchemaFields.value(ChannelNameField.key, JSFallback.Undefined, SchemaFields.TextOrNumber),
         ChannelKindField,
         ChannelCategoryField,
-        {
-            key: ChannelProperty.Servidor,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        }
+        SchemaFields.Server
     ]
 };
 
@@ -184,21 +142,16 @@ export const GetChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const ListChannelsSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.ListarCanales,
     fields: [
-        {
-            key: ChannelProperty.Servidor,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-        },
+        SchemaFields.Server,
         ChannelKindField,
         ChannelCategoryField,
-        { ...ChannelNameField, type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.Numero ]) },
+        { ...ChannelNameField, type: SchemaFields.TextOrNumber },
         {
             key: 'nombreContiene',
             kind: FieldKind.Value,
             default: JSFallback.Undefined,
             output: 'nameContains',
-            type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.Numero ])
+            type: SchemaFields.TextOrNumber
         }
     ]
 };

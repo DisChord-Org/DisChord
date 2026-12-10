@@ -1,29 +1,13 @@
-import { BDOSchema, FieldKind, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
-import { PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { BDOSchema, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
+import { PrimitiveDataType } from "../../../chord/model/DataType";
 import { DiscordAction, ModerationProperty, DisChordNode, DisChordNodeType } from "../../types";
+import { SchemaFields } from "./SchemaFields";
 
 /** The target of a moderation block and the reason, which is required: it is the trace left in the audit log. */
 const moderationFields = (name: string): FieldSpec[] => [
-    {
-        key: ModerationProperty.Usuario,
-        kind: FieldKind.Value,
-        required: true,
-        missingMessage: `En '${name}' se esperaba '${ModerationProperty.Usuario}'.`
-    },
-    {
-        key: ModerationProperty.Razon,
-        kind: FieldKind.Value,
-        required: true,
-        missingMessage: `En '${name}' se esperaba '${ModerationProperty.Razon}': queda en el registro de auditoría.`,
-        type: PrimitiveDataType.Texto
-    },
-    {
-        // its id, or the object of the server
-        key: ModerationProperty.Servidor,
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, PrimitiveDataType.BDO ])
-    }
+    SchemaFields.requiredIn(name, ModerationProperty.Usuario),
+    SchemaFields.auditReason(name),
+    SchemaFields.Server
 ];
 
 /** `banear miembro { ... }`: `usuario` and `razon` are required; `borrarMensajes` (seconds) is optional. */
@@ -31,12 +15,7 @@ export const BanMemberSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.BanearMiembro,
     fields: [
         ...moderationFields(DiscordAction.BanearMiembro),
-        {
-            key: ModerationProperty.BorrarMensajes,
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            type: PrimitiveDataType.Numero
-        }
+        SchemaFields.value(ModerationProperty.BorrarMensajes, JSFallback.Undefined, PrimitiveDataType.Numero)
     ]
 };
 
