@@ -20,9 +20,21 @@ export const mensajeClass: CoreLibClass = {
     receiver: ClassDataType.of(DisChordClassesEnum.Mensaje),
     methods: {
         borrar: CoreLibMembers.method('delete(razon)', VoidDataType.Void, [ CoreLibMembers.text('razon', { optional: true }) ], 'Borra el mensaje. La razón queda en el registro de auditoría.', { runtime: true, async: true, checksArguments: true }),
-        editar: CoreLibMembers.method('edit({ content: contenido })', ClassDataType.of(DisChordClassesEnum.Mensaje), [ CoreLibMembers.text('contenido') ], 'Cambia el texto del mensaje (solo si es del bot).', { runtime: true, async: true, checksArguments: true }),
+        editar: CoreLibMembers.method(
+            'edit({ content: contenido })',
+            ClassDataType.of(DisChordClassesEnum.Mensaje),
+            [ CoreLibMembers.text('contenido') ],
+            'Cambia el texto del mensaje (solo si es del bot).',
+            { runtime: true, async: true, checksArguments: true }
+        ),
         reaccionar: CoreLibMembers.method('react(emoji)', VoidDataType.Void, [ CoreLibMembers.text('emoji') ], 'Añade al mensaje una reacción del bot.', { runtime: true, async: true, checksArguments: true }),
-        responder: CoreLibMembers.method('client.messages.write(this.channelId, { content: contenido, message_reference: { message_id: this.id, channel_id: this.channelId, guild_id: this.guildId } })', ClassDataType.of(DisChordClassesEnum.Mensaje), [ CoreLibMembers.text('contenido') ], 'Responde al mensaje con un texto.', { runtime: true, async: true, checksArguments: true })
+        responder: CoreLibMembers.method(
+            'client.messages.write(this.channelId, { content: contenido, message_reference: { message_id: this.id, channel_id: this.channelId, guild_id: this.guildId } })',
+            ClassDataType.of(DisChordClassesEnum.Mensaje),
+            [ CoreLibMembers.text('contenido') ],
+            'Responde al mensaje con un texto.',
+            { runtime: true, async: true, checksArguments: true }
+        )
     },
     properties: {
         contenido: CoreLibMembers.property('content', PrimitiveDataType.Texto, 'Texto del mensaje.', { runtime: true }),

@@ -53,7 +53,12 @@ export const textoClass = {
         coincidirTodo: CoreLibMembers.method('matchAll', AnyDataType.Any, [ CoreLibMembers.any('patron') ], 'Busca todas las coincidencias con una expresión.'),
         buscar: CoreLibMembers.method('search', PrimitiveDataType.Numero, [ CoreLibMembers.any('patron') ], 'Posición de la primera coincidencia con una expresión, o -1.'),
         codigoEn: CoreLibMembers.method('charCodeAt', PrimitiveDataType.Numero, [ CoreLibMembers.number('indice') ], 'Código Unicode del carácter en la posición dada.'),
-        codigoPuntoEn: CoreLibMembers.method('codePointAt', UnionDataType.of([PrimitiveType.Numero, PrimitiveType.Indefinido]), [ CoreLibMembers.number('indice') ], 'Punto de código Unicode completo en la posición dada (también los emojis), o indefinido fuera del texto.'),
+        codigoPuntoEn: CoreLibMembers.method(
+            'codePointAt',
+            UnionDataType.of([PrimitiveType.Numero, PrimitiveType.Indefinido]),
+            [ CoreLibMembers.number('indice') ],
+            'Punto de código Unicode completo en la posición dada (también los emojis), o indefinido fuera del texto.'
+        ),
         subcadena: CoreLibMembers.method('substring', PrimitiveDataType.Texto, [
             CoreLibMembers.number('inicio'),
             CoreLibMembers.number('fin', { optional: true })
