@@ -9,7 +9,7 @@ import { DisChordAnalyzer } from '../../dischord/Analyzer/Analyzer';
 import { DisChordGenerator } from '../../dischord/Generator/Generator';
 import { DisChordASTNode, DisChordNodeType, DisChordTokenType } from '../../dischord/types';
 import { DisChordCompilationContext } from "../DisChordCompilationContext";
-import { IntentFacts } from '../../dischord/Analyzer/IntentFacts';
+import { IntentFacts } from '../../dischord/Analyzer/intents/IntentFacts';
 
 /** What compiling one source file produces. */
 export interface FileCompilation {

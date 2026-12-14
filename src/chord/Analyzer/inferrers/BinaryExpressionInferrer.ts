@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, BinaryExpressionNode, isComparisonOperator, isNumericOperator, TokenType, TokenTypeUnion } from "../../model/types";
 import { AnyDataType, DataType, PrimitiveDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers a binary expression's result type from its operator, and — only for `mas`/`y`/`o`, whose

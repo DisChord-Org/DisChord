@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, ODBMode, ODBNode, TokenType, TokenTypeUnion } from "../../model/types";
 import { DataType, PrimitiveDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers a simple BDO (`{ clave valor }`) as a `bdo`. An intelligent-mode BDO isn't inferred: it

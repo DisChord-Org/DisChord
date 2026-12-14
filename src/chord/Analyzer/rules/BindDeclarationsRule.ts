@@ -2,7 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { isClassNode, isFunctionNode, isPropertyNode, isVariableNode } from "../../ast.guards";
 import { ASTNode, BaseNode, ClassNode, CompilerMetadata, FunctionNode, Location, SymbolKind, VariableNode } from "../../model/types";
 import { DataType } from "../../model/DataType";
-import { DeclaredNames } from "../DeclaredNames";
+import { DeclaredNames } from "../utils/DeclaredNames";
 
 /**
  * Pass 2 of the Analyzer's binding model ("Variables"): walks the complete AST and registers

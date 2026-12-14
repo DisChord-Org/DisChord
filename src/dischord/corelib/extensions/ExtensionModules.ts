@@ -1,6 +1,6 @@
-import { SharedModule } from "../../chord/model/SharedModule";
-import { CoreLibMember } from "../../chord/corelib/corelib.types";
-import { corelib, DisChordClassesEnum } from "./corelib.data";
+import { SharedModule } from "../../../chord/model/SharedModule";
+import { CoreLibMember } from "../../../chord/corelib/corelib.types";
+import { corelib, DisChordClassesEnum } from "../corelib.data";
 
 /** How a shared extensions module patches one Seyfert class: the class and the expression its getter hands to the accessor. */
 export interface ExtensionTarget {

@@ -1,21 +1,21 @@
-import { ASTNode, BaseNode, LoopNode, PrimitiveType } from "../model/types";
-import { isRangeCall } from "../ast.guards";
-import { ArrayDataType, DataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../model/DataType";
-import type { CompilationContext } from "../model/CompilationContext";
+import { ASTNode, BaseNode, LoopNode, PrimitiveType } from "../../model/types";
+import { isRangeCall } from "../../ast.guards";
+import { ArrayDataType, DataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../../model/DataType";
+import type { CompilationContext } from "../../model/CompilationContext";
 import { SubInferrer, SubInferrerClass } from "./SubInferrer";
-import { LiteralInferrer } from "./inferrers/LiteralInferrer";
-import { IdentifierInferrer } from "./inferrers/IdentifierInferrer";
-import { BinaryExpressionInferrer } from "./inferrers/BinaryExpressionInferrer";
-import { ListInferrer } from "./inferrers/ListInferrer";
-import { CallInferrer } from "./inferrers/CallInferrer";
-import { AccessInferrer } from "./inferrers/AccessInferrer";
-import { NewInferrer } from "./inferrers/NewInferrer";
-import { BDOInferrer } from "./inferrers/BDOInferrer";
-import { ThisInferrer } from "./inferrers/ThisInferrer";
-import { IndexInferrer } from "./inferrers/IndexInferrer";
-import { ExpressionInferrer } from "./inferrers/ExpressionInferrer";
-import { UnaryInferrer } from "./inferrers/UnaryInferrer";
-import { NoUnaryInferrer } from "./inferrers/NoUnaryInferrer";
+import { LiteralInferrer } from "./LiteralInferrer";
+import { IdentifierInferrer } from "./IdentifierInferrer";
+import { BinaryExpressionInferrer } from "./BinaryExpressionInferrer";
+import { ListInferrer } from "./ListInferrer";
+import { CallInferrer } from "./CallInferrer";
+import { AccessInferrer } from "./AccessInferrer";
+import { NewInferrer } from "./NewInferrer";
+import { BDOInferrer } from "./BDOInferrer";
+import { ThisInferrer } from "./ThisInferrer";
+import { IndexInferrer } from "./IndexInferrer";
+import { ExpressionInferrer } from "./ExpressionInferrer";
+import { UnaryInferrer } from "./UnaryInferrer";
+import { NoUnaryInferrer } from "./NoUnaryInferrer";
 
 /**
  * Dispatches a `DataType` inference request to the `SubInferrer` registered for the node's shape —

@@ -1,4 +1,4 @@
-import { ASTNode, BaseNode, CatchNode, ClassNode, FunctionNode, ImportNode, LoopNode, TokenType, VariableNode } from "../model/types";
+import { ASTNode, BaseNode, CatchNode, ClassNode, FunctionNode, ImportNode, LoopNode, TokenType, VariableNode } from "../../model/types";
 import { SharedModuleImporter } from "./SharedModuleImporter";
 
 /**

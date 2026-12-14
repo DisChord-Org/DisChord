@@ -1,8 +1,8 @@
-import { SharedModule } from "../../chord/model/SharedModule";
+import { SharedModule } from "../../../chord/model/SharedModule";
 import { userExtensionsModule, userPropertyNames } from "./userExtensions";
 import { messageExtensionsModule, messagePropertyNames } from "./messageExtensions";
 import { ExtensionModules } from "./ExtensionModules";
-import { DisChordClassesEnum } from "./corelib.data";
+import { DisChordClassesEnum } from "../corelib.data";
 
 /**
  * A shared runtime module that patches Seyfert's classes with Spanish-named getters, found by the

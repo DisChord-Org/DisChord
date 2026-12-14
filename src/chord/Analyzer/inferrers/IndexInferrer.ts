@@ -1,6 +1,6 @@
 import { ASTNode, AccessNodeByIndex, BaseNode, LiteralNode, PrimitiveType, TokenType, TokenTypeUnion } from "../../model/types";
 import { ArrayDataType, DataType, PrimitiveDataType, TupleDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers the type of an access by index (`l[0]`) from the type of what is indexed: the element type

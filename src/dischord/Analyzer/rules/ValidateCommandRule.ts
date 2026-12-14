@@ -1,4 +1,4 @@
-import { JsReservedWords } from "../../../chord/corelib/JsReservedWords";
+import { JsReservedWords } from "../../../chord/Analyzer/utils/JsReservedWords";
 import { CommandScopeNames } from "../../CommandScopeNames";
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { ExpressionNode, TokenType } from "../../../chord/model/types";

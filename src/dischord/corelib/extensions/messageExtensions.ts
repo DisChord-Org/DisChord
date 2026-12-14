@@ -1,6 +1,6 @@
-import { corelib, DisChordClassesEnum } from "./corelib.data";
+import { corelib, DisChordClassesEnum } from "../corelib.data";
 import { ExtensionModules } from "./ExtensionModules";
-import { SharedModule } from "../../chord/model/SharedModule";
+import { SharedModule } from "../../../chord/model/SharedModule";
 
 /**
  * Spanish property name -> the expression over a Seyfert message that it reads, taken from the

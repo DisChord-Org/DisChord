@@ -12,8 +12,8 @@ import { ExitCode } from '../ExitCode';
 import { FileCompiler, FileCompilation } from './FileCompiler';
 import { EmitPhase } from './EmitPhase';
 import { RunCommand } from './RunCommand';
-import { IntentWarning, MissingIntentsCheck } from '../../dischord/Analyzer/MissingIntentsCheck';
-import { IntentFacts } from '../../dischord/Analyzer/IntentFacts';
+import { IntentWarning, MissingIntentsCheck } from '../../dischord/Analyzer/intents/MissingIntentsCheck';
+import { IntentFacts } from '../../dischord/Analyzer/intents/IntentFacts';
 
 /**
  * What compiling a whole project gathers: the content to write by absolute path, the directories

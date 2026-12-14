@@ -1,5 +1,5 @@
-import { ChannelPayload, ChannelProperty, DiscordAction } from "../types";
-import { DiscordActions } from "../tables/actions";
+import { ChannelPayload, ChannelProperty, DiscordAction } from "../../types";
+import { DiscordActions } from "../../tables/actions";
 
 /**
  * The JavaScript source of the reading half of the `channels` runtime module: the helpers behind

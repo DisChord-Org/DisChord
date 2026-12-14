@@ -2,10 +2,10 @@ import { AccessNodeByIndex, ASTNode, BaseNode, Location, TokenType } from "../mo
 import { isIdentificatorNode } from "../ast.guards";
 import { CompilationContext } from "../model/CompilationContext";
 import { walkAST } from "../walkAST";
-import { BDOValidator } from "./BDOValidator";
+import { BDOValidator } from "./utils/BDOValidator";
 import { DisChordError } from "../../errors/DisChordError";
 import { ErrorLevel } from "../../errors/types";
-import { TypeInferrer } from "./TypeInferrer";
+import { TypeInferrer } from "./inferrers/TypeInferrer";
 
 /**
  * Base class for a single semantic analysis rule.

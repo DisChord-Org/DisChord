@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
-import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
+import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { ActionFamily, ActionNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 import { channelsModule, moderationModule } from "../../corelib";

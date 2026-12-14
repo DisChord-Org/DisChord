@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, ExpressionNode, TokenType, TokenTypeUnion } from "../../model/types";
 import { DataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers a parenthesized expression as the type of what is inside the parentheses: grouping does not

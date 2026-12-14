@@ -1,7 +1,7 @@
-import { AccessNode, BaseNode, CompilerMetadata, Symbol, TokenType } from "../model/types";
-import { isIdentificatorNode } from "../ast.guards";
-import { DataType, UserClassDataType } from "../model/DataType";
-import { CompilationContext } from "../model/CompilationContext";
+import { AccessNode, BaseNode, CompilerMetadata, Symbol, TokenType } from "../../model/types";
+import { isIdentificatorNode } from "../../ast.guards";
+import { DataType, UserClassDataType } from "../../model/DataType";
+import { CompilationContext } from "../../model/CompilationContext";
 
 /**
  * Finds the member of a class of the file that a member access names, from what its receiver is:

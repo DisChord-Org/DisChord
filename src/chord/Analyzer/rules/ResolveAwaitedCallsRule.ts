@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { UserMemberResolver } from "../UserMemberResolver";
+import { UserMemberResolver } from "../utils/UserMemberResolver";
 import { ASTNode, AccessNode, BaseNode, CallNode, FunctionNode, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { AnyDataType, DataType, UnionDataType, UserClassDataType } from "../../model/DataType";

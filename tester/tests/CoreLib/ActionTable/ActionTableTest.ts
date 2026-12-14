@@ -10,7 +10,7 @@ import { ErrorMessage } from "../../../../src/errors/ErrorMessage";
 import { ActionFamily, ActionFamilySpec, ActionNode, ActionResult, ActionSpec, DiscordAction, DisChordTokenType } from "../../../../src/dischord/types";
 import { DiscordActions } from "../../../../src/dischord/tables/actions";
 import { KickMemberSchema } from "../../../../src/dischord/tables/schemas";
-import { QuotaRuntime } from "../../../../src/dischord/corelib/QuotaRuntime";
+import { QuotaRuntime } from "../../../../src/dischord/corelib/runtime/QuotaRuntime";
 import { RequiresActionHelpersRule } from "../../../../src/dischord/Analyzer/rules/RequiresActionHelpersRule";
 import { channelExtensionsModule } from "../../../../src/dischord/corelib";
 

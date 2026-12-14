@@ -1,6 +1,6 @@
-import { DisChordClassesEnum } from "./corelib.data";
+import { DisChordClassesEnum } from "../corelib.data";
 import { ExtensionModules } from "./ExtensionModules";
-import { SharedModule } from "../../chord/model/SharedModule";
+import { SharedModule } from "../../../chord/model/SharedModule";
 
 /**
  * Spanish property name -> the real Seyfert `User` property/method it reads, taken from the

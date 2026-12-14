@@ -4,7 +4,7 @@ import { KeyWords } from '../KeywordsManager';
 import { CodeProvider } from '../CodeProvider';
 import { CoreLibUtils } from '../corelib/CoreLibUtils';
 import { CoreLibDispatch } from '../corelib/CoreLibDispatch';
-import type { TypeInferrer } from '../Analyzer/TypeInferrer';
+import type { TypeInferrer } from '../Analyzer/inferrers/TypeInferrer';
 import type { BaseNode } from './types';
 
 /**

@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode, CompilerMetadata, IdentificatorNode, ODBMode, ODBNode, SymbolKind, SyntaxFunction, TokenType } from "../../model/types";
-import { JsGlobals } from "../../corelib/JsGlobals";
+import { JsGlobals } from "../utils/JsGlobals";
 import { Suggestion } from "../../../utils/Suggestion";
 
 /**

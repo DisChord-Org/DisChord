@@ -2,7 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, AssignmentNode, BaseNode, CatchNode, ListNode, LoopNode, Symbol, TokenType, VariableNode } from "../../model/types";
 import { isIdentificatorNode } from "../../ast.guards";
 import { AnyDataType, DataType, TupleDataType, VoidDataType } from "../../model/DataType";
-import { ReturnTypeInference } from "../ReturnTypeInference";
+import { ReturnTypeInference } from "../inferrers/ReturnTypeInference";
 import { ClassesEnum } from "../../corelib/corelib.data";
 
 /**

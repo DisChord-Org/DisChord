@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
-import { DeclaredNames } from "../../../chord/Analyzer/DeclaredNames";
-import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
+import { DeclaredNames } from "../../../chord/Analyzer/utils/DeclaredNames";
+import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { ExportNode, ImportNode, TokenType } from "../../../chord/model/types";
 import { GeneratedNames } from "../../Generator/constants/GeneratedNames";
 import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";

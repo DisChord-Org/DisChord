@@ -1,9 +1,9 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
-import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
+import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 import { channelExtensionsModule } from "../../corelib";
-import { NodePredicates } from "../NodePredicates";
+import { NodePredicates } from "../utils/NodePredicates";
 
 /**
  * Detects, over the complete AST, whether the file can receive a channel object whose Spanish

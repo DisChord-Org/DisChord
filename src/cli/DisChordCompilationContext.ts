@@ -2,7 +2,7 @@ import type { Directory } from '../utils/Directory';
 import { SymbolTable } from '../chord/model/SymbolsTable';
 import { KeyWords } from '../chord/KeywordsManager';
 import { CodeProvider } from '../chord/CodeProvider';
-import { DisChordTypeInferrer } from '../dischord/Analyzer/DisChordTypeInferrer';
+import { DisChordTypeInferrer } from '../dischord/Analyzer/inferrers/DisChordTypeInferrer';
 import type { CompilationContext } from '../chord/model/CompilationContext';
 import type { DisChordNodeType } from '../dischord/types';
 import { disChordCoreLibUtils, disChordCoreLibDispatch } from '../dischord/corelib';

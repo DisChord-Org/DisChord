@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, LiteralNode, Location, ODBMode, ODBNode, PeekType, Token, TokenType, TokenTypeUnion } from "../model/types";
 import { Parser } from "./Parser";
-import { TokenStream } from "./TokenStream";
+import { TokenStream } from "./utils/TokenStream";
 
 /**
  * Abstract base for the Delegation Pattern in the DisChord/Chord Parser.

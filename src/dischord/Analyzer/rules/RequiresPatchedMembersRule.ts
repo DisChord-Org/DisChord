@@ -1,11 +1,11 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
-import { SharedModuleImporter } from "../../../chord/Analyzer/SharedModuleImporter";
+import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { Symbol, TokenType } from "../../../chord/model/types";
 import { isAccessNode, isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 import { DiscordActions } from "../../tables/actions";
-import { NodePredicates } from "../NodePredicates";
+import { NodePredicates } from "../utils/NodePredicates";
 
 /**
  * Base of the rules that import a shared module patching Seyfert's classes with Spanish-named members

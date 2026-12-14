@@ -1,9 +1,9 @@
-import { Location } from "../../chord/model/types";
-import { DisChordError } from "../../errors/DisChordError";
-import { ErrorLevel } from "../../errors/types";
-import { Directory } from "../../utils/Directory";
-import { File } from "../../utils/File";
-import { EventName, eventsMap, IntentName, IntentRequirement, PrefixCommandIntents, PrivilegedIntents } from "../tables/mappings";
+import { Location } from "../../../chord/model/types";
+import { DisChordError } from "../../../errors/DisChordError";
+import { ErrorLevel } from "../../../errors/types";
+import { Directory } from "../../../utils/Directory";
+import { File } from "../../../utils/File";
+import { EventName, eventsMap, IntentName, IntentRequirement, PrefixCommandIntents, PrivilegedIntents } from "../../tables/mappings";
 import { IntentFacts } from "./IntentFacts";
 
 /** A warning of {@link MissingIntentsCheck}: always at a place of a file. */

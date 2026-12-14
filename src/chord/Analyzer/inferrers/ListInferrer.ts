@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, ListNode, TokenType, TokenTypeUnion } from "../../model/types";
 import { AnyDataType, ArrayDataType, ClassDataType, DataType, PrimitiveDataType, UnionDataType, UserClassDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers a list literal's array type: every element is inferred recursively via

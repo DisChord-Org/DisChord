@@ -1,7 +1,7 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { JsReservedWords } from "../../corelib/JsReservedWords";
+import { JsReservedWords } from "../utils/JsReservedWords";
 import { ASTNode, BaseNode } from "../../model/types";
-import { DeclaredName, DeclaredNames } from "../DeclaredNames";
+import { DeclaredName, DeclaredNames } from "../utils/DeclaredNames";
 
 /**
  * Rejects declaring a name JavaScript reserves (`class`, `await`, `eval`...), and one that belongs to a class of the core library (`Mapa`, `Mates`,

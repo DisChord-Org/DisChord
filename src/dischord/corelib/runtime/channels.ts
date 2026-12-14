@@ -1,6 +1,6 @@
-import { ActionFamily, ChannelPayload, ChannelProperty, DiscordAction } from "../types";
-import { DiscordActions } from "../tables/actions";
-import { SharedModule } from "../../chord/model/SharedModule";
+import { ActionFamily, ChannelPayload, ChannelProperty, DiscordAction } from "../../types";
+import { DiscordActions } from "../../tables/actions";
+import { SharedModule } from "../../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
 import { ChannelReadRuntime } from "./ChannelReadRuntime";

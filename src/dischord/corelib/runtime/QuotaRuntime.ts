@@ -1,5 +1,5 @@
-import { ActionFamily } from "../types";
-import { DiscordActions } from "../tables/actions";
+import { ActionFamily } from "../../types";
+import { DiscordActions } from "../../tables/actions";
 
 /**
  * The JavaScript source of the quota barrier that the `channels` and `moderation` runtime modules

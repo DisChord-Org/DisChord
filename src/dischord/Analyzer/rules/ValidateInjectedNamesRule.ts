@@ -1,8 +1,8 @@
 import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { CatchNode, LoopNode, TokenType } from "../../../chord/model/types";
 import { isFunctionNode, isVariableNode } from "../../../chord/ast.guards";
-import { InjectedNames } from "../../InjectedNames";
-import { NodePredicates } from "../NodePredicates";
+import { InjectedNames } from "../utils/InjectedNames";
+import { NodePredicates } from "../utils/NodePredicates";
 import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
 
 /** A command or event being walked: how to name it in a message, and the names it defines for its body. */

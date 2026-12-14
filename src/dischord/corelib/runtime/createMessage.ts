@@ -1,4 +1,4 @@
-import { SharedModule } from "../../chord/model/SharedModule";
+import { SharedModule } from "../../../chord/model/SharedModule";
 
 /**
  * The name the shared `createMessage` module exports and the generated code calls. Written once:

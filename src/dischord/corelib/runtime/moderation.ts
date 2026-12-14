@@ -1,6 +1,6 @@
-import { ActionFamily, BanDeleteMessageSeconds, DiscordAction } from "../types";
-import { DiscordActions } from "../tables/actions";
-import { SharedModule } from "../../chord/model/SharedModule";
+import { ActionFamily, BanDeleteMessageSeconds, DiscordAction } from "../../types";
+import { DiscordActions } from "../../tables/actions";
+import { SharedModule } from "../../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
 import { InvokerRuntime } from "./InvokerRuntime";

@@ -1,6 +1,6 @@
 import { ASTNode, TokenTypeUnion } from "../../../chord/model/types";
 import { DataType } from "../../../chord/model/DataType";
-import { SubInferrer } from "../../../chord/Analyzer/SubInferrer";
+import { SubInferrer } from "../../../chord/Analyzer/inferrers/SubInferrer";
 import { mensajeClass } from "../../corelib/classes/Mensaje";
 import { DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 

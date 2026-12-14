@@ -3,7 +3,7 @@ import { ASTNode, BaseNode, ListNode, ODBNode, TokenType } from "../model/types"
 
 /**
  * Resolves a BDO against a {@link BDOSchema} — the Generator-side interpreter of the same schema
- * `chord/Analyzer/BDOValidator` validates against. A `SubGenerator` constructs one bound to how it
+ * `chord/Analyzer/utils/BDOValidator` validates against. A `SubGenerator` constructs one bound to how it
  * visits an expression, then calls {@link resolve} with the node and its schema to get back every
  * field's generated JS value in one call, instead of a `resolveX`/`getX` method per field that
  * re-reads the same property the Analyzer already validated. By the time this runs, a field's shape

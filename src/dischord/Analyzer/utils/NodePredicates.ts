@@ -1,5 +1,5 @@
-import { LiteralNode, ODBNode, TokenType } from "../../chord/model/types";
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../types";
+import { LiteralNode, ODBNode, TokenType } from "../../../chord/model/types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 
 /**
  * Questions the DisChord rules ask about a node of the tree.

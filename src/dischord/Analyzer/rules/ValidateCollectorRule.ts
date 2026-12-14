@@ -2,7 +2,7 @@ import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { Symbol, TokenType } from "../../../chord/model/types";
 import { isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
 import { CollectorNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, MessageNode } from "../../types";
-import { ButtonIdIndex } from "../ButtonIdIndex";
+import { ButtonIdIndex } from "../utils/ButtonIdIndex";
 import { CollectorSchema } from "../../tables/schemas";
 
 /**

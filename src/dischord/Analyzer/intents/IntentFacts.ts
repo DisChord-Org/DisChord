@@ -1,9 +1,9 @@
-import { literalStringValue } from "../../chord/BDOSchema";
-import { Location, TokenType } from "../../chord/model/types";
-import { File } from "../../utils/File";
-import { CommandNode, DisChordASTNode, DisChordTokenType, EventNode, IgnoreCommandType, StartBotNode } from "../types";
-import { EventName, IgnoreCommandTypes, IntentName } from "../tables/mappings";
-import { startBotPrefixes } from "../tables/schemas";
+import { literalStringValue } from "../../../chord/BDOSchema";
+import { Location, TokenType } from "../../../chord/model/types";
+import { File } from "../../../utils/File";
+import { CommandNode, DisChordASTNode, DisChordTokenType, EventNode, IgnoreCommandType, StartBotNode } from "../../types";
+import { EventName, IgnoreCommandTypes, IntentName } from "../../tables/mappings";
+import { startBotPrefixes } from "../../tables/schemas";
 
 /** An `evento` of a file, with where it is written. */
 export interface EventUse {

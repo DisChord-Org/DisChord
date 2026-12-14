@@ -1,8 +1,8 @@
 import { BindDeclarationsRule } from "../../../chord/Analyzer/rules/BindDeclarationsRule";
 import { DataType } from "../../../chord/model/DataType";
-import { InjectedNames } from "../../InjectedNames";
+import { InjectedNames } from "../utils/InjectedNames";
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
-import { NodePredicates } from "../NodePredicates";
+import { NodePredicates } from "../utils/NodePredicates";
 
 /**
  * Chord's `BindDeclarationsRule` plus the variables dischord puts in the scope of a command or an event

@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, CompilerMetadata, TokenType, TokenTypeUnion } from "../../model/types";
 import { DataType, UserClassDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers `esta` as an instance of the class whose body encloses it. Outside any class it infers

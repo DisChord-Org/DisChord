@@ -1,7 +1,7 @@
-import { TypeInferrer } from "../../chord/Analyzer/TypeInferrer";
-import { SubInferrerClass } from "../../chord/Analyzer/SubInferrer";
-import { DisChordNode, DisChordNodeType } from "../types";
-import { MessageInferrer } from "./inferrers/MessageInferrer";
+import { TypeInferrer } from "../../../chord/Analyzer/inferrers/TypeInferrer";
+import { SubInferrerClass } from "../../../chord/Analyzer/inferrers/SubInferrer";
+import { DisChordNode, DisChordNodeType } from "../../types";
+import { MessageInferrer } from "./MessageInferrer";
 
 /**
  * The type inferrer of DisChord: the one of chord, plus the node shapes of the Discord layer that give

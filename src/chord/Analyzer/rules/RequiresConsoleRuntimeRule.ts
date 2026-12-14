@@ -2,7 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode } from "../../model/types";
 import { consoleRuntimeModule } from "../../corelib";
 import { isAccessNode, isCallNode, isIdentificatorNode } from "../../ast.guards";
-import { SharedModuleImporter } from "../SharedModuleImporter";
+import { SharedModuleImporter } from "../utils/SharedModuleImporter";
 
 /**
  * Detects, over the *complete* AST (any nesting depth — inside functions, classes, conditions,

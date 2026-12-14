@@ -1,7 +1,7 @@
-import { ASTNode, BaseNode, ConditionNode, FunctionNode, ReturnNode, TokenType, TryNode } from "../model/types";
-import { isFunctionNode } from "../ast.guards";
-import { DataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../model/DataType";
-import { CompilationContext } from "../model/CompilationContext";
+import { ASTNode, BaseNode, ConditionNode, FunctionNode, ReturnNode, TokenType, TryNode } from "../../model/types";
+import { isFunctionNode } from "../../ast.guards";
+import { DataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../../model/DataType";
+import { CompilationContext } from "../../model/CompilationContext";
 import { TypeInferrer } from "./TypeInferrer";
 
 /**

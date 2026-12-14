@@ -1,7 +1,7 @@
 import { ASTNode, AccessNode, BaseNode, TokenType, TokenTypeUnion } from "../../model/types";
 import { DataType } from "../../model/DataType";
 
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers the type of a core library property read (`Mates.PI`, `texto.longitud`) as that member's

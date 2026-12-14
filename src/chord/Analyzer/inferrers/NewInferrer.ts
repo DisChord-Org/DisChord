@@ -2,7 +2,7 @@ import { ASTNode, BaseNode, CallNode, NewNode, TokenType, TokenTypeUnion } from 
 import { isIdentificatorNode } from "../../ast.guards";
 import { DataType, UserClassDataType } from "../../model/DataType";
 
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers `nuevo Caja()` as an instance of that class. A class declared in the file prevails over

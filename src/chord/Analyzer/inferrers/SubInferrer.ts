@@ -1,5 +1,5 @@
-import { ASTNode, BaseNode, TokenTypeUnion } from "../model/types";
-import { DataType } from "../model/DataType";
+import { ASTNode, BaseNode, TokenTypeUnion } from "../../model/types";
+import { DataType } from "../../model/DataType";
 import { TypeInferrer } from "./TypeInferrer";
 
 /**

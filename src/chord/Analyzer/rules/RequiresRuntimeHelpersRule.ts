@@ -2,7 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode, LoopNode, TokenType } from "../../model/types";
 import { iterableHelper, runtimeHelperNames, runtimeHelpersModule } from "../../corelib";
 import { isAccessNode, isCallNode, isRangeCall } from "../../ast.guards";
-import { SharedModuleImporter } from "../SharedModuleImporter";
+import { SharedModuleImporter } from "../utils/SharedModuleImporter";
 
 /**
  * Detects, over the *complete* AST, which runtime helpers the file uses (a core library member or

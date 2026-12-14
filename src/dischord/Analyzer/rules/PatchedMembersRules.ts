@@ -2,7 +2,7 @@ import { AnalysisRuleClass } from "../../../chord/Analyzer/AnalysisRule";
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { patchedExtensions } from "../../corelib";
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../../types";
-import { NodePredicates } from "../NodePredicates";
+import { NodePredicates } from "../utils/NodePredicates";
 import { RequiresPatchedMembersRule } from "./RequiresPatchedMembersRule";
 
 /**

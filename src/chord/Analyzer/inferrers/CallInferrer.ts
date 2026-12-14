@@ -2,8 +2,8 @@ import { ASTNode, BaseNode, CallNode, Symbol, TokenType, TokenTypeUnion } from "
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { DataType } from "../../model/DataType";
 
-import { SubInferrer } from "../SubInferrer";
-import { UserMemberResolver } from "../UserMemberResolver";
+import { SubInferrer } from "./SubInferrer";
+import { UserMemberResolver } from "../utils/UserMemberResolver";
 
 /**
  * Infers the type of a call. A function or method the file declares gives the return type its

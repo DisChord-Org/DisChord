@@ -1,6 +1,6 @@
 import { Test } from "../../../Test";
 import { corelib } from "../../../../src/dischord/corelib/corelib.data";
-import { runtimeHelperNames } from "../../../../src/chord/corelib/runtimeHelpers";
+import { runtimeHelperNames } from "../../../../src/chord/corelib/runtime/runtimeHelpers";
 import { CoreLibClass } from "../../../../src/chord/corelib/corelib.types";
 
 /**

@@ -1,6 +1,6 @@
-import { BDOSchema, fieldEntry, fieldKeys, FieldKind, FieldSpec, literalStringValue, NestedSpec } from "../BDOSchema";
-import { ASTNode, BaseNode, ListNode, Location, ODBNode, PrimitiveType, TokenType } from "../model/types";
-import { DataType, PrimitiveDataType, UnionDataType } from "../model/DataType";
+import { BDOSchema, fieldEntry, fieldKeys, FieldKind, FieldSpec, literalStringValue, NestedSpec } from "../../BDOSchema";
+import { ASTNode, BaseNode, ListNode, Location, ODBNode, PrimitiveType, TokenType } from "../../model/types";
+import { DataType, PrimitiveDataType, UnionDataType } from "../../model/DataType";
 
 /**
  * Validates a BDO against a {@link BDOSchema} — the Analyzer-side interpreter of that shared

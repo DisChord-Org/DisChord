@@ -1,4 +1,4 @@
-import { SharedModule } from "../model/SharedModule";
+import { SharedModule } from "../../model/SharedModule";
 
 /**
  * The shared `console.log` override module: raw JavaScript, written once to

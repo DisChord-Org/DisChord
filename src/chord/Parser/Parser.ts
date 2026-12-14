@@ -1,11 +1,11 @@
-import { TokenStream } from "./TokenStream";
+import { TokenStream } from "./utils/TokenStream";
 import { ChordError } from "../../errors/ChordError";
 import { ErrorLevel } from "../../errors/types";
 import { ASTNode, Token, TokenType, BaseNode, Location, ODBMode, ODBNode, TokenTypeUnion } from "../model/types";
 
 import { CompilationContext } from "../model/CompilationContext";
 import { DeclarationLog } from "../model/DeclarationLog";
-import { DecoratorProcessor } from "../DecoratorProcessor";
+import { DecoratorProcessor } from "./utils/DecoratorProcessor";
 import { ParserContext } from "./ParserContext";
 import { SubParser, SubParserClass } from "./SubParser";
 import { SymbolTable } from "../model/SymbolsTable";

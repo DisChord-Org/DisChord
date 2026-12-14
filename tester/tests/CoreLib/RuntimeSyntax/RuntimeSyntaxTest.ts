@@ -8,8 +8,8 @@ import {
     channelsModule, channelExtensionsModule, createMessageModule, messageExtensionsModule, moderationModule, userExtensionsModule
 } from "../../../../src/dischord/corelib";
 import { ActionFamily } from "../../../../src/dischord/types";
-import { QuotaRuntime } from "../../../../src/dischord/corelib/QuotaRuntime";
-import { ContextRuntime } from "../../../../src/dischord/corelib/ContextRuntime";
+import { QuotaRuntime } from "../../../../src/dischord/corelib/runtime/QuotaRuntime";
+import { ContextRuntime } from "../../../../src/dischord/corelib/runtime/ContextRuntime";
 
 /**
  * @class RuntimeSyntaxTest

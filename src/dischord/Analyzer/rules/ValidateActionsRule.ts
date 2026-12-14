@@ -4,7 +4,7 @@ import { DisChordMetadata } from "../../DisChordMetadata";
 import { fieldKeys } from "../../../chord/BDOSchema";
 import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
 import { DiscordActions } from "../../tables/actions";
-import { NodePredicates } from "../NodePredicates";
+import { NodePredicates } from "../utils/NodePredicates";
 import { CommandGuildSource, eventGuildSource } from "../../tables/mappings";
 
 /**

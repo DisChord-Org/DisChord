@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, TokenType, TokenTypeUnion, UnaryNode } from "../../model/types";
 import { DataType, PrimitiveDataType } from "../../model/DataType";
-import { SubInferrer } from "../SubInferrer";
+import { SubInferrer } from "./SubInferrer";
 
 /**
  * Infers a prefix operation: `tipo x` is a `texto` (the name of the type of `x`) and `-x` a `numero`. The negation

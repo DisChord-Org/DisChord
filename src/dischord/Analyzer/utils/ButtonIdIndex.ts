@@ -1,8 +1,8 @@
-import { walkAST } from "../../chord/walkAST";
-import { literalStringValue } from "../../chord/BDOSchema";
-import { isIdentificatorNode, isVariableNode } from "../../chord/ast.guards";
-import { BinaryExpressionNode, ExpressionNode, IdentificatorNode, ListNode, LiteralNode, TokenType } from "../../chord/model/types";
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, MessageNode } from "../types";
+import { walkAST } from "../../../chord/walkAST";
+import { literalStringValue } from "../../../chord/BDOSchema";
+import { isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
+import { BinaryExpressionNode, ExpressionNode, IdentificatorNode, ListNode, LiteralNode, TokenType } from "../../../chord/model/types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, MessageNode } from "../../types";
 
 /**
  * A button id whose value is only known when the program runs, with the text it was written as.

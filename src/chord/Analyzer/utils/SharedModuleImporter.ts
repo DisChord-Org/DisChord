@@ -1,8 +1,8 @@
 import path from "node:path";
-import { CompilationContext } from "../model/CompilationContext";
-import { ASTNode, BaseNode, ImportNode, TokenType } from "../model/types";
-import { ImportSpecifier } from "../../utils/ImportSpecifier";
-import { SharedModule } from "../model/SharedModule";
+import { CompilationContext } from "../../model/CompilationContext";
+import { ASTNode, BaseNode, ImportNode, TokenType } from "../../model/types";
+import { ImportSpecifier } from "../../../utils/ImportSpecifier";
+import { SharedModule } from "../../model/SharedModule";
 
 /**
  * Inserts the import of a shared module (one the compiler writes once to `dist/`, like the console

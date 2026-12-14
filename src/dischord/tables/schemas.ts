@@ -3,7 +3,7 @@
  * @description Every dischord construct's `BDOSchema` lives here — the single source of truth for
  * its shape, regardless of who reads it. Most are read by both layers: the Analyzer
  * (`ValidateCommandRule`, `ValidateButtonsRule`, `ValidateEmbedsRule`) and the Generator
- * (`CommandVisitor`, `ButtonVisitor`, `EmbedVisitor`), via `chord/Analyzer/BDOValidator` and
+ * (`CommandVisitor`, `ButtonVisitor`, `EmbedVisitor`), via `chord/Analyzer/utils/BDOValidator` and
  * `chord/Generator/BDOResolver` respectively. `StartBotSchema` is the exception — only
  * `ValidateStartBotRule` reads it, since `encender bot`'s generation side (`ClientInitVisitor`)
  * needs its `prefijo`/`prefijos` field's raw AST node (to detect an array value and scan it for

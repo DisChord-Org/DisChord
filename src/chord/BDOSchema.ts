@@ -6,7 +6,7 @@ import { DataType } from "./model/DataType";
  * @description The declarative shape of a BDO's properties — what's required, what's a
  * closed-vocabulary value (and against which mapping), what's a plain pass-through expression, and
  * what nests another BDO/list of BDOs. One `BDOSchema` per dischord construct (`comando`, `boton`,
- * `embed`, ...) is the single source of truth both `chord/Analyzer/BDOValidator` (does this BDO
+ * `embed`, ...) is the single source of truth both `chord/Analyzer/utils/BDOValidator` (does this BDO
  * match the schema?) and `chord/Generator/BDOResolver` (what does the Generator get for each field?)
  * read — instead of the Analyzer and the Generator each re-declaring the same fields on their own,
  * one checking presence/vocabulary and the other re-reading the same properties to translate them.

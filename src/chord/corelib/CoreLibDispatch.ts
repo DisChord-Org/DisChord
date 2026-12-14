@@ -1,7 +1,7 @@
 import { UnionDataType, UserClassDataType } from "../model/DataType";
 import { AccessNode, BaseNode } from "../model/types";
 import { CoreLibUtils } from "./CoreLibUtils";
-import { runtimeHelperNames } from "./runtimeHelpers";
+import { runtimeHelperNames } from "./runtime/runtimeHelpers";
 
 /**
  * What a method call on a receiver of union type is emitted as: a call to `member`, or to the runtime

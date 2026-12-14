@@ -1,4 +1,4 @@
-import { SharedModule } from "../model/SharedModule";
+import { SharedModule } from "../../model/SharedModule";
 
 /**
  * The helper a `para` that is not over a `rango` walks through (see `LoopVisitor`).

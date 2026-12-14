@@ -1,7 +1,7 @@
-import { ChannelTypes } from "../tables/mappings";
-import { DisChordClassesEnum } from "./corelib.data";
+import { ChannelTypes } from "../../tables/mappings";
+import { DisChordClassesEnum } from "../corelib.data";
 import { ExtensionModules } from "./ExtensionModules";
-import { SharedModule } from "../../chord/model/SharedModule";
+import { SharedModule } from "../../../chord/model/SharedModule";
 
 /**
  * Spanish property name -> the real Seyfert channel property/method it reads, taken from the
