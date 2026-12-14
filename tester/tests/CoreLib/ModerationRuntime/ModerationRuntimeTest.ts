@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
 import { moderationModule } from "../../../../src/dischord/corelib";
+import { memberOf, permissionsOf } from "../RuntimeFakes";
 
 /**
  * @class ModerationRuntimeTest
@@ -82,11 +83,10 @@ export class ModerationRuntimeTest extends Test {
     }
 
     private member (id: string, position: number, flags: string[] = [ 'BanMembers', 'KickMembers' ]): any {
-        return {
-            id,
-            permissions: { has: (needed: string[]) => needed.every(flag => flags.includes(flag)) },
-            roles: { highest: async () => ({ position }) }
-        };
+        const member = memberOf(id, '11', flags);
+        member.roles.highest = async () => ({ position });
+
+        return member;
     }
 
     private command (client: any, invoker: any): any {
@@ -209,10 +209,9 @@ export class ModerationRuntimeTest extends Test {
         await this.refused(() => module.kickMember(only([ 'BanMembers' ]), '300', '11', 'spam'), calls, 'kick without KickMembers', "'Expulsar miembros'");
         await this.refused(() => module.banMember({ cliente: client, contexto: { author: { id: '200' }, guildId: '11' } }, '300', '11', 'spam'), calls, 'no member in the interaction', 'Solo se puede desde un servidor');
 
-        // the permissions come from the roles when the interaction does not carry them
-        const lazy = this.member('200', 5);
-        delete lazy.permissions;
-        lazy.roles.permissions = async () => ({ has: () => false });
+        // the permissions come from the roles in the server, never from those the interaction carries
+        const lazy = this.member('200', 5, []);
+        lazy.permissions = permissionsOf([ 'BanMembers', 'KickMembers' ]);
         await this.refused(() => module.banMember(this.command(client, lazy), '300', '11', 'spam'), calls, 'permissions from the roles', "'Banear miembros'");
     }
 

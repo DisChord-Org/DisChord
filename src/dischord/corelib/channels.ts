@@ -4,6 +4,7 @@ import { SharedModule } from "../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
 import { ChannelReadRuntime } from "./ChannelReadRuntime";
+import { InvokerRuntime } from "./InvokerRuntime";
 
 /**
  * A shared module: its `path`, relative to the project's `dist` directory, where `CompileCommand` writes it,
@@ -19,14 +20,16 @@ import { ChannelReadRuntime } from "./ChannelReadRuntime";
  *    `canal` a command has in scope is fetched, not awaited), and fail with a message that names
  *    the missing piece instead of Seyfert's own.
  *  - The preventive barriers. Inside a command, whoever ran it must have the permission to manage
- *    channels: the bot acts with its own permissions, not theirs. The channel acted on must belong
- *    to the server of the context. And each server has a quota of actions per window, which grows
- *    with the number of servers the bot is in.
+ *    channels in the whole server (`InvokerRuntime`): the bot acts with its own permissions, not
+ *    theirs. The channel acted on must belong to the server of the context. And each server has a
+ *    quota of actions per window, which grows with the number of servers the bot is in.
  *
  * Which server a `crear canal` or a `listar canales` defaults to is decided at compile time and
  * arrives here resolved. Reading (`obtener`, `listar`) has no quota: it changes nothing. It does
  * check that the channel belongs to the server of the context and, inside a command, that whoever
- * ran it can see it, so the bot does not read for them what they could not. `obtener canal` by
+ * ran it can see it (its permissions in the server with the overwrites of that channel), so the bot
+ * does not read for them what they could not. Edits and deletions name the server of the channel to
+ * Seyfert, which otherwise files the channel under `'@me'` in its cache. `obtener canal` by
  * `nombre` searches the server and fails unless exactly one channel of that name is left, counting
  * only the ones whoever ran the command can see.
  *
@@ -54,6 +57,7 @@ export const channelsModule: SharedModule = {
 ${QuotaRuntime.renderConstants(ActionFamily.Canal)}
 
     const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(ActionFamily.Canal))};
+    const MANAGE_CHANNELS = ${JSON.stringify(DiscordActions.families[ActionFamily.Canal].permission)};
 
     const usage = new Map();
 
@@ -91,34 +95,15 @@ ${ContextRuntime.renderReason()}
         return '${ChannelPayload.Parent}' in body ? { ...body, ${ChannelPayload.Parent}: await idOf(body.${ChannelPayload.Parent}) } : body;
     };
 
-    // inside a command, whoever ran it needs the permission the bot is about to use for them
-    const requireInvoker = async (ctx, action) => {
-        const { contexto } = ctx;
-        if (!contexto) return;
-
-        const member = contexto.member;
-
-        if (!member) {
-            throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Solo se puede desde un servidor.");
-        }
-
-        const permissions = member.permissions ?? await member.roles.permissions();
-
-        if (!permissions.has(['${DiscordActions.families[ActionFamily.Canal].permission.flag}'])) {
-            throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Quien ejecuta el comando necesita el permiso '${DiscordActions.families[ActionFamily.Canal].permission.name}'.");
-        }
-    };
+${InvokerRuntime.renderAccess(detail => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". " + ${detail});`)}
 
 ${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". ${limit}");`)}
 
     // inside a command, the bot reads for whoever ran it: it must be something they can see too
-    const canSee = async (contexto, channel) => {
-        if (!contexto.member || typeof channel.memberPermissions !== 'function') return false;
+${InvokerRuntime.renderVisibility()}
 
-        const permissions = await channel.memberPermissions(contexto.member);
-
-        return permissions.has(['ViewChannel']);
-    };
+    // the server goes with every call on a channel: without it Seyfert files the channel under '@me' in its cache
+    const optionsOf = (guildId, reason) => guildId ? { guildId, reason } : { reason };
 
     // the channel acted on: of the server of the context and, inside a command, one whoever ran it can see
     const fetchOwnChannel = async (ctx, cliente, channelId, expectedGuildId, action) => {
@@ -134,7 +119,7 @@ ${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Er
                 throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". El canal no pertenece al servidor del contexto.");
             }
 
-            if (!(await canSee(ctx.contexto, channel))) {
+            if (!(await (await viewerOf(ctx))(channel))) {
                 throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Quien ejecuta el comando no puede ver ese canal.");
             }
         }
@@ -145,7 +130,7 @@ ${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Er
     export const ${DiscordActions.rows[DiscordAction.CrearCanal].helper} = async (ctx, guild, body) => {
         const action = '${DiscordActions.verbOf(DiscordAction.CrearCanal)}';
         const cliente = requireClient(ctx, action);
-        await requireInvoker(ctx, action);
+        await requireInvoker(ctx, action, MANAGE_CHANNELS);
 
         const guildId = await requireId(guild, '${ChannelProperty.Servidor}', action);
         requireContextGuild(ctx, guildId, action);
@@ -157,25 +142,25 @@ ${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Er
     export const ${DiscordActions.rows[DiscordAction.EditarCanal].helper} = async (ctx, channel, body, reason, guild) => {
         const action = '${DiscordActions.verbOf(DiscordAction.EditarCanal)}';
         const cliente = requireClient(ctx, action);
-        await requireInvoker(ctx, action);
+        await requireInvoker(ctx, action, MANAGE_CHANNELS);
 
         const channelId = await requireId(channel, '${ChannelProperty.Canal}', action);
         const { guildId } = await fetchOwnChannel(ctx, cliente, channelId, await idOf(guild), action);
         await consumeQuota(cliente, guildId, action);
 
-        return await cliente.channels.edit(channelId, await withParentId(body), { reason: describeReason(ctx, await reason) });
+        return await cliente.channels.edit(channelId, await withParentId(body), optionsOf(guildId, describeReason(ctx, await reason)));
     };
 
     export const ${DiscordActions.rows[DiscordAction.BorrarCanal].helper} = async (ctx, channel, reason, guild) => {
         const action = '${DiscordActions.verbOf(DiscordAction.BorrarCanal)}';
         const cliente = requireClient(ctx, action);
-        await requireInvoker(ctx, action);
+        await requireInvoker(ctx, action, MANAGE_CHANNELS);
 
         const channelId = await requireId(channel, '${ChannelProperty.Canal}', action);
         const { guildId } = await fetchOwnChannel(ctx, cliente, channelId, await idOf(guild), action);
         await consumeQuota(cliente, guildId, action);
 
-        return await cliente.channels.delete(channelId, { reason: describeReason(ctx, await reason) });
+        return await cliente.channels.delete(channelId, optionsOf(guildId, describeReason(ctx, await reason)));
     };
 
 ${ChannelReadRuntime.render()}

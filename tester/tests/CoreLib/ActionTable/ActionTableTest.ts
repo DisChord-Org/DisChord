@@ -89,7 +89,7 @@ export class ActionTableTest extends Test {
         const embedded = [
             QuotaRuntime.renderConstants(family),
             `const WHAT = ${JSON.stringify(DiscordActions.phrasesOf(family))};`,
-            ...(spec.permission ? [ `permissions.has(['${spec.permission.flag}'])`, `'${spec.permission.name}'` ] : [ `const PERMISSION = ${JSON.stringify(DiscordActions.permissionsOf(family))};` ])
+            ...(spec.permission ? [ ` = ${JSON.stringify(spec.permission)};` ] : [ `const PERMISSION = ${JSON.stringify(DiscordActions.permissionsOf(family))};` ])
         ];
 
         embedded.forEach(text => {

@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
 import { channelsModule } from "../../../../src/dischord/corelib";
+import { bitOf, memberOf, overwritesOf, OWNER_ID } from "../RuntimeFakes";
 
 type Helpers = {
     getChannel: (ctx: any, channel: any, guild: any, name?: any, filters?: any) => Promise<any>;
@@ -56,19 +57,27 @@ export class ChannelsNameRuntimeTest extends Test {
         return await import(pathToFileURL(file).href) as Helpers;
     }
 
+    /** A channel whose overwrites hide it, or not, from whoever has ViewChannel in the server. */
     private channel (id: string, guildId: string, name: string, extra: any = {}, visible = true): any {
-        return { id, guildId, name, ...extra, memberPermissions: () => ({ has: (needed: string[]) => visible && needed.includes('ViewChannel') }) };
+        return { id, guildId, name, ...extra, overwrites: overwritesOf(guildId, visible) };
     }
 
+    /** The overwrites of a channel come from the cache; Discord, asked when the cache does not have them, knows no other. */
     private client (channels: any[]): any {
         return {
+            cache: { overwrites: { raw: async (id: string) => channels.find(channel => channel.id === id)?.overwrites } },
+            proxy: { guilds: () => ({ channels: { get: async () => [] } }) },
             channels: { fetch: async (id: string) => channels.find(channel => channel.id === id) },
-            guilds: { channels: { list: async (guildId: string) => channels.filter(channel => channel.guildId === guildId) } }
+            guilds: {
+                fetch: async () => ({ ownerId: OWNER_ID }),
+                channels: { list: async (guildId: string) => channels.filter(channel => channel.guildId === guildId) }
+            }
         };
     }
 
+    /** A command run in the server A by a member who can see what has no overwrite against it. */
     private command (): any {
-        return { member: { id: 'm' }, guildId: 'A' };
+        return { member: memberOf('m', 'A', [ 'ViewChannel' ]), guildId: 'A' };
     }
 
     private async expectRejection (action: () => Promise<unknown>, fragment: string, label: string): Promise<void> {
@@ -161,12 +170,13 @@ export class ChannelsNameRuntimeTest extends Test {
         // a command without a member has nothing to see with
         await this.expectRejection(() => getChannel({ cliente, contexto: { guildId: 'A' } }, undefined, 'A', 'sala', {}), "No hay ningún canal llamado 'sala'", 'no member');
 
-        // a channel without the means to check permissions is not visible either
+        // a channel whose overwrites neither the cache nor Discord give is not visible either
         const blind = this.client([ { id: 'x', guildId: 'A', name: 'ciego', type: 0 } ]);
-        await this.expectRejection(() => getChannel({ cliente: blind, contexto: this.command() }, undefined, 'A', 'ciego', {}), "No hay ningún canal llamado 'ciego'", 'no memberPermissions');
+        await this.expectRejection(() => getChannel({ cliente: blind, contexto: this.command() }, undefined, 'A', 'ciego', {}), "No hay ningún canal llamado 'ciego'", 'no overwrites to check');
 
         // the permission to look is ViewChannel, whatever else a channel grants
-        const other = this.client([ { id: 'y', guildId: 'A', name: 'otro', type: 0, memberPermissions: () => ({ has: (needed: string[]) => !needed.includes('ViewChannel') }) } ]);
+        const grantsAllButView = [ { id: 'A', type: 0, allow: String(bitOf('ManageChannels')), deny: String(bitOf('ViewChannel')) } ];
+        const other = this.client([ { id: 'y', guildId: 'A', name: 'otro', type: 0, overwrites: grantsAllButView } ]);
         await this.expectRejection(() => getChannel({ cliente: other, contexto: this.command() }, undefined, 'A', 'otro', {}), "No hay ningún canal llamado 'otro'", 'without ViewChannel');
     }
 

@@ -6,6 +6,7 @@ import { Test } from "../../../Test";
 import { channelsModule } from "../../../../src/dischord/corelib";
 import { DiscordActions } from "../../../../src/dischord/tables/actions";
 import { ActionFamily } from "../../../../src/dischord/types";
+import { memberOf, OWNER_ID } from "../RuntimeFakes";
 
 type Helpers = {
     createChannel: (ctx: any, guild: any, body: any) => Promise<any>;
@@ -72,7 +73,10 @@ export class ChannelsRuntimeTest extends Test {
     private client (guilds: number, calls: string[] = []): any {
         return {
             cache: { guilds: { count: async () => guilds } },
-            guilds: { channels: { create: async (guildId: string, body: any) => { calls.push(`create ${guildId} ${JSON.stringify(body)}`); return { id: 'new' }; } } },
+            guilds: {
+                fetch: async () => ({ ownerId: OWNER_ID }),
+                channels: { create: async (guildId: string, body: any) => { calls.push(`create ${guildId} ${JSON.stringify(body)}`); return { id: 'new' }; } }
+            },
             channels: {
                 fetch: async (id: string) => ({ id, guildId: id.startsWith('b-') ? 'B' : 'A' }),
                 edit: async (id: string, body: any, options: any) => { calls.push(`edit ${id} ${options.reason}`); return { id }; },
@@ -81,11 +85,9 @@ export class ChannelsRuntimeTest extends Test {
         };
     }
 
-    private command (permissions: string[] | undefined, viaRoles = false): any {
-        const bits = { has: (needed: string[]) => permissions !== undefined && needed.every(name => permissions.includes(name)) };
-        const member = viaRoles ? { roles: { permissions: async () => bits } } : { permissions: bits };
-
-        return { member, guildId: 'A' };
+    /** A command run in the server A by a member whose roles give `permissions` there. */
+    private command (permissions: string[]): any {
+        return { member: memberOf('m', 'A', permissions), guildId: 'A' };
     }
 
     private async expectRejection (action: () => Promise<unknown>, fragment: string, label: string): Promise<void> {
@@ -117,7 +119,6 @@ export class ChannelsRuntimeTest extends Test {
         );
 
         await createChannel({ cliente, contexto: this.command(['ManageChannels']) }, 'A', { name: 'x' });
-        await createChannel({ cliente, contexto: this.command(['ManageChannels'], true) }, 'A', { name: 'y' });
     }
 
     private async assertEventsHaveNoInvoker (): Promise<void> {

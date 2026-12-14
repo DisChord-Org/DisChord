@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
 import { channelsModule } from "../../../../src/dischord/corelib";
+import { memberOf, overwritesOf, OWNER_ID } from "../RuntimeFakes";
 
 type Helpers = {
     getChannel: (ctx: any, channel: any, guild: any) => Promise<any>;
@@ -53,20 +54,27 @@ export class ChannelsReadRuntimeTest extends Test {
         return await import(pathToFileURL(file).href) as Helpers;
     }
 
-    /** A channel whose `memberPermissions` says what `viewers` can see. */
+    /** A channel whose overwrites hide it, or not, from whoever has ViewChannel in the server. */
     private channel (id: string, guildId: string, extra: any = {}, visible = true): any {
-        return { id, guildId, ...extra, memberPermissions: () => ({ has: (needed: string[]) => visible && needed.includes('ViewChannel') }) };
+        return { id, guildId, ...extra, overwrites: overwritesOf(guildId, visible) };
     }
 
+    /** The overwrites of a channel come from the cache; Discord, asked when the cache does not have them, knows no other. */
     private client (channels: any[]): any {
         return {
+            cache: { overwrites: { raw: async (id: string) => channels.find(channel => channel.id === id)?.overwrites } },
+            proxy: { guilds: () => ({ channels: { get: async () => [] } }) },
             channels: { fetch: async (id: string) => channels.find(channel => channel.id === id) },
-            guilds: { channels: { list: async (guildId: string) => channels.filter(channel => channel.guildId === guildId) } }
+            guilds: {
+                fetch: async () => ({ ownerId: OWNER_ID }),
+                channels: { list: async (guildId: string) => channels.filter(channel => channel.guildId === guildId) }
+            }
         };
     }
 
+    /** A command run in the server A by a member who can see what has no overwrite against it. */
     private command (): any {
-        return { member: { id: 'm' }, guildId: 'A' };
+        return { member: memberOf('m', 'A', [ 'ViewChannel' ]), guildId: 'A' };
     }
 
     private async expectRejection (action: () => Promise<unknown>, fragment: string, label: string): Promise<void> {

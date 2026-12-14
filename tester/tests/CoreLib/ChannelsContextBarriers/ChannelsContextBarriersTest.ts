@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { Test } from "../../../Test";
 import { channelsModule } from "../../../../src/dischord/corelib";
+import { memberOf, overwritesOf, OWNER_ID } from "../RuntimeFakes";
 import { DiscordActions } from "../../../../src/dischord/tables/actions";
 import { ActionFamily } from "../../../../src/dischord/types";
 
@@ -64,15 +65,18 @@ export class ChannelsContextBarriersTest extends Test {
         return await import(pathToFileURL(file).href) as Helpers;
     }
 
-    /** A channel that `viewers` can or can not see, in a server written as given. */
+    /** A channel that whoever has ViewChannel in the server can or can not see, in a server written as given. */
     private channel (id: string, guildId: string, visible = true): any {
-        return { id, guildId, memberPermissions: () => ({ has: (needed: string[]) => visible && needed.includes('ViewChannel') }) };
+        return { id, guildId, overwrites: overwritesOf(guildId, visible) };
     }
 
     private client (channels: any[], calls: string[] = [], guilds = 1): any {
         return {
-            cache: { guilds: { count: async () => guilds } },
-            guilds: { channels: {
+            cache: {
+                guilds: { count: async () => guilds },
+                overwrites: { raw: async (id: string) => channels.find(channel => channel.id === id)?.overwrites }
+            },
+            guilds: { fetch: async () => ({ ownerId: OWNER_ID }), channels: {
                 create: async (guildId: string) => { calls.push(`create ${guildId}`); return { id: 'new' }; },
                 list: async (guildId: string) => { calls.push(`list ${guildId}`); return channels.filter(channel => channel.guildId === guildId); }
             } },
@@ -85,9 +89,9 @@ export class ChannelsContextBarriersTest extends Test {
     }
 
     private command (guildId: string | undefined = '11', manage = true): any {
-        const bits = { has: (needed: string[]) => manage && needed.every(name => name === 'ManageChannels') };
+        const member = memberOf('200', guildId ?? '11', manage ? [ 'ManageChannels', 'ViewChannel' ] : [ 'ViewChannel' ]);
 
-        return { member: { id: '200', permissions: bits }, author: { id: '200' }, guildId, command: { name: 'castiga' } };
+        return { member, author: { id: '200' }, guildId, command: { name: 'castiga' } };
     }
 
     private async refused (action: () => Promise<unknown>, calls: string[], fragment: string, label: string): Promise<void> {

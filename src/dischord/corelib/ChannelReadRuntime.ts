@@ -8,7 +8,7 @@ import { DiscordActions } from "../tables/actions";
  * so the module stays short; it changes nothing on the server, so it has no quota.
  *
  * The emitted code expects the module that embeds it to declare `WHAT`, `idOf`, `requireId`,
- * `requireClient`, `requireContextGuild`, `canSee` and `sameId`. Its barriers (the server of the
+ * `requireClient`, `requireContextGuild`, `viewerOf` and `sameId`. Its barriers (the server of the
  * channel and what whoever ran the command can see) keep the bot from reading for them what they
  * could not, so a change here goes through review like one to the module.
  */
@@ -46,7 +46,8 @@ export class ChannelReadRuntime {
     const visibleTo = async (ctx, channels) => {
         if (!ctx.contexto) return channels;
 
-        const visible = await Promise.all(channels.map(channel => canSee(ctx.contexto, channel)));
+        const sees = await viewerOf(ctx);
+        const visible = await Promise.all(channels.map(sees));
 
         return channels.filter((_, index) => visible[index]);
     };
@@ -93,7 +94,7 @@ export class ChannelReadRuntime {
             throw error;
         }
 
-        if (!found || !sameId(found.guildId, ctx.contexto.guildId) || !(await canSee(ctx.contexto, found))) throw missing();
+        if (!found || !sameId(found.guildId, ctx.contexto.guildId) || !(await (await viewerOf(ctx))(found))) throw missing();
 
         return found;
     };

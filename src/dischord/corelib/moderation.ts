@@ -3,6 +3,7 @@ import { DiscordActions } from "../tables/actions";
 import { SharedModule } from "../../chord/model/SharedModule";
 import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
+import { InvokerRuntime } from "./InvokerRuntime";
 
 /**
  * A shared module: its `path`, relative to the project's `dist` directory, where `CompileCommand` writes it,
@@ -20,12 +21,12 @@ import { ContextRuntime } from "./ContextRuntime";
  *    a numeric id once resolved: whatever is not one (a number, a blank text, an object without id)
  *    is refused, so no comparison below can be dodged with another spelling of the same id.
  *  - The preventive barriers. Inside a command, whoever ran it must have the permission for the
- *    action, since the bot acts with its own permissions and not theirs. The bot, the owner of the
- *    server and whoever ran the command can never be banned or kicked, and inside a command nobody
- *    whose highest role is not below the one of whoever ran it either (Discord only checks the
- *    hierarchy of the bot, so without this a moderator could ban a superior through it). If the
- *    target is not a member there is no hierarchy to check, but any other failure to look it up
- *    refuses the action. Each server has a quota of actions per window, which grows with the number
+ *    action in the whole server (`InvokerRuntime`), since the bot acts with its own permissions and
+ *    not theirs. The bot, the owner of the server and whoever ran the command can never be banned
+ *    or kicked, and inside a command nobody whose highest role is not below the one of whoever ran
+ *    it either (Discord only checks the hierarchy of the bot, so without this a moderator could ban
+ *    a superior through it). If the target is not a member there is no hierarchy to check, but any
+ *    other failure to look it up refuses the action. Each server has a quota of actions per window, which grows with the number
  *    of servers the bot is in.
  *  - The seconds of messages a ban deletes are checked at run time too, since they can come from a
  *    variable.
@@ -101,25 +102,7 @@ ${ContextRuntime.renderContextGuild(message => `fail(action, "${message}");`)}
         return text;
     };
 
-    // inside a command, whoever ran it needs the permission the bot is about to use for them
-    const requireInvoker = async (ctx, action) => {
-        const { contexto } = ctx;
-        if (!contexto) return undefined;
-
-        const member = contexto.member;
-
-        if (!member) {
-            fail(action, "Solo se puede desde un servidor.");
-        }
-
-        const permissions = member.permissions ?? await member.roles.permissions();
-
-        if (!permissions.has([PERMISSION[action].flag])) {
-            fail(action, "Quien ejecuta el comando necesita el permiso '" + PERMISSION[action].name + "'.");
-        }
-
-        return member;
-    };
+${InvokerRuntime.renderAccess(detail => `fail(action, ${detail});`)}
 
 ${ContextRuntime.renderReason()}
 
@@ -206,7 +189,7 @@ ${QuotaRuntime.render(ActionFamily.Moderacion, limit => `fail(action, "${limit}"
 
     const prepare = async (ctx, user, guild, reason, action, lookOutForTarget) => {
         const cliente = requireClient(ctx, action);
-        const invoker = await requireInvoker(ctx, action);
+        const invoker = await requireInvoker(ctx, action, PERMISSION[action]);
 
         const guildId = await idOf(guild, 'servidor', action);
         requireContextGuild(ctx, guildId, action);
