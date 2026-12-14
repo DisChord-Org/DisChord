@@ -1,0 +1,6 @@
+nuevo evento mensajeBorrado {
+    consola.imprimir(mensajeId, canalId, servidorId)
+    si (mensaje) {
+        consola.imprimir(mensaje.autor.nombre)
+    }
+}

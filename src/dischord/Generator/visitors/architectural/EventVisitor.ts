@@ -29,6 +29,8 @@ export default class EventVisitor extends SubGenerator<DisChordNodeType, DisChor
 
         const guard = event.guard ? `if (${event.guard}) return;` : '';
         const derived = Object.entries(event.derived ?? {}).map(([ name, expression ]) => `const ${name} = ${expression};`).join('\n');
+        const normalized = Object.entries(event.normalized ?? {}).map(([ name, expression ]) => `${name} = ${expression};`).join('\n');
+        const data = event.once ? `{ name: '${event.name}', once: true }` : `{ name: '${event.name}' }`;
 
         const ctxParams = eventParamNames(event).filter(param => param === 'cliente' || param === 'mensaje');
         const ctxDeclaration = `const ctx = { ${ctxParams.join(', ')} };`;
@@ -37,10 +39,11 @@ export default class EventVisitor extends SubGenerator<DisChordNodeType, DisChor
             ${GeneratedNames.importStatement('event')}
 
             export default createEvent({
-                data: { name: '${event.name}' },
+                data: ${data},
                 async run(${eventParamSignature(event)}) {
                 ${guard}
                 ${derived}
+                ${normalized}
                 ${ctxDeclaration}
                 ${body}
                 }

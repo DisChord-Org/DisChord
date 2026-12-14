@@ -8,6 +8,29 @@ const client = new Client({
         prefix: () => ['!'],
         reply: () => true,
     },
+    handlePayload: (() => {
+        // the servers seen going down, by id
+        const unavailable = new Set();
+
+        return (shardId, packet) => {
+            const id = packet.d?.id;
+
+            switch (packet.t) {
+                case 'GUILD_DELETE':
+                case 'RAW_GUILD_DELETE':
+                    if (packet.d.unavailable) unavailable.add(id);
+                    else unavailable.delete(id);
+                    break;
+                case 'RAW_GUILD_CREATE':
+                    unavailable.delete(id);
+                    break;
+                case 'GUILD_CREATE':
+                    // a server coming back is not an invitation
+                    if (unavailable.delete(id)) packet.t = 'RAW_GUILD_CREATE';
+                    break;
+            }
+        };
+    })(),
 });
 
 client.setServices({

@@ -10,6 +10,7 @@ import { walkAST } from "../../../../chord/walkAST";
 import { ImportSpecifier } from "../../../../utils/ImportSpecifier";
 import { ImportVisitor } from "../../../../chord/Generator/visitors/modularity/ImportVisitor";
 import { ImportedModule } from "../../../../chord/ImportedModule";
+import { GuildOutageRuntime } from "../../../corelib/runtime/GuildOutageRuntime";
 
 /**
  * Generator class responsible for generating code related to starting the bot and setting up the client in DisChord.
@@ -58,7 +59,8 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
                 commands: {
                     prefix: () => ${prefixes},
                     reply: () => true
-                }
+                },
+                handlePayload: ${GuildOutageRuntime.renderHandlePayload()}
             });
 
             ${GeneratedNames.ClientConstantName}.setServices({

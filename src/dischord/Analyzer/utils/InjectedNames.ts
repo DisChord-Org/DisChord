@@ -1,7 +1,7 @@
 import { ClassDataType, DataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
 import { ASTNode, LiteralNode, PrimitiveTypeName, TokenType } from "../../../chord/model/types";
 import { literalStringValue } from "../../../chord/BDOSchema";
-import { DisChordTypeMap, eventParamNames, eventsMap, InjectedTypes, OptionValueTypes } from "../../tables/mappings";
+import { DisChordTypeMap, eventParamNames, eventsMap, InjectedType, InjectedTypes, OptionValueTypes } from "../../tables/mappings";
 import { CommandScopeNames } from "../../CommandScopeNames";
 import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, EventNode } from "../../types";
 
@@ -56,11 +56,13 @@ export class InjectedNames {
     }
 
     /**
+     * @param {string} name - The injected name.
+     * @param {Record<string, InjectedType>} [overrides] - The types the event the name belongs to gives its own names, before `InjectedTypes`.
      * @returns {DataType | undefined} The type of an injected name, if it is known.
      * @private
      */
-    private static typeOf (name: string): DataType | undefined {
-        const injected = InjectedTypes[name];
+    private static typeOf (name: string, overrides?: Record<string, InjectedType>): DataType | undefined {
+        const injected = overrides?.[name] ?? InjectedTypes[name];
         if (!injected) return undefined;
         if ('primitive' in injected) return PrimitiveDataType.of(injected.primitive);
 
@@ -114,7 +116,7 @@ export class InjectedNames {
         if (owner.type === DisChordTokenType.EVENTO) {
             const event = eventsMap[(owner as EventNode).name];
 
-            const params = (event ? eventParamNames(event) : []).map(name => ({ name, dataType: InjectedNames.typeOf(name) }));
+            const params = (event ? eventParamNames(event) : []).map(name => ({ name, dataType: InjectedNames.typeOf(name, event.types) }));
 
             return [ ...params, ...CommandScopeNames.hiddenNames.map(name => ({ name, hidden: true })) ];
         }

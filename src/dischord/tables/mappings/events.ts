@@ -1,5 +1,6 @@
 import { dictionary } from "./dictionary";
 import { GuildIntents, IntentRequirement, MessageContentIntents, MessageIntents } from "./discord";
+import { InjectedType } from "./commands";
 
 /**
  * A parameter of an event handler: a name; several names taken from the array Seyfert passes as
@@ -17,6 +18,13 @@ export type EventParam = string | { readonly destructure: readonly string[] } | 
  * (`servidor.unavailable`), or the ones the bot sets off itself (`mensaje.author.id === cliente.botId`, so a `mensajeCreado` that
  * sends a message does not answer its own messages forever). It is written over the names of `params`.
  * @property {Record<string, string>} [derived] - Names the handler declares from its parameters, each with the expression it is initialized with (`servidorId` of `servidor.id`).
+ * @property {Record<string, string>} [normalized] - Parameters the handler gives a new value before running the program, each with the
+ * expression of that value, evaluated after `derived`: what Seyfert passes when the thing is not in its cache is a plain object of ids,
+ * not the structure the other events of the family give (`rolBorrado` gets `{ guildId, roleId }`).
+ * @property {Record<string, InjectedType>} [types] - The type of a name of this event that differs from the one `InjectedTypes`
+ * gives it, or that `InjectedTypes` does not know (`mensaje` of `mensajeBorrado` may be `indefinido`).
+ * @property {boolean} [once] - Whether the handler runs only the first time Seyfert emits the event: `ready` comes once per shard
+ * and again on every new identify.
  * @property {IntentRequirement} [intents] - The Gateway Intents `encender bot` has to ask for so Discord sends the event: at least one
  * of `anyOf` (`mensajeCreado` comes with `MensajesDelServidor` or with `MensajesDirectos`), and with `content`, also `ContenidoDelMensaje`
  * for the text of the message not to arrive empty. An event without it needs none (`encendido`, `interaccion`).
@@ -26,6 +34,9 @@ export interface EventType {
     params: EventParam[];
     guard?: string;
     derived?: Record<string, string>;
+    normalized?: Record<string, string>;
+    types?: Record<string, InjectedType>;
+    once?: boolean;
     intents?: IntentRequirement;
 }
 
@@ -65,7 +76,8 @@ const guildUserFields: EventParam = { fields: { user: 'usuario', guildId: 'servi
 const events = {
     'encendido': {
         'name': 'ready',
-        'params': [ 'usuario', 'cliente' ]
+        'params': [ 'usuario', 'cliente' ],
+        'once': true
     },
     'mensajeCreado': {
         'name': 'messageCreate',
@@ -76,6 +88,15 @@ const events = {
     'mensajeBorrado': {
         'name': 'messageDelete',
         'params': [ 'mensaje', 'cliente' ],
+        // a message that is not cached (sent before the bot started) comes as `{ id, channelId, guildId }`: its ids are
+        // kept apart and `mensaje` is left `indefinido`, so `si (mensaje)` tells whether there is a message to read
+        'derived': { 'mensajeId': 'mensaje.id', 'canalId': 'mensaje.channelId', 'servidorId': 'mensaje.guildId' },
+        'normalized': { 'mensaje': 'mensaje.author ? mensaje : undefined' },
+        'types': {
+            'mensaje': { className: 'Mensaje', optional: true },
+            'mensajeId': { primitive: 'texto' },
+            'canalId': { primitive: 'texto' }
+        },
         'intents': MessageIntents
     },
     'mensajeEditado': {
@@ -116,7 +137,9 @@ const events = {
     'expulsado': {
         'name': 'guildDelete',
         'params': [ 'servidor', 'cliente' ],
-        'guard': 'servidor.unavailable',
+        // a cached server comes as the cached one, with `unavailable: false`, also when it only went down: the cache keeps
+        // a server that went down (as `{ unavailable: true }`) and has already forgotten one the bot was removed from
+        'guard': 'servidor.unavailable || await cliente.cache.guilds?.raw(servidor.id)',
         'derived': { 'servidorId': 'servidor.id' },
         'intents': GuildIntents
     },
@@ -133,16 +156,21 @@ const events = {
     'rolCreado': {
         'name': 'guildRoleCreate',
         'params': [ 'rol', 'cliente' ],
+        'derived': { 'servidorId': 'rol.guildId' },
         'intents': GuildIntents
     },
     'rolBorrado': {
         'name': 'guildRoleDelete',
         'params': [ 'rol', 'cliente' ],
+        'derived': { 'servidorId': 'rol.guildId' },
+        // the role cache is off, so the role comes as `{ guildId, roleId }`: given the `id` of the role of the other two events
+        'normalized': { 'rol': "'roleId' in rol ? { id: rol.roleId, guildId: rol.guildId } : rol" },
         'intents': GuildIntents
     },
     'rolEditado': {
         'name': 'guildRoleUpdate',
         'params': [ { destructure: [ 'rol', 'rolAnterior' ] }, 'cliente' ],
+        'derived': { 'servidorId': 'rol.guildId' },
         'intents': GuildIntents
     },
     'limitado': {
@@ -194,13 +222,15 @@ export const EventGuildSources: Readonly<Record<string, string>> = dictionary({
 
 /**
  * The server the event of that name carries, as the expression its handler reads it from: the one of
- * the first parameter that has a source (`EventGuildSources`).
+ * the first name that has a source (`EventGuildSources`), the derived names before the parameters, since a
+ * parameter may be left `indefinido` (`mensaje` of `mensajeBorrado`) and a derived name never is.
  * @param {string} eventName - The name of an event, as written.
  * @returns {string | undefined} The expression, or `undefined` if the event carries no server.
  */
 export function eventGuildSource (eventName: string): string | undefined {
     const event = eventsMap[eventName];
-    const source = (event ? eventParamNames(event) : []).find(param => EventGuildSources[param] !== undefined);
+    const names = event ? [ ...Object.keys(event.derived ?? {}), ...eventParamNames(event) ] : [];
+    const source = names.find(name => EventGuildSources[name] !== undefined);
 
     return source === undefined ? undefined : EventGuildSources[source];
 }
