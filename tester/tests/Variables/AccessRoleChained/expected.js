@@ -1,6 +1,7 @@
+import { chordLlamar, chordLongitud } from './lib/runtimeHelpers.js';
 import './lib/consoleRuntime.js';
 function contar(t) {
-    return t.split(',').length;
+    return chordLongitud(chordLlamar(t, 'partir', 'split', ','));
 }
 function fijar(p) {
     p.dia.mes = 3;

@@ -1,22 +1,27 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { ASTNode, AccessNode, BaseNode, CallNode, TokenType } from "../../model/types";
+import { ASTNode, BaseNode, CallNode, NewNode, TokenType } from "../../model/types";
 import { isCallNode, isAccessNode } from "../../ast.guards";
-import { AnyDataType, DataType, UnionDataType } from "../../model/DataType";
+import { UnionDataType } from "../../model/DataType";
+import { OpenReceiver } from "../utils/OpenReceiver";
 
 /**
- * Decides how a method called on a receiver of union type is emitted, and records the decision in
- * the `SymbolTable` for `CallVisitor` to read — the analyzer decides, the generator translates.
+ * Decides how a method called on a receiver whose class is not known is emitted, and records the
+ * decision in the `SymbolTable` for `CallVisitor` to read — the analyzer decides, the generator translates.
  * `c tipo texto|Mapa` doesn't say which class `c.tiene(x)` is a member of, so the call is either
  * emitted as the member every class of the union agrees on (`has`), or, when they differ, as a call
  * to a runtime helper that picks by what `c` really is when it runs (`chordTiene(c, x)`); see
- * `CoreLibDispatch.resolveUnionDispatch` for the cases it leaves alone. A receiver of unknown type gets the
- * same helper for the names that mean different members in different classes
- * (`CoreLibDispatch.resolveUnknownDispatch`). Receivers of any other type are not touched.
+ * `CoreLibDispatch.resolveUnionDispatch`. An open receiver (no type, `cualquiera`, see `OpenReceiver`)
+ * gets a helper for every name the core library translates, so its own method wins over the JavaScript
+ * one (`CoreLibDispatch.resolveUnknownDispatch`). Receivers of any other type are not touched, and
+ * neither is what follows `nuevo`, a constructor.
  *
  * Runs after every variable's type is resolved, walking the tree with the same scopes as the
  * earlier passes, and before `RequiresRuntimeHelpersRule`, which imports the helpers it picks.
  */
 export class ResolveDispatchedCallsRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
+    private readonly receivers: OpenReceiver<T> = new OpenReceiver(this.context);
+    private readonly constructed: WeakSet<object> = new WeakSet();
+
     /**
      * @override
      */
@@ -25,18 +30,8 @@ export class ResolveDispatchedCallsRule<T extends string, N extends BaseNode<T>>
     }
 
     private enter (node: ASTNode<T, N>): void {
-        if (isCallNode(node)) this.resolve(node);
-    }
-
-    /**
-     * Whether the receiver of a call has no known type: it has none (or `cualquiera`) and is a value, not
-     * a core library class (`Mapa.tiene`), `esta` or `super`.
-     */
-    private isUnknown (callee: AccessNode<T, N>, type: DataType | undefined): boolean {
-        if (callee.object.type === TokenType.Esta || callee.object.type === TokenType.Super) return false;
-        if (this.context.coreLib.resolveStatic(callee)) return false;
-
-        return type === undefined || type instanceof AnyDataType;
+        if (node.type === TokenType.Nuevo) this.constructed.add((node as NewNode<T, N>).object);
+        if (isCallNode(node) && !this.constructed.has(node)) this.resolve(node);
     }
 
     private resolve (call: CallNode<T, N>): void {
@@ -47,10 +42,11 @@ export class ResolveDispatchedCallsRule<T extends string, N extends BaseNode<T>>
         const symbolTable = this.context.symbolTable;
         let dispatch;
 
-        if (receiverType instanceof UnionDataType) {
-            dispatch = this.context.coreLibDispatch.resolveUnionDispatch(callee, receiverType, className => !!symbolTable.classes.findMember(className, callee.property));
-        } else if (this.isUnknown(callee, receiverType)) {
+        // an open receiver goes first: a union it can't vouch for is not resolved by its classes
+        if (this.receivers.isOpen(callee, receiverType)) {
             dispatch = this.context.coreLibDispatch.resolveUnknownDispatch(callee);
+        } else if (receiverType instanceof UnionDataType) {
+            dispatch = this.context.coreLibDispatch.resolveUnionDispatch(callee, receiverType, className => !!symbolTable.classes.findMember(className, callee.property));
         }
 
         if (dispatch) symbolTable.marks.dispatches.set(call, dispatch);

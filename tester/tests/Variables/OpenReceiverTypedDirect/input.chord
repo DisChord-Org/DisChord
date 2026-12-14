@@ -1,0 +1,29 @@
+clase Caja {
+    funcion obtener(clave) {
+        devolver clave
+    }
+}
+
+funcion sinTipo(t) {
+    t.nombre es "x"
+    t.longitud es 7
+    consola.imprimir(t.claves())
+    devolver t.partir(",")
+}
+
+funcion conTipo(m tipo Mapa, texto tipo texto) {
+    var lista es [1, 2]
+    consola.imprimir(m.claves())
+    consola.imprimir(m.tamano)
+    consola.imprimir(lista.unir("-"))
+    consola.imprimir(lista.longitud)
+    devolver texto.partir(",")
+}
+
+funcion opcional(c tipo Caja|indefinido) {
+    devolver c.obtener(1)
+}
+
+funcion mezcla(c tipo Caja|Mapa) {
+    devolver c.obtener(1)
+}

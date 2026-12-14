@@ -1,3 +1,4 @@
+import { chordLlamar } from './lib/runtimeHelpers.js';
 import './lib/consoleRuntime.js';
 class Caja {
     partir(x) {
@@ -5,7 +6,7 @@ class Caja {
     }
 }
 function g(p) {
-    return p.partir(',');
+    return chordLlamar(p, 'partir', 'split', ',');
 }
 let c = new Caja();
 console.log(c.partir('a'));

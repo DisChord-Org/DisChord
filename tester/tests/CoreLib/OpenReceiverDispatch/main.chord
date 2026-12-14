@@ -1,0 +1,122 @@
+importar { Tabla, Registro } desde "./tabla"
+importar libreria desde "./libreria.js"
+
+funcion claves(t) { devolver t.claves() }
+funcion partir(t) { devolver t.partir(",") }
+funcion unir(t) { devolver t.unir("-") }
+funcion dia(t) { devolver t.dia() }
+funcion tiene(t, x) { devolver t.tiene(x) }
+funcion agregar(t, x) { devolver t.agregar(x) }
+funcion valores(t) { devolver t.valores() }
+funcion largo(t) { devolver t.longitud }
+funcion tamano(t) { devolver t.tamano }
+funcion cadena(t) { devolver t.filtrar(esGrande).mapear(doble).unir("+") }
+funcion esGrande(x) { devolver x mayor 1 }
+funcion doble(x) { devolver x por 2 }
+funcion enTexto(t) { devolver t.partir(",").unir("/") }
+funcion fijar(t) {
+    t.longitud es 7
+    devolver t.longitud
+}
+
+@asincrono
+funcion separador() { devolver ";" }
+
+@asincrono
+funcion unirDespues(t) { devolver t.unir(separador()) }
+
+clase Perezosa {
+    @asincrono
+    funcion obtener(clave) {
+        devolver "obtenido " + clave
+    }
+}
+
+@asincrono
+funcion obtener(t) { devolver t.obtener("a") }
+
+clase Hija extiende Tabla {
+    funcion delPadre() {
+        devolver super.claves() + " y " + super.partir(";")
+    }
+}
+
+clase Contador extiende Registro {
+    funcion probarPadre() {
+        super.poner("a", 1)
+        devolver super.tiene("a")
+    }
+}
+
+clase Cache extiende Mapa {
+    funcion tiene(x) {
+        devolver "tiene de Cache " + x
+    }
+}
+
+var tabla es nuevo Tabla()
+consola.imprimir(claves(tabla))
+consola.imprimir(partir(tabla))
+consola.imprimir(unir(tabla))
+consola.imprimir(dia(tabla))
+consola.imprimir(tiene(tabla, "a"))
+consola.imprimir(agregar(tabla, "a"))
+consola.imprimir(largo(tabla))
+consola.imprimir(tamano(tabla))
+consola.imprimir(valores(Tabla))
+
+var objeto es {
+    claves separador
+    filas 2
+}
+@asincrono
+funcion propio(t) { devolver t.claves() }
+consola.imprimir(propio(objeto))
+
+consola.imprimir(cadena(libreria))
+consola.imprimir(claves(libreria))
+
+var lista es [1, 2, 3]
+consola.imprimir(unir(lista))
+consola.imprimir(cadena(lista))
+consola.imprimir(largo(lista))
+consola.imprimir(tiene(lista, 2))
+consola.imprimir(agregar(lista, 4))
+consola.imprimir(largo(lista))
+
+consola.imprimir(unir(partir("a,b")))
+consola.imprimir(enTexto("c,d"))
+consola.imprimir(largo("abc"))
+consola.imprimir(tiene("abc", "b"))
+
+var mapa es nuevo Mapa()
+mapa.poner("k", 1)
+consola.imprimir(BDO.entradas(mapa).longitud)
+consola.imprimir(tamano(mapa))
+consola.imprimir(tiene(mapa, "k"))
+consola.imprimir(libreria.lista(claves(mapa)))
+
+var conjunto es nuevo Conjunto()
+agregar(conjunto, 1)
+consola.imprimir(tamano(conjunto))
+consola.imprimir(tiene(conjunto, 1))
+
+consola.imprimir(dia(nuevo Fecha(2000, 0, 15)))
+consola.imprimir(tiene(nuevo Cache(), "z"))
+
+consola.imprimir(fijar(tabla))
+
+consola.imprimir(unirDespues([1, 2]))
+consola.imprimir(obtener(nuevo Perezosa()))
+var otro es nuevo Mapa()
+otro.poner("a", "de un mapa")
+consola.imprimir(obtener(otro))
+
+consola.imprimir(nuevo Hija().delPadre())
+consola.imprimir(nuevo Contador().probarPadre())
+
+intentar {
+    claves(5)
+} capturar error {
+    consola.imprimir(error.mensaje)
+}

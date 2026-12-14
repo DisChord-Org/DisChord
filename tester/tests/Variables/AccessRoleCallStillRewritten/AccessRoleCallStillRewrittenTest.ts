@@ -13,5 +13,5 @@ export class AccessRoleCallStillRewrittenTest extends Test {
     /**
      * @type {string}
      */
-    public readonly description: string = "It has to keep rewriting a method called on an untyped receiver";
+    public readonly description: string = "It has to call a translated method through the runtime on an untyped receiver";
 }

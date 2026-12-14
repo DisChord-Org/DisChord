@@ -19,7 +19,7 @@ export class AccessVisitor<T extends string, N extends BaseNode<T>> extends SubG
     /**
      * Emits a member access with the name the Analyzer decided for it (see
      * `ResolveMemberAccessesRule`): the JavaScript name of the core library member it stands for,
-     * or the name as written, or a call to the runtime helper it decided to read the member through. A static core library access is emitted as its own translation.
+     * or the name as written, or a call to the runtime helper it decided to read the member through, or, through `super`, the first of several names the parent has. A static core library access is emitted as its own translation.
      * @param {AccessNode<T>} node - The target field access syntax tree node.
      * @returns {string} The fully resolved and chained member dot-notation string.
      * @public
@@ -36,6 +36,10 @@ export class AccessVisitor<T extends string, N extends BaseNode<T>> extends SubG
         const property = marks.members.get(node) ?? node.property;
 
         const receiver = this.parent.visit(node.object);
+
+        const fallbacks = marks.superFallbacks.get(node);
+        if (fallbacks) return `(${fallbacks.map(name => `${receiver}.${name}`).join(' ?? ')})`;
+
         return `${this.parenthesizeAwait(receiver)}.${property}`;
     }
 }

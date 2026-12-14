@@ -1,13 +1,14 @@
 import { UnionDataType, UserClassDataType } from "../model/DataType";
 import { AccessNode, BaseNode } from "../model/types";
 import { CoreLibUtils } from "./CoreLibUtils";
-import { runtimeHelperNames } from "./runtime/runtimeHelpers";
+import { callHelper, runtimeHelperNames } from "./runtime/runtimeHelpers";
 
 /**
- * What a method call on a receiver of union type is emitted as: a call to `member`, or to the runtime
- * helper `helper` with the receiver as its first argument.
+ * What a method call on a receiver whose class is not known is emitted as: a call to `member`, or to the
+ * runtime helper `helper` with the receiver as its first argument, followed by `names` (as texts) and
+ * then the arguments of the call.
  */
-export type UnionDispatch = { readonly member: string } | { readonly helper: string };
+export type UnionDispatch = { readonly member: string } | { readonly helper: string; readonly names?: readonly string[] };
 
 /**
  * The policy for emitting a method call when its receiver is ambiguous (a union, `cualquiera` or no
@@ -25,7 +26,8 @@ export class CoreLibDispatch<C extends string = string> {
      * ambiguous at compile time and the choice is made at run time by the runtime helper named
      * `chord<Name>` (`chordTiene`), which exists only for the names that need one. A member of the
      * union that is a class of the file counts as one that maps the name to itself, so the helper
-     * delegates to its own method.
+     * delegates to its own method; a name with no helper goes through `chordLlamar` then
+     * (`Caja|Mapa` and `obtener`).
      *
      * Anything else yields `undefined`, leaving the call as if the receiver were of unknown type: a
      * member that isn't a class (`indefinido`) or lacks the method, a property, a name with no helper,
@@ -59,24 +61,33 @@ export class CoreLibDispatch<C extends string = string> {
         if (hasUserClass) transpiles.add(access.property);
         if (transpiles.size === 1) return hasUserClass ? undefined : { member: [ ...transpiles ][0] };
 
-        return this.dispatchHelper(access.property);
+        const helper = this.dispatchHelper(access.property);
+        if (helper || !hasUserClass || transpiles.size > 2) return helper;
+
+        const [ native ] = [ ...transpiles ].filter(name => name !== access.property);
+        return { helper: callHelper, names: [ access.property, native ] };
     }
 
     /**
-     * Decides how a method called on a receiver of unknown type (no type, or `cualquiera`) is emitted
-     * when the name means different members in different classes (`tiene` is `includes` in `Texto` and
-     * `Lista` but `has` in `Mapa` and `Conjunto`): through the runtime helper that picks at run time.
-     * The ambiguity is computed over the table. A member a class of the file declares under that name
-     * doesn't prevent it, since the helper calls the receiver's own method when it has one.
+     * Decides how a method called on an open receiver (see `OpenReceiver`) is emitted when the name is
+     * one the core library translates: through a runtime helper, which calls the receiver's own method
+     * of the written name when it has one. A name that means different members in different classes
+     * (`tiene` is `includes` in `Texto` and `Lista` but `has` in `Mapa` and `Conjunto`) goes through the
+     * helper of that name; any other through `chordLlamar`, which takes both names. A member a class of
+     * the file declares under that name doesn't prevent it.
      * @param {AccessNode<T, N>} access - The callee of the call.
-     * @returns {UnionDispatch | undefined} The helper, or `undefined` if the name is not ambiguous, is a property, or has no helper.
+     * @returns {UnionDispatch | undefined} The helper, or `undefined` if the name is not translated or is a property.
      */
     resolveUnknownDispatch<T extends string, N extends BaseNode<T>> (access: AccessNode<T, N>): UnionDispatch | undefined {
         const members = this.utils.resolveInstanceMembers(access);
-        if (members.some(found => found.isProperty)) return undefined;
-        if (new Set(members.map(found => found.member.transpile)).size < 2) return undefined;
+        if (members.length === 0 || members.some(found => found.isProperty)) return undefined;
 
-        return this.dispatchHelper(access.property);
+        const transpiles = new Set(members.map(found => found.member.transpile));
+        const ambiguous = transpiles.size > 1 ? this.dispatchHelper(access.property) : undefined;
+        if (ambiguous) return ambiguous;
+
+        const [ native ] = transpiles;
+        return native === access.property ? undefined : { helper: callHelper, names: [ access.property, native ] };
     }
 
     /**

@@ -39,6 +39,9 @@ export class CallVisitor<T extends string, N extends BaseNode<T>> extends SubGen
             const dispatch = marks.dispatches.get(node);
             if (dispatch) return this.visitDispatched(node.object, dispatch, args, isAwaited);
 
+            // the callee is then an expression in parentheses, so `this` has to be passed by hand
+            if (marks.superFallbacks.has(node.object)) return `${CallVisitor.awaitPrefix(isAwaited)}${this.parent.visit(node.object)}.call(${[ 'this', ...(args ? [ args ] : []) ].join(', ')})`;
+
             return `${CallVisitor.awaitPrefix(isAwaited)}${this.parent.visit(node.object)}(${args})`;
         }
 
@@ -63,7 +66,7 @@ export class CallVisitor<T extends string, N extends BaseNode<T>> extends SubGen
     /**
      * Emits a call the Analyzer decided to dispatch (see `ResolveDispatchedCallsRule`): either the
      * member the classes of the receiver's union agree on, or a runtime helper taking the receiver as
-     * its first argument.
+     * its first argument, then the names of the dispatch, then the arguments.
      * @private
      */
     private visitDispatched(access: AccessNode<T, N>, dispatch: CallDispatch, args: string, isAsyncCall: boolean): string {
@@ -72,6 +75,8 @@ export class CallVisitor<T extends string, N extends BaseNode<T>> extends SubGen
 
         if ('member' in dispatch) return `${awaitPrefix}${receiver}.${dispatch.member}(${args})`;
 
-        return `${awaitPrefix}${dispatch.helper}(${[ receiver, ...(args ? [ args ] : []) ].join(', ')})`;
+        const names = (dispatch.names ?? []).map(name => JSON.stringify(name));
+
+        return `${awaitPrefix}${dispatch.helper}(${[ receiver, ...names, ...(args ? [ args ] : []) ].join(', ')})`;
     }
 }

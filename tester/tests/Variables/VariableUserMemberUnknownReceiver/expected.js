@@ -1,8 +1,9 @@
+import { chordLlamar } from './lib/runtimeHelpers.js';
 class Buscador {
     buscar(x) {
         return x;
     }
 }
 function h(p) {
-    return p.buscar('a');
+    return chordLlamar(p, 'buscar', 'search', 'a');
 }

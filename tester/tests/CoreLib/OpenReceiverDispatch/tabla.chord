@@ -1,0 +1,40 @@
+exportar clase Tabla {
+    prop filas es "x"
+    prop longitud es 3
+    prop tamano es 4
+
+    funcion claves() {
+        devolver "claves propias de " + esta.filas
+    }
+
+    funcion partir(separador) {
+        devolver "partir propio " + separador
+    }
+
+    funcion unir(separador) {
+        devolver "unir propio " + separador
+    }
+
+    funcion dia() {
+        devolver "dia propio"
+    }
+
+    funcion tiene(valor) {
+        devolver "tiene propio " + valor
+    }
+
+    funcion agregar(valor) {
+        devolver "agregar propio " + valor
+    }
+
+    @fijar
+    funcion valores() {
+        devolver "valores estaticos"
+    }
+}
+
+exportar clase Registro extiende Mapa {
+    funcion saludar() {
+        devolver "hola"
+    }
+}

@@ -6,6 +6,11 @@ import { SharedModule } from "../../model/SharedModule";
 export const iterableHelper = 'chordIterable';
 
 /**
+ * The helper a method with a translated name is called through on a receiver only known at run time.
+ */
+export const callHelper = 'chordLlamar';
+
+/**
  * Subset of {@link runtimeHelperNames} that return a promise. Like a call to a user function
  * declared `@asincrono`, a call to one of these is emitted with `await`.
  * @type {ReadonlySet<string>}
@@ -21,10 +26,9 @@ export const asyncRuntimeHelperNames: ReadonlySet<string> = new Set([
  * equivalent (`esperar`, `Aleatorio.*`, `Mates.limitar`) and the three that dispatch on the receiver at
  * run time (`chordTiene`, `chordLimpiar`, `chordAgregar`, see `CoreLibDispatch.resolveUnionDispatch`; and
  * `chordLongitud`/`chordTamano` for reading `longitud`/`tamano`, see `CoreLibDispatch.resolveUnknownPropertyDispatch`; and
- * `chordIterable`, which picks what a `para` walks, see `LoopVisitor`), each
- * falling back, when the receiver is neither a core library value nor a list/string, to its own method
- * of the original name if it has one, and else to the native JavaScript member the name has always
- * been emitted as (`includes`, `trim`, `push`). Written once to
+ * `chordIterable`, which picks what a `para` walks, see `LoopVisitor`), and `chordLlamar`, for every other
+ * translated method name on an open receiver (see `OpenReceiver`). All of them give the receiver's own
+ * member of the written name, when it has one, priority over the native JavaScript one. Written once to
  * `dist/lib/runtimeHelpers.js` (only when a compiled file uses at least one) and imported by name
  * by the files that do, instead of each one duplicating them inline.
  * @type {SharedModule}
@@ -133,43 +137,43 @@ export const runtimeHelpersModule: SharedModule = {
         return Math.floor(Math.random() * (high - low + 1)) + low;
     }
 
-    export function chordTiene(receiver, value) {
-        if (receiver instanceof Map || receiver instanceof Set) return receiver.has(value);
-        if (typeof receiver === 'string' || Array.isArray(receiver)) return receiver.includes(value);
+    export function chordLlamar(receiver, nombre, nativo, ...args) {
+        const metodo = typeof receiver[nombre] === 'function' ? nombre : nativo;
 
+        if (typeof receiver[metodo] !== 'function') throw new TypeError(\`El valor no tiene ningún método '\${nombre}'\`);
+
+        return receiver[metodo](...args);
+    }
+
+    export function chordTiene(receiver, value) {
         if (typeof receiver.tiene === 'function') return receiver.tiene(value);
+        if (receiver instanceof Map || receiver instanceof Set) return receiver.has(value);
 
         return receiver.includes(value);
     }
 
     export function chordLimpiar(receiver) {
-        if (receiver instanceof Map || receiver instanceof Set) return receiver.clear();
-        if (typeof receiver === 'string') return receiver.trim();
-
         if (typeof receiver.limpiar === 'function') return receiver.limpiar();
+        if (receiver instanceof Map || receiver instanceof Set) return receiver.clear();
 
         return receiver.trim();
     }
 
     export function chordAgregar(receiver, ...args) {
-        if (receiver instanceof Set) return receiver.add(...args);
-        if (Array.isArray(receiver)) return receiver.push(...args);
-
         if (typeof receiver.agregar === 'function') return receiver.agregar(...args);
+        if (receiver instanceof Set) return receiver.add(...args);
 
         return receiver.push(...args);
     }
 
     export function chordLongitud(receiver) {
-        if (typeof receiver === 'string' || Array.isArray(receiver)) return receiver.length;
-        if (typeof receiver === 'object' && receiver !== null && 'longitud' in receiver) return receiver.longitud;
+        if (Object(receiver) === receiver && 'longitud' in receiver) return receiver.longitud;
 
         return receiver.length;
     }
 
     export function chordTamano(receiver) {
-        if (receiver instanceof Map || receiver instanceof Set) return receiver.size;
-        if (typeof receiver === 'object' && receiver !== null && 'tamano' in receiver) return receiver.tamano;
+        if (Object(receiver) === receiver && 'tamano' in receiver) return receiver.tamano;
 
         return receiver.size;
     }

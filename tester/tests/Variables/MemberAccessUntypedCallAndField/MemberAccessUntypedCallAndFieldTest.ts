@@ -2,7 +2,7 @@ import { Test } from "../../../Test";
 
 /**
  * @class MemberAccessUntypedCallAndFieldTest
- * @description Pins that a call on an untyped receiver is rewritten while a field read is not.
+ * @description Pins that a call on an untyped receiver goes through the runtime while a field read is left as written.
  */
 export class MemberAccessUntypedCallAndFieldTest extends Test {
     /**
@@ -13,5 +13,5 @@ export class MemberAccessUntypedCallAndFieldTest extends Test {
     /**
      * @type {string}
      */
-    public readonly description: string = "It has to rewrite the call and keep the field name";
+    public readonly description: string = "It has to call through the runtime and keep the field name";
 }

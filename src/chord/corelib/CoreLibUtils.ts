@@ -128,7 +128,8 @@ export class CoreLibUtils<C extends string = string> extends CoreLibClasses<C> {
      * class (`declaredByUser`) wins over the core library one of the same name when the receiver's
      * type is unknown, so the name is left to the user's declaration. A known receiver type or a
      * static access is unaffected: the receiver decides once it is known. Classes imported from
-     * another file aren't seen by the caller, so a member they declare is still resolved by name.
+     * another file aren't seen by the caller: what is resolved here by name is then picked again when
+     * the program runs, so a member they declare wins (see `OpenReceiver`).
      * @param {AccessNode<T, N>} access - The access node.
      * @param {DataType} [receiverType] - The inferred type of `access.object`, if known.
      * @param {boolean} [declaredByUser=false] - Whether a class of the file declares a member named like `access.property`.
