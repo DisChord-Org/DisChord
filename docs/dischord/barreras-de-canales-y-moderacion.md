@@ -1,0 +1,25 @@
+# Barreras de canales y moderación
+
+`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear` y `expulsar`. Un cambio en estos módulos afecta a los dos y pasa por revisión.
+
+| Acción | Cuota por ventana | Permiso del invocador | No puede ejecutarse dentro de |
+| --- | --- | --- | --- |
+| `crear canal` | 10 | ManageChannels | `canalCreado` |
+| `editar canal` | 10 | ManageChannels | `canalEditado` |
+| `borrar canal` | 5 | ManageChannels | `canalBorrado` |
+| `banear miembro` | 3 | BanMembers | `usuarioDesbaneado` |
+| `desbanear usuario` | 5 | BanMembers | `usuarioBaneado` |
+| `expulsar miembro` | 5 | KickMembers | `entradaMiembro` |
+
+Cada llamada pasa por estas comprobaciones, en orden:
+
+1. **Contexto.** Dentro de un comando, el servidor debe ser el del contexto y el canal debe pertenecer a él.
+2. **Permiso de quien ejecuta** (`InvokerRuntime`). El dueño del servidor y `Administrator` lo tienen todo. Quien está aislado (timeout) es rechazado. Los permisos se calculan con sus roles y `@everyone`, no con `member.permissions`, porque en un comando de barra ese campo recoge también los overwrites del canal donde se ejecutó.
+3. **Visibilidad.** Quien ejecuta el comando debe ver el canal que se lee o se toca (`canSee` aplica los overwrites de `@everyone`, de sus roles y de él).
+4. **Cuota** (`QuotaRuntime`). La clave es `servidor:acción`, la ventana son 10 minutos y la cuota efectiva es la base × 2 por cada orden de magnitud de servidores del bot, con tope ×8. Los contadores viven en memoria y se pierden al reiniciar.
+5. **Moderación.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
+6. **Razón.** Va precedida de `[DisChord] comando <nombre> por <id>` o `[DisChord] evento` y se corta a 512 caracteres. En moderación es obligatoria.
+
+En compilación, `ValidateActionsRule` exige que la acción esté dentro de un comando o un evento y rechaza dentro de un bucle las que escriben; `ActionChecks` añade las de cada acción (`editar canal` necesita algo que cambiar, `obtener canal` pide `id` o `nombre` pero no los dos, `borrarMensajes` entre 0 y 604800 segundos); `ValidateMessageDeletionRule` rechaza `mensaje.borrar()` dentro de un bucle.
+
+Límites conocidos (README, sección Safety): las barreras no cubren `js("...")` ni el uso directo de `cliente`, `contexto` y los objetos de Seyfert, y una acción dentro de una función que un bucle llama no se ve como dentro de un bucle.
