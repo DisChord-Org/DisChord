@@ -9,8 +9,8 @@ import { SchemaFields } from "./SchemaFields";
 export const EmbedFieldSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'campo',
     fields: [
-        SchemaFields.required('titulo', `El campo requiere una propiedad 'titulo'`, PrimitiveDataType.Texto),
-        SchemaFields.required('descripcion', `El campo requiere una propiedad 'descripcion'`, PrimitiveDataType.Texto),
+        SchemaFields.required('titulo', PrimitiveDataType.Texto, `El campo requiere una propiedad 'titulo'`),
+        SchemaFields.required('descripcion', PrimitiveDataType.Texto, `El campo requiere una propiedad 'descripcion'`),
         SchemaFields.value('lineado', JSFallback.False, PrimitiveDataType.Booleano)
     ]
 };
@@ -19,7 +19,7 @@ export const EmbedFieldSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const EmbedFooterSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'pie',
     fields: [
-        SchemaFields.required('texto', `El pie de página requiere una propiedad 'texto'`, PrimitiveDataType.Texto),
+        SchemaFields.required('texto', PrimitiveDataType.Texto, `El pie de página requiere una propiedad 'texto'`),
         SchemaFields.value('icono', JSFallback.Undefined, PrimitiveDataType.Texto)
     ]
 };

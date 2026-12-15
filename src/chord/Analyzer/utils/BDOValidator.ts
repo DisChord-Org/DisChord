@@ -93,7 +93,7 @@ export class BDOValidator<T extends string, N extends BaseNode<T>> {
         const entry = fieldEntry(node.blocks, field);
 
         if (!entry) {
-            if (field.required && field.missingMessage) this.fail(field.missingMessage, node.location);
+            if (field.required) this.fail(field.missingMessage ?? this.missingMessage(field, schema), node.location);
             return;
         }
 
@@ -108,6 +108,16 @@ export class BDOValidator<T extends string, N extends BaseNode<T>> {
         if (field.kind === FieldKind.MappedLiteral) this.validateMappedLiteral(value, field, schema, key);
         if (field.kind === FieldKind.MappedList) this.validateMappedList(value, field, schema, key);
         if (field.kind === FieldKind.NamedValue) this.validateNamedValue(value, field);
+    }
+
+    /**
+     * What is said of a required field that has no message of its own: the block and the field.
+     * @private
+     */
+    private missingMessage (field: FieldSpec, schema: BDOSchema<T, N>): string {
+        const key = fieldKeys(field.key)[0];
+
+        return schema.name ? `En '${schema.name}' se esperaba '${key}'.` : `Se esperaba '${key}'.`;
     }
 
     /**

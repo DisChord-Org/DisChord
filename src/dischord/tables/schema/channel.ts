@@ -90,11 +90,7 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.CrearCanal,
     fields: [
         SchemaFields.Server,
-        {
-            ...ChannelNameField,
-            required: true,
-            missingMessage: SchemaFields.missingIn(DiscordAction.CrearCanal, ChannelNameField.key)
-        },
+        { ...ChannelNameField, required: true },
         ...ChannelPropertyFields
     ]
 };
@@ -103,7 +99,7 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.EditarCanal,
     fields: [
-        SchemaFields.requiredIn(DiscordAction.EditarCanal, ChannelProperty.Canal, SchemaFields.TextOrObject),
+        SchemaFields.required(ChannelProperty.Canal, SchemaFields.TextOrObject),
         ChannelNameField,
         ...ChannelPropertyFields,
         SchemaFields.value(ChannelProperty.Razon, JSFallback.Undefined, PrimitiveDataType.Texto)
@@ -115,7 +111,7 @@ export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
 export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.BorrarCanal,
     fields: [
-        SchemaFields.requiredIn(DiscordAction.BorrarCanal, ChannelProperty.Canal, SchemaFields.TextOrObject),
+        SchemaFields.required(ChannelProperty.Canal, SchemaFields.TextOrObject),
         SchemaFields.auditReason(DiscordAction.BorrarCanal)
     ]
 };

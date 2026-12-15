@@ -5,7 +5,7 @@ import { SchemaFields } from "./SchemaFields";
 
 /** The target of a moderation block and the reason, which is required: it is the trace left in the audit log. */
 const moderationFields = (name: string): FieldSpec[] => [
-    SchemaFields.requiredIn(name, ModerationProperty.Usuario),
+    SchemaFields.required(ModerationProperty.Usuario),
     SchemaFields.auditReason(name),
     SchemaFields.Server
 ];

@@ -54,7 +54,7 @@ export const StartBotSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
             missingMessage: `No se ha especificado el prefijo en el bloque 'encender bot'`,
             type: UnionDataType.ofTypes([ PrimitiveDataType.Texto, ArrayDataType.of(PrimitiveDataType.Texto) ])
         },
-        SchemaFields.required('token', `Falta el bloque 'token' en la configuración del bot.`, PrimitiveDataType.Texto),
+        SchemaFields.required('token', PrimitiveDataType.Texto, `Falta el bloque 'token' en la configuración del bot.`),
         {
             key: 'intenciones',
             kind: FieldKind.MappedList,

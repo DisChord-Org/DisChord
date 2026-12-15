@@ -30,33 +30,12 @@ export class SchemaFields {
     /**
      * A field that must be present and passes its value through as it is.
      * @param {string} key - The property's key inside the BDO.
-     * @param {string} missingMessage - The message when the field is absent.
      * @param {DataType} [type] - The type the value must have, if it takes only one.
+     * @param {string} [missingMessage] - The message when the field is absent; the validator names the block and the field when it is omitted.
      * @returns {FieldSpec} The field.
      */
-    public static required (key: string, missingMessage: string, type?: DataType): FieldSpec {
+    public static required (key: string, type?: DataType, missingMessage?: string): FieldSpec {
         return { key, kind: FieldKind.Value, required: true, missingMessage, type };
-    }
-
-    /**
-     * The message for a field a block must have and lacks.
-     * @param {string} block - The name of the block (`crear canal`).
-     * @param {string} key - The property's key inside the BDO.
-     * @returns {string} The message.
-     */
-    public static missingIn (block: string, key: string): string {
-        return `En '${block}' se esperaba '${key}'.`;
-    }
-
-    /**
-     * A field a block must have, with the message that names the block and the field.
-     * @param {string} block - The name of the block (`crear canal`).
-     * @param {string} key - The property's key inside the BDO.
-     * @param {DataType} [type] - The type the value must have, if it takes only one.
-     * @returns {FieldSpec} The field.
-     */
-    public static requiredIn (block: string, key: string, type?: DataType): FieldSpec {
-        return SchemaFields.required(key, SchemaFields.missingIn(block, key), type);
     }
 
     /**
@@ -66,6 +45,6 @@ export class SchemaFields {
      */
     public static auditReason (block: string): FieldSpec {
         const key = ActionProperty.Razon;
-        return SchemaFields.required(key, `En '${block}' se esperaba '${key}': queda en el registro de auditoría.`, PrimitiveDataType.Texto);
+        return SchemaFields.required(key, PrimitiveDataType.Texto, `En '${block}' se esperaba '${key}': queda en el registro de auditoría.`);
     }
 }

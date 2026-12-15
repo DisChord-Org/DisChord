@@ -24,8 +24,8 @@ export function OptionSchema (
                 invalidMessage: `Tipo de opción no reconocido en '${optionName}'`,
                 unknownMessage: () => `Tipo de opción no reconocido en '${optionName}'`
             },
-            SchemaFields.required('descripcion', `En la declaración de la opción tipo '${optionType}', se esperaba 'descripcion'.`, PrimitiveDataType.Texto),
-            SchemaFields.required('requerido', `En la declaración de la opción tipo '${optionType}', se esperaba 'requerido'.`, PrimitiveDataType.Booleano)
+            SchemaFields.required('descripcion', PrimitiveDataType.Texto, `En la declaración de la opción tipo '${optionType}', se esperaba 'descripcion'.`),
+            SchemaFields.required('requerido', PrimitiveDataType.Booleano, `En la declaración de la opción tipo '${optionType}', se esperaba 'requerido'.`)
         ]
     };
 }
@@ -35,7 +35,7 @@ export function OptionSchema (
 export const CommandSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: 'comando',
     fields: [
-        SchemaFields.required('descripcion', `Se requiere descripción para el comando`, PrimitiveDataType.Texto),
+        SchemaFields.required('descripcion', PrimitiveDataType.Texto, `Se requiere descripción para el comando`),
         SchemaFields.value('nsfw', JSFallback.False, PrimitiveDataType.Booleano),
         {
             key: 'integraciones',
