@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { JsReservedWords } from "../utils/JsReservedWords";
+import { JsReservedWords } from "../words/JsReservedWords";
 import { ASTNode, BaseNode } from "../../model/types";
 import { DeclaredName, DeclaredNames } from "../utils/DeclaredNames";
 
