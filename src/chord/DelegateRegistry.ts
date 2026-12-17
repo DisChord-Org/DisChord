@@ -57,3 +57,23 @@ export class DelegateRegistry<O, D> {
         return instance as S;
     }
 }
+
+/**
+ * Indexes the delegate classes of a phase by the token each one answers to, so routing is a lookup
+ * instead of a scan per node. The first class of a repeated trigger wins, like `Array.prototype.find`,
+ * and a class without a trigger is left out.
+ * @template C - The delegate class: anything that declares the token it answers to.
+ * @param classes - The static list of the phase.
+ * @returns One class per trigger token.
+ */
+export function byTriggerToken<C extends { triggerToken: string | undefined }>(classes: readonly C[]): ReadonlyMap<string, C> {
+    const index = new Map<string, C>();
+
+    for (const delegate of classes) {
+        if (delegate.triggerToken !== undefined && !index.has(delegate.triggerToken)) {
+            index.set(delegate.triggerToken, delegate);
+        }
+    }
+
+    return index;
+}

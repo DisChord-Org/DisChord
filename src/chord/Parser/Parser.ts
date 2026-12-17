@@ -8,6 +8,7 @@ import { DeclarationLog } from "../model/DeclarationLog";
 import { DecoratorProcessor } from "./utils/DecoratorProcessor";
 import { ParserContext } from "./ParserContext";
 import { SubParser, SubParserClass } from "./SubParser";
+import { byTriggerToken } from "../DelegateRegistry";
 import { SymbolTable } from "../model/SymbolsTable";
 import { KeyWords } from "../KeywordsManager";
 import { CoreLibUtils } from "../corelib/CoreLibUtils";
@@ -118,6 +119,8 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
         PropertyParser, ImportParser, ExportParser, ClassParser,
         ExitParser, PassParser, FunctionParser
     ];
+    /** {@link SubParsers} indexed by the token each one answers to. */
+    private static readonly ParsersByToken = byTriggerToken(Parser.SubParsers);
 
     /**
      * Resolves and returns an instantiated SubParser capable of handling the current operational token type.
@@ -126,8 +129,8 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      * @public
      */
     public getChordSubParserByToken(tokenType: TokenTypeUnion<T>): SubParser<T, N> | undefined {
-        const TargetClass = Parser.SubParsers.find(p => p.triggerToken === tokenType);
-        return TargetClass ? (this.get(TargetClass as unknown as SubParserClass<T, N>) as SubParser<T, N>) : undefined;
+        const TargetClass = Parser.ParsersByToken.get(tokenType) as SubParserClass<T, N> | undefined;
+        return TargetClass ? this.get(TargetClass) : undefined;
     }
 
     /**
@@ -294,4 +297,4 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
     public parseBDO (mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
         return this.get(BDOParser).parse(mode);
     }
-}
+}

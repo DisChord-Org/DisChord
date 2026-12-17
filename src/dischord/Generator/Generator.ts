@@ -1,12 +1,12 @@
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../types";
 
 import { Generator } from "../../chord/Generator/Generator";
-import { SubGeneratorClass } from "../../chord/Generator/SubGenerator";
+import { SubGenerator, SubGeneratorClass } from "../../chord/Generator/SubGenerator";
 
 import ClientInitVisitor from './visitors/architectural/ClientInitVisitor';
 import CommandVisitor from './visitors/architectural/CommandVisitor';
 import EventVisitor from './visitors/architectural/EventVisitor';
-import { CompilationContext } from "../../chord/model/CompilationContext";
+import { byTriggerToken } from "../../chord/DelegateRegistry";
 import ButtonVisitor from "./visitors/components/ButtonVisitor";
 import ButtonDeclarationVisitor from "./visitors/components/ButtonDeclarationVisitor";
 import ActionRowVisitor from "./visitors/components/ActionRowVisitor";
@@ -18,8 +18,9 @@ import MessageVisitor from "./visitors/features/MessageVisitor";
 import ActionVisitor from "./visitors/features/ActionVisitor";
 
 /**
- * Main generator class for DisChord.
- * It extends the base Generator class and overrides the visit method to handle DisChord-specific AST nodes.
+ * Main generator class for DisChord: the base `Generator` with the dialect's sub-generators added
+ * to its registry. Node dispatch and the statement-parens decision are inherited, so chord's nodes
+ * go through exactly the same path here as in the base language.
  */
 export class DisChordGenerator extends Generator<DisChordNodeType, DisChordNode> {
     /**
@@ -34,18 +35,16 @@ export class DisChordGenerator extends Generator<DisChordNodeType, DisChordNode>
     ];
 
     /**
-     * Constructor for the DisChordGenerator class.
-     * @param context The active compilation context (symbol table, project paths, etc.).
-     * @param nodes The current file's complete top-level AST.
+     * {@link DisChordSubGenerators} indexed by node type. The base generator keeps its own index
+     * for chord's nodes; this one is asked first and the base one answers the rest.
+     * @private
+     * @static
      */
-    constructor(context: CompilationContext<DisChordNodeType>, nodes: DisChordASTNode[]) {
-        super(context, nodes);
-
-        this.registerVisitors();
-    }
+    private static readonly DisChordVisitorsByType = byTriggerToken(DisChordGenerator.DisChordSubGenerators);
 
     /**
-     * Populates the local IoC context with the native sub-generators mapping.
+     * Populates the local IoC context with the dialect's sub-generators and then chord's. The base
+     * constructor calls this override once, so nothing is registered twice.
      * @protected
      */
     protected registerVisitors (): void {
@@ -57,23 +56,13 @@ export class DisChordGenerator extends Generator<DisChordNodeType, DisChordNode>
     }
 
     /**
-     * Overrides the visit method to handle DisChord-specific AST nodes.
-     * It checks the type of the node and delegates code generation to the appropriate generator class based on the node type.
+     * Answers the dialect's sub-generators for the node types they own, and chord's own for the rest.
      * @override
-     * @param node The AST node to visit, which can be of various types defined in the DisChordNodeType enum.
-     * @returns The generated code for the given node.
+     * @param node - The node about to be generated.
      */
-    override visit(node: DisChordASTNode): string {
-        const GeneratorClass = DisChordGenerator.DisChordSubGenerators.find(SubGenerator =>
-            SubGenerator.triggerToken === node.type
-        );
+    protected override visitorFor(node: DisChordASTNode): SubGenerator<DisChordNodeType, DisChordNode> | undefined {
+        const VisitorClass = DisChordGenerator.DisChordVisitorsByType.get(node.type);
 
-        if (GeneratorClass) {
-            const instance = new GeneratorClass(this);
-
-            return instance.visit(node);
-        }
-
-        return super.visit(node);
+        return VisitorClass ? this.get(VisitorClass) : super.visitorFor(node);
     }
 }

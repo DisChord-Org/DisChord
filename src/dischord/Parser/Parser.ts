@@ -15,6 +15,7 @@ import DisChordStatementParser from './Grammar/DisChordStatementParser';
 import { UnreservedComponentDeclarations } from './Grammar/UnreservedComponentDeclarations';
 import ActionParser from './Grammar/features/ActionParser';
 import { DiscordActions } from '../tables/actions';
+import { byTriggerToken } from '../../chord/DelegateRegistry';
 
 /**
  * Main Orchestrator for DisChord's syntactic analysis.
@@ -52,6 +53,13 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
         MessageParser,
         CollectorParser
     ];
+
+    /**
+     * {@link DisChordSubParsers} indexed by the token each one answers to.
+     * @private
+     * @static
+     */
+    private static readonly DisChordParsersByToken = byTriggerToken(DisChordParser.DisChordSubParsers);
 
     /**
      * Injects DisChord-specific keywords into the global system 
@@ -169,7 +177,7 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
         const action = this.tryParseUnreservedAction();
         if (action) return action;
 
-        const ParserClass = DisChordParser.DisChordSubParsers.find(SubParser => SubParser.triggerToken === token.type);
+        const ParserClass = DisChordParser.DisChordParsersByToken.get(token.type);
 
         return ParserClass ? new ParserClass(this).parse() : null;
     }

@@ -2,6 +2,7 @@ import { ChordError } from "../../errors/ChordError";
 import { ErrorLevel } from "../../errors/types";
 import { CompilationContext } from "../model/CompilationContext";
 import { ASTNode, BaseNode, TokenType } from "../model/types";
+import { byTriggerToken } from "../DelegateRegistry";
 import { GeneratorContext } from "./GeneratorContext";
 import { SubGenerator, SubGeneratorClass } from "./SubGenerator";
 
@@ -78,6 +79,14 @@ export class Generator<T extends string, N extends BaseNode<T>> extends Generato
     ];
 
     /**
+     * {@link SubGenerators} indexed by the node type each one answers to: a visit is a lookup, not
+     * a scan of the list.
+     * @private
+     * @static
+     */
+    private static readonly VisitorsByType = byTriggerToken(Generator.SubGenerators);
+
+    /**
      * Populates the local IoC context with the native sub-generators mapping.
      * @protected
      */
@@ -95,11 +104,13 @@ export class Generator<T extends string, N extends BaseNode<T>> extends Generato
     }
 
     /**
-     * The native sub-generator in charge of a node, if there is one.
-     * @private
+     * The sub-generator in charge of a node, if there is one — this generator's own registry, so a
+     * subclass extends it by answering its dialect's node types before delegating here.
+     * @param node - The node about to be generated.
+     * @protected
      */
-    private visitorFor (node: ASTNode<T, N>): SubGenerator<T, N> | undefined {
-        const VisitorClass = this.nativeVisitors.find(cls => cls.triggerToken === node.type);
+    protected visitorFor(node: ASTNode<T, N>): SubGenerator<T, N> | undefined {
+        const VisitorClass = Generator.VisitorsByType.get(node.type) as SubGeneratorClass<T, N> | undefined;
 
         return VisitorClass && this.get(VisitorClass);
     }
@@ -116,9 +127,8 @@ export class Generator<T extends string, N extends BaseNode<T>> extends Generato
 
     /**
      * Processes an individual AST Node by routing it to its matching SubGenerator.
-     * Subclasses (e.g. `DisChordGenerator`) override this to extend the registry with their own
-     * node types, falling back to this base implementation — so this stays the single source of
-     * truth for the native Chord registry, and any override must keep calling `super.visit`.
+     * Which SubGenerator that is comes from {@link visitorFor}: it is what a dialect (e.g.
+     * `DisChordGenerator`) overrides to add its own node types, not this method.
      * @param node - The target node to be generated.
      */
     public visit(node: ASTNode<T, N>): string {
@@ -139,10 +149,10 @@ export class Generator<T extends string, N extends BaseNode<T>> extends Generato
      * responsible SubGenerator's `needsStatementParens` to decide whether its output needs
      * wrapping there (see `SubGenerator.needsStatementParens` / `BDOVisitor.needsStatementParens`).
      *
-     * Goes through the polymorphic `visit` (so subclass-registered node types, e.g. DisChord's,
-     * still resolve correctly) for the actual code, and separately checks the native Chord
-     * registry for `needsStatementParens` — safe because only a native Chord node type (BDO)
-     * currently overrides it; anything not in that registry simply doesn't need wrapping.
+     * Both the code and the `needsStatementParens` decision come from the same polymorphic
+     * {@link visitorFor}, so a dialect-registered node is asked for parens exactly like a native
+     * one (today only BDO answers `true`). A node no sub-generator claims gets no wrapping, and the
+     * `visit` that runs first is what reports it.
      * @param node - The target statement-position node to be generated.
      */
     public visitStatement(node: ASTNode<T, N>): string {

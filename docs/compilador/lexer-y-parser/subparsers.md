@@ -1,6 +1,6 @@
 # Subparsers por construcción
 
-`getChordSubParserByToken(tipo)` busca el subparser cuyo `triggerToken` coincide. Los principales están en `src/chord/Parser/Grammar/`:
+`getChordSubParserByToken(tipo)` consulta el índice de `SubParsers` por `triggerToken` (`byTriggerToken` en `src/chord/DelegateRegistry.ts`, construido una vez) y pide su instancia al registro. Los principales están en `src/chord/Parser/Grammar/`:
 
 | Grupo | Subparsers |
 | --- | --- |
