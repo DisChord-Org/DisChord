@@ -1,5 +1,5 @@
 import path from "node:path";
-import { GeneratedNames } from "../../constants/GeneratedNames";
+import { GeneratedNames } from "../../names/GeneratedNames";
 
 import { DisChordNode, DisChordNodeType, DisChordTokenType, StartBotNode } from "../../../types";
 import { intentsMap, SeyfertLocations } from "../../../tables/mappings";

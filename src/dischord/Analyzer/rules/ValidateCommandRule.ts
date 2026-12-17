@@ -4,7 +4,7 @@ import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { ExpressionNode, TokenType } from "../../../chord/model/types";
 import { CommandNode, DisChordASTNode, DisChordODBNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 import { CommandSchema } from "../../tables/schemas";
-import { discordNameProblem, slugifyCommandName } from "../../Generator/constants/commandNames";
+import { discordNameProblem, slugifyCommandName } from "../../Generator/names/commandNames";
 
 /**
  * Validates a `comando`'s own properties against {@link CommandSchema} — the same schema

@@ -1,12 +1,12 @@
 import { CommandNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
-import { GeneratedNames } from "../../constants/GeneratedNames";
+import { GeneratedNames } from "../../names/GeneratedNames";
 import { SubGenerator } from '../../../../chord/Generator/SubGenerator';
 import { VisitorHelpers } from "../VisitorHelpers";
 import { TokenTypeUnion } from '../../../../chord/model/types';
 import CommandOptionVisitor from '../components/CommandOptionVisitor';
 import { CommandSchema } from '../../../tables/schemas';
 import { CommandContextParameter, CommandScope } from '../../../tables/mappings';
-import { slugifyCommandName } from '../../constants/commandNames';
+import { slugifyCommandName } from '../../names/commandNames';
 import { CommandScopeNames } from '../../../CommandScopeNames';
 
 /**

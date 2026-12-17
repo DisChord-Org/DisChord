@@ -6,12 +6,12 @@ import { byTriggerToken } from "../DelegateRegistry";
 import { GeneratorContext } from "./GeneratorContext";
 import { SubGenerator, SubGeneratorClass } from "./SubGenerator";
 
-import { ConditionVisitor } from "./visitors/clis/ConditionVisitor";
-import { ExitVisitor } from "./visitors/clis/ExitVisitor";
-import { LoopVisitor } from "./visitors/clis/LoopVisitor";
-import { TryVisitor } from "./visitors/clis/TryVisitor";
-import { PassVisitor } from "./visitors/clis/PassVisitor";
-import { ReturnVisitor } from "./visitors/clis/ReturnVisitor";
+import { ConditionVisitor } from "./visitors/control/ConditionVisitor";
+import { ExitVisitor } from "./visitors/control/ExitVisitor";
+import { LoopVisitor } from "./visitors/control/LoopVisitor";
+import { TryVisitor } from "./visitors/control/TryVisitor";
+import { PassVisitor } from "./visitors/control/PassVisitor";
+import { ReturnVisitor } from "./visitors/control/ReturnVisitor";
 
 import { JSVisitor } from "./visitors/core/JSVisitor";
 import { NewVisitor } from "./visitors/core/NewVisitor";

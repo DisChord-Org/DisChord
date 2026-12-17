@@ -1,4 +1,4 @@
-import { GeneratedNames } from "../../../../src/dischord/Generator/constants/GeneratedNames";
+import { GeneratedNames } from "../../../../src/dischord/Generator/names/GeneratedNames";
 
 /**
  * What the generated code of a file declares at the top level, to compare it with {@link GeneratedNames}: not a

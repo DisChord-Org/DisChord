@@ -1,6 +1,6 @@
 import { Test } from "../../../Test";
 import Prettifier from "../../../../src/utils/Prettifier";
-import { GeneratedNames } from "../../../../src/dischord/Generator/constants/GeneratedNames";
+import { GeneratedNames } from "../../../../src/dischord/Generator/names/GeneratedNames";
 import { GeneratedNamesSync } from "../GeneratedNamesSyncCommand/GeneratedNamesSync";
 
 /**

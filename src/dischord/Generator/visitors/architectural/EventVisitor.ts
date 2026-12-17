@@ -1,5 +1,5 @@
 import { DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../../types";
-import { GeneratedNames } from "../../constants/GeneratedNames";
+import { GeneratedNames } from "../../names/GeneratedNames";
 import { SubGenerator } from '../../../../chord/Generator/SubGenerator';
 import { TokenTypeUnion } from '../../../../chord/model/types';
 import { VisitorHelpers } from "../VisitorHelpers";

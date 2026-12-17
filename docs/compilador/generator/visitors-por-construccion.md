@@ -2,7 +2,7 @@
 
 | Carpeta | Visitors |
 | --- | --- |
-| `clis/` (control de flujo) | `ConditionVisitor`, `LoopVisitor`, `TryVisitor`, `ReturnVisitor`, `ExitVisitor`, `PassVisitor` |
+| `control/` (control de flujo) | `ConditionVisitor`, `LoopVisitor`, `TryVisitor`, `ReturnVisitor`, `ExitVisitor`, `PassVisitor` |
 | `core/` | `JSVisitor` (inyecta JavaScript literal), `NewVisitor` |
 | `expressions/` | `BinaryExpressionVisitor`, `UnaryVisitor`, `NoUnary`, `ListVisitor`, `LiteralVisitor`, `ExpressionVisitor`, `BDOVisitor` |
 | `modularity/` | `ImportVisitor`, `ExportVisitor`, `FunctionVisitor` |

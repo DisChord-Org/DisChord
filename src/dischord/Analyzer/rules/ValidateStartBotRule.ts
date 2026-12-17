@@ -2,7 +2,7 @@ import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, StartBotNode } from "../../types";
 import { StartBotSchema, startBotCustomEntries, startBotDeclaredKeys } from "../../tables/schemas";
 import { Suggestion } from "../../../utils/Suggestion";
-import { reservedClientMembers } from "../../Generator/constants/clientMembers";
+import { reservedClientMembers } from "../../Generator/names/clientMembers";
 
 /**
  * Validates `encender bot { ... }` against {@link StartBotSchema}, and that its custom properties
