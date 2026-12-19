@@ -1,0 +1,3 @@
+clase Coche {
+    prop abierto tipo booleano es falso
+}

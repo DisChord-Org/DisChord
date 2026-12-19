@@ -34,6 +34,8 @@ export class PropertyParser<T extends string, N extends BaseNode<T>> extends Sub
         
         const isStatic: boolean = this.parent.decorators.matchAndDelete('fijar', true);
 
+        if (this.peek().type === TokenType.TIPO) this.parent.fail(`Las propiedades no admiten 'tipo': escribe 'prop ${id} es <valor>' (o 'prop ${id}', sin valor)`, this.peek());
+
         let value: ASTNode<T, N> = this.createUndefinedLiteral(keyword);
 
         if (this.match(TokenType.Es)) {
