@@ -5,7 +5,7 @@
 | Campo | Qué hace |
 | --- | --- |
 | `params` | Los parámetros del handler, en el orden de Seyfert: un nombre, `{ destructure: [...] }` o `{ fields: {...} }`. |
-| `guard` | Condición que hace `return` antes del programa. `mensajeCreado` ignora sus propios mensajes; `expulsado`, los servidores que solo se cayeron. |
+| `guard` | Condición que hace `return` antes del programa. `mensajeCreado` y `mensajeEditado` ignoran los mensajes del propio bot; `expulsado`, los servidores que solo se cayeron. |
 | `derived` | Nombres que el handler declara a partir de los parámetros (`servidorId`, `mensajeId`, `canalId`). |
 | `normalized` | Parámetros que se reasignan tras `derived`: `mensajeBorrado` deja `mensaje` como `indefinido` si no estaba en caché; `rolBorrado` convierte `{ guildId, roleId }` en `{ id, guildId }`. |
 | `types` | El tipo de un nombre cuando difiere del de `InjectedTypes`. |
