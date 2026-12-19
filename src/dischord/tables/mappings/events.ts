@@ -102,6 +102,7 @@ const events = {
     'mensajeEditado': {
         'name': 'messageUpdate',
         'params': [ { destructure: [ 'mensaje', 'mensajeAnterior' ] }, 'cliente' ],
+        'guard': 'mensaje.author?.id === cliente.botId',
         'intents': MessageContentIntents
     },
     'canalCreado': {
