@@ -8,12 +8,13 @@ import { AssignmentParser } from "./AssignmentParser";
  * 1.           ExpressionParser - (manager)
  * 2.           AssignmentParser - (lower)
  * 3.           LogicalParser
- * 4.           ComparisionParser
- * 5.           AditiveParser
- * 6.           ArithmeticParser
- * 7.           UnaryParser
- * 8.           AccessParser
- * 9.           PrimaryParser           ->      AssignmentParser (the items of a list and of a call),
+ * 4.           NotParser (a leading `no`)
+ * 5.           ComparisionParser
+ * 6.           AditiveParser
+ * 7.           ArithmeticParser
+ * 8.           UnaryParser
+ * 9.           AccessParser
+ * 10.           PrimaryParser           ->      AssignmentParser (the items of a list and of a call),
  *                                              ExpressionParser (a parenthesized expression),
  *                                              BDOParser (a `{ ... }` block)
  */

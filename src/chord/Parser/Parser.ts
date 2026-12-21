@@ -22,6 +22,7 @@ import { ComparisionParser } from "./Grammar/Expressions/ComparisionParser";
 import { ExpressionParser } from "./Grammar/Expressions/ExpressionParser";
 import { LiteralParser } from "./Grammar/Expressions/LiteralParser";
 import { LogicalParser } from "./Grammar/Expressions/LogicalParser";
+import { NotParser } from "./Grammar/Expressions/NotParser";
 import { UnaryParser } from "./Grammar/Expressions/UnaryParser";
 import { PrimaryParser } from "./Grammar/PrimaryParser/PrimaryParser";
 import { StatementParser } from "./Grammar/StatementParser/StatementParser";
@@ -112,12 +113,11 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
      */
     private static SubParsers: SubParserClass<TokenType, BaseNode<TokenType>>[] = [
         AditiveParser, ArithmeticParser, AssignmentParser,
-        ComparisionParser, ExpressionParser, LogicalParser,
+        ComparisionParser, ExpressionParser, LogicalParser, NotParser,
         UnaryParser, BDOParser, PrimaryParser, LiteralParser,
         AccessParser, StatementParser, VariableParser,
         BlockParser, ConditionParser, LoopParser, TryParser, CatchParser, ReturnParser,
-        PropertyParser, ImportParser, ExportParser, ClassParser,
-        ExitParser, PassParser, FunctionParser
+        PropertyParser, ImportParser, ExportParser, ClassParser, ExitParser, PassParser, FunctionParser
     ];
     /** {@link SubParsers} indexed by the token each one answers to. */
     private static readonly ParsersByToken = byTriggerToken(Parser.SubParsers);

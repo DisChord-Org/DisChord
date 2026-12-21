@@ -1,6 +1,6 @@
 import { ASTNode, BaseNode, TokenType, TokenTypeUnion } from "../../../model/types";
 import { BinaryLevelParser } from "./BinaryLevelParser";
-import { ComparisionParser } from "./ComparisionParser";
+import { NotParser } from "./NotParser";
 
 export class LogicalParser<T extends string, N extends BaseNode<T>> extends BinaryLevelParser<T, N> {
     /** To identify when this parser should be used */
@@ -13,8 +13,8 @@ export class LogicalParser<T extends string, N extends BaseNode<T>> extends Bina
 
     protected readonly operators = LogicalParser.keywords;
 
-    /** Parses one operand: the level below, ComparisionParser. */
+    /** Parses one operand: the level below, NotParser. */
     protected operand(): ASTNode<T, N> {
-        return this.parent.get(ComparisionParser).parse();
+        return this.parent.get(NotParser).parse();
     }
 }
