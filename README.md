@@ -174,6 +174,18 @@ funcion cargarDatos(url) {
   passed to a parameter without a type, `e.mensaje` stays `mensaje`.
 - `devolver` works in both blocks; a function returns on every path when both blocks do.
 
+### Names on values without a type
+
+On a value without a type (a parameter, what comes from `js(...)`...), the compiler cannot know which JavaScript name a
+member stands for. It decides when the code runs: the value's own member wins, and the built-in one is used otherwise.
+This has limits:
+
+- A result saved in a variable keeps the type the compiler guessed. After `var r es t.filtrar(1)`, `r` is taken as a list,
+  so `r.mapear(f)` is always `map`, even if `t` had its own `filtrar` that returned something with its own `mapear`.
+- `Conjunto|indefinido` is not enough to know it is a set: `x.agregar(1)` becomes `push`, also inside `si (x)`. Declare it
+  as `tipo Conjunto` to get `add`.
+- In a class that extends `Conjunto`, `super.agregar(v)` becomes `super.push(v)`, which a set does not have.
+
 ---
 
 ## Safety
