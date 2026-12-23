@@ -19,7 +19,9 @@ export const DiscordAction = {
     ListarCanales: 'listar canales',
     BanearMiembro: 'banear miembro',
     DesbanearUsuario: 'desbanear usuario',
-    ExpulsarMiembro: 'expulsar miembro'
+    ExpulsarMiembro: 'expulsar miembro',
+    DarRol: 'dar rol',
+    QuitarRol: 'quitar rol'
 } as const;
 
 /** The action an `ActionNode` performs. */
@@ -74,7 +76,8 @@ export const ModerationProperty = {
     Usuario: 'usuario',
     Razon: ActionProperty.Razon,
     Servidor: ActionProperty.Servidor,
-    BorrarMensajes: 'borrarMensajes'
+    BorrarMensajes: 'borrarMensajes',
+    Rol: 'rol'
 } as const;
 
 /** The range of seconds of messages a ban can delete (0 to 7 days), as Discord accepts it. */

@@ -178,20 +178,36 @@ funcion cargarDatos(url) {
 
 ## Safety
 
-The actions that change a server (`crear`, `editar` and `borrar canal`, `banear`, `desbanear` and `expulsar`) come with
+The actions that change a server (`crear`, `editar` and `borrar canal`, `banear`, `desbanear`, `expulsar`, `dar rol`
+and `quitar rol`) come with
 barriers that are part of the generated code and that the `.chord` file cannot turn off:
 
 - Never inside a loop, nor in the event that would set them off again (`crear canal` in `canalCreado`, `desbanear` in
   `usuarioBaneado`, `expulsar` in `entradaMiembro`...).
 - A `razon` for every deletion and every moderation action; the audit log also records who ordered it.
-- Inside a command, whoever runs it needs the permission (*Manage Channels*, *Ban Members* or *Kick Members*); in an event
+- Inside a command, whoever runs it needs the permission (*Manage Channels*, *Ban Members*, *Kick Members* or *Manage Roles*); in an event
   the bot acts alone. The `servidor` has to be the one the command runs in, and `editar`/`borrar canal` only work on channels
   that person can see.
 - A quota per server and action in a window of 10 minutes (10 to create a channel, 10 to edit, 5 to delete; 3 bans, 5 unbans,
-  5 kicks) that doubles for every order of magnitude of servers the bot is in, up to ×8. Ids are compared in their canonical
+  5 kicks, 30 roles given, 10 roles taken) that doubles for every order of magnitude of servers the bot is in, up to ×8. Ids are compared in their canonical
   form, so `11` and `011` share one quota.
-- Moderation never targets the bot, the owner of the server or whoever runs the command, and inside a command the target's
+- `banear` and `expulsar` never target the bot, the owner of the server or whoever runs the command, and inside a command the target's
   highest role must be below the invoker's (the owner is exempt). A 403 from Discord is rewritten in Spanish.
+
+`dar rol` and `quitar rol` give a member a role or take it away. `usuario`, `rol` (the id of the role or its object) and
+`razon` are required, and `servidor` is optional:
+
+```
+dar rol {
+    usuario miembro
+    rol "123456789012345678"
+    razon "bienvenida"
+}
+```
+
+The barrier is on the role, not on the member: inside a command it has to be below the highest role of whoever runs it
+(the owner is exempt), and that person needs *Manage Roles*. So a command where an ordinary member gives a role to
+themselves is refused; in an event, such as `entradaMiembro`, the bot acts alone.
 
 `crear canal` and `editar canal` take `permisos`, the permissions of the channel for a role or a member:
 

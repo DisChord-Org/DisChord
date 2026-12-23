@@ -30,3 +30,15 @@ export const KickMemberSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.ExpulsarMiembro,
     fields: moderationFields(DiscordAction.ExpulsarMiembro)
 };
+
+/** `dar rol { ... }`: `usuario`, `rol` and `razon` are required. */
+export const GiveRoleSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
+    name: DiscordAction.DarRol,
+    fields: [ ...moderationFields(DiscordAction.DarRol), SchemaFields.required(ModerationProperty.Rol) ]
+};
+
+/** `quitar rol { ... }`: `usuario`, `rol` and `razon` are required. */
+export const RemoveRoleSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
+    name: DiscordAction.QuitarRol,
+    fields: [ ...moderationFields(DiscordAction.QuitarRol), SchemaFields.required(ModerationProperty.Rol) ]
+};

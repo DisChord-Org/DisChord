@@ -1,6 +1,6 @@
 # Barreras de canales y moderación
 
-`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear` y `expulsar`. Un cambio en estos módulos afecta a los dos y pasa por revisión.
+`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear`, `expulsar`, `dar rol` y `quitar rol` (estas dos en `RoleRuntime`, que el módulo incluye). Un cambio en estos módulos afecta a los dos y pasa por revisión.
 
 | Acción | Cuota por ventana | Permiso del invocador | No puede ejecutarse dentro de |
 | --- | --- | --- | --- |
@@ -10,6 +10,8 @@
 | `banear miembro` | 3 | BanMembers | `usuarioDesbaneado` |
 | `desbanear usuario` | 5 | BanMembers | `usuarioBaneado` |
 | `expulsar miembro` | 5 | KickMembers | `entradaMiembro` |
+| `dar rol` | 30 | ManageRoles | |
+| `quitar rol` | 10 | ManageRoles | |
 
 Cada llamada pasa por estas comprobaciones, en orden:
 
@@ -17,8 +19,17 @@ Cada llamada pasa por estas comprobaciones, en orden:
 2. **Permiso de quien ejecuta** (`InvokerRuntime`). El dueño del servidor y `Administrator` lo tienen todo. Quien está aislado (timeout) es rechazado. Los permisos se calculan con sus roles y `@everyone`, no con `member.permissions`, porque en un comando de barra ese campo recoge también los overwrites del canal donde se ejecutó.
 3. **Visibilidad.** Quien ejecuta el comando debe ver el canal que se lee o se toca (`canSee` aplica los overwrites de `@everyone`, de sus roles y de él).
 4. **Cuota** (`QuotaRuntime`). La clave es `servidor:acción`, la ventana son 10 minutos y la cuota efectiva es la base × 2 por cada orden de magnitud de servidores del bot, con tope ×8. Los contadores viven en memoria y se pierden al reiniciar.
-5. **Moderación.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
+5. **`banear` y `expulsar`.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
 6. **Razón.** Va precedida de `[DisChord] comando <nombre> por <id>` o `[DisChord] evento` y se corta a 512 caracteres. En moderación es obligatoria.
+
+## `dar rol` y `quitar rol`
+
+La barrera es sobre el rol, no sobre quien lo recibe o lo pierde (`RoleRuntime`):
+
+- El rol tiene que existir en el servidor (se lee por REST, no de la caché) y no puede ser `@everyone`.
+- Dentro de un comando, debe estar por debajo del rol más alto de quien ejecuta; el dueño está exento. Quien ejecuta necesita `Gestionar roles`, así que un comando donde un miembro normal se pone un rol se rechaza.
+- En un evento no hay invocador: el límite es la jerarquía del propio bot, que comprueba Discord.
+- Se llama al proxy de Seyfert porque `addRole` y `removeRole` no admiten la razón.
 
 ## `permisos`
 

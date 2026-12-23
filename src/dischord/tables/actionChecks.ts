@@ -93,6 +93,20 @@ export class ActionChecks {
     }
 
     /**
+     * `rol` is a role, an id or a promise of one, checked like `usuario`.
+     */
+    public static namesARole (node: ActionNode, scope: ActionCheckScope): string | undefined {
+        const value = node.object.blocks[ModerationProperty.Rol];
+        const type = value && scope.infer(value);
+
+        if (type && ActionChecks.cannotNameAUser(type)) {
+            return `En '${node.action}', '${ModerationProperty.Rol}' debe ser un rol, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
+        }
+
+        return undefined;
+    }
+
+    /**
      * `borrarMensajes`, when it is a literal, is a whole number of seconds Discord accepts. The
      * runtime checks it again, since it may come from a variable.
      */

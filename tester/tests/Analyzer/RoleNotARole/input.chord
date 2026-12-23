@@ -1,0 +1,7 @@
+nuevo evento entradaMiembro {
+    quitar rol {
+        usuario miembro
+        rol 5
+        razon "bienvenida"
+    }
+}

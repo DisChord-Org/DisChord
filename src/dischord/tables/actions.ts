@@ -4,7 +4,8 @@ import {
     DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, ModerationProperty
 } from "../types";
 import {
-    BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, KickMemberSchema, ListChannelsSchema, UnbanUserSchema
+    BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, GiveRoleSchema, KickMemberSchema, ListChannelsSchema,
+    RemoveRoleSchema, UnbanUserSchema
 } from "./schemas";
 import { ActionChecks } from "./actionChecks";
 
@@ -57,7 +58,7 @@ export class DiscordActions {
             checks: []
         },
         [ActionFamily.Moderacion]: {
-            loopPattern: 'moderar en serie es el patrón de un baneo o una expulsión masivos',
+            loopPattern: 'moderar en serie es el patrón de un baneo, una expulsión o un cambio de roles masivos',
             quotaWindowMinutes: 10,
             quotaMaxTier: 3,
             checks: [ ActionChecks.namesAUser ]
@@ -152,7 +153,6 @@ export class DiscordActions {
             setsOff: [ 'usuarioBaneado' ],
             requiresServer: true,
             phrase: 'desbanear al usuario',
-            // unbanning needs the same permission as banning
             permission: { flag: 'BanMembers', name: 'Banear miembros' }
         },
         [DiscordAction.ExpulsarMiembro]: {
@@ -166,6 +166,30 @@ export class DiscordActions {
             requiresServer: true,
             phrase: 'expulsar al miembro',
             permission: { flag: 'KickMembers', name: 'Expulsar miembros' }
+        },
+        [DiscordAction.DarRol]: {
+            family: ActionFamily.Moderacion,
+            schema: GiveRoleSchema,
+            helper: 'giveRole',
+            args: [ { property: ModerationProperty.Usuario }, { property: ModerationProperty.Rol }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
+            writes: true,
+            quota: 30,
+            requiresServer: true,
+            phrase: 'dar el rol',
+            permission: { flag: 'ManageRoles', name: 'Gestionar roles' },
+            checks: [ ActionChecks.namesARole ]
+        },
+        [DiscordAction.QuitarRol]: {
+            family: ActionFamily.Moderacion,
+            schema: RemoveRoleSchema,
+            helper: 'removeRole',
+            args: [ { property: ModerationProperty.Usuario }, { property: ModerationProperty.Rol }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
+            writes: true,
+            quota: 10,
+            requiresServer: true,
+            phrase: 'quitar el rol',
+            permission: { flag: 'ManageRoles', name: 'Gestionar roles' },
+            checks: [ ActionChecks.namesARole ]
         }
     } as const satisfies Record<DiscordAction, ActionSpec>;
 

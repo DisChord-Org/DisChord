@@ -1,0 +1,13 @@
+nuevo evento entradaMiembro {
+    dar rol {
+        usuario miembro
+        rol "123"
+        razon "bienvenida"
+    }
+    quitar rol {
+        usuario miembro
+        rol "456"
+        razon "bienvenida"
+        servidor "789"
+    }
+}

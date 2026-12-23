@@ -1,0 +1,6 @@
+nuevo evento entradaMiembro {
+    dar rol {
+        usuario miembro
+        razon "bienvenida"
+    }
+}
