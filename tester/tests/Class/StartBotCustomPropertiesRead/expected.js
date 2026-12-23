@@ -41,7 +41,7 @@ client.setServices({
 
 client['version'] = '1.0';
 
-client.start().then(async () => {});
+client.start({ token: 't' }).then(async () => {});
 
 process.on('unhandledRejection', async (err) => {
     console.error(err);

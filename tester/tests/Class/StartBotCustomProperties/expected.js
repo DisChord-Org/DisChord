@@ -45,7 +45,7 @@ client['version'] = '1.0';
 client['contador'] = 0;
 client['cargado'] = await cargarDatos();
 
-client.start().then(async () => {});
+client.start({ token: 't' }).then(async () => {});
 
 process.on('unhandledRejection', async (err) => {
     console.error(err);

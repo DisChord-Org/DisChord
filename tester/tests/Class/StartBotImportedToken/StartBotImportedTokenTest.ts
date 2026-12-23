@@ -3,9 +3,8 @@ import { File } from "../../../../src/utils/File";
 
 /**
  * @class StartBotImportedTokenTest
- * @description Pins the imports that `seyfert.config.mjs` re-emits for the names the `encender bot`
- * block references: a library (`lib:X`) and a relative module are both specified from the project
- * root, since that is where the config file is written. The config is not part of the compiled file,
+ * @description Pins that the token goes to `client.start()` in the compiled file and never into
+ * `seyfert.config.mjs`, a file at the project root. The config is not part of the compiled file,
  * so it is compared with its own `expected.seyfert.config.mjs`, created on the first run.
  */
 export class StartBotImportedTokenTest extends Test {
@@ -17,14 +16,16 @@ export class StartBotImportedTokenTest extends Test {
     /**
      * @type {string}
      */
-    public readonly description: string = "It has to re-emit the imports a bot block uses into seyfert.config.mjs, specified from the project root";
+    public readonly description: string = "It has to hand the token to client.start() and keep it out of seyfert.config.mjs";
 
     /**
-     * Not a comparison of the compiled file: it compares the generated Seyfert config.
+     * Checks the start call of the compiled file and compares the generated Seyfert config.
      * @override
      */
     protected override async run (): Promise<void> {
-        await this.compile();
+        const { output } = await this.compile();
+
+        if (!output.includes('.start({ token: await (TOKEN) })')) throw new Error(`The token is not handed to start():\n${output}`);
 
         const extraFiles = this.compiledExtraFiles;
         const configPath = [ ...extraFiles.keys() ].find(file => file.endsWith('seyfert.config.mjs'));

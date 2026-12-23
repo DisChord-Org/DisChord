@@ -5,11 +5,7 @@ import { DisChordNode, DisChordNodeType, DisChordTokenType, StartBotNode } from 
 import { intentsMap, SeyfertLocations } from "../../../tables/mappings";
 import { startBotCustomEntries, startBotPrefixes } from "../../../tables/schemas";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
-import { IdentificatorNode, ImportNode, TokenType, TokenTypeUnion } from "../../../../chord/model/types";
-import { walkAST } from "../../../../chord/walkAST";
-import { ImportSpecifier } from "../../../../utils/ImportSpecifier";
-import { ImportVisitor } from "../../../../chord/Generator/visitors/modularity/ImportVisitor";
-import { ImportedModule } from "../../../../chord/ImportedModule";
+import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { GuildOutageRuntime } from "../../../corelib/runtime/GuildOutageRuntime";
 
 /**
@@ -41,18 +37,22 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
 
         this.requireOutputDirectories();
 
-        return this.clientTemplate(isArray ? prefix : `[${prefix}]`, includeSlash, this.customProperties(node));
+        const token = this.awaited(node.object.blocks['token'] as DisChordNode);
+
+        return this.clientTemplate(token, isArray ? prefix : `[${prefix}]`, includeSlash, this.customProperties(node));
     }
 
     /**
-     * The code that creates and starts the client.
+     * The code that creates and starts the client. The token is handed to `start()` here, so it is
+     * never written into `seyfert.config.mjs`, a file at the project root.
+     * @param token The generated expression of the bot token.
      * @param prefixes The generated array of command prefixes.
      * @param includeSlash Whether the slash commands must be uploaded once the client is up.
      * @param customProperties The assignments of the block's custom properties to the client.
      * @returns The generated client code.
      * @private
      */
-    private clientTemplate (prefixes: string, includeSlash: boolean, customProperties: string): string {
+    private clientTemplate (token: string, prefixes: string, includeSlash: boolean, customProperties: string): string {
         return `
             ${GeneratedNames.importStatement('client', '"')}
             const ${GeneratedNames.ClientConstantName} = new Client({
@@ -71,7 +71,7 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
 
             ${customProperties}
 
-            ${GeneratedNames.ClientConstantName}.start().then(async () => {
+            ${GeneratedNames.ClientConstantName}.start({ token: ${token} }).then(async () => {
                 ${includeSlash ? `await ${GeneratedNames.ClientConstantName}.uploadCommands().catch(error => console.log(error));` : ''}
             });
 
@@ -107,16 +107,13 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
 
     /**
      * Generates the Seyfert configuration file content based on the provided StartBotNode.
-     * @param node The StartBotNode containing the configuration for the bot, including the token and intents.
+     * @param node The StartBotNode containing the configuration for the bot, including the intents.
      * @returns The generated Seyfert configuration file content.
      */
     private generateSeyfertConfig(node: StartBotNode): string {
         const { blocks } = node.object;
-        const tokenNode = blocks['token']!;
         const intentsNode = blocks['intenciones'];
 
-        const token = this.parent.visit(tokenNode);
-        const forwardedImports = this.forwardReferencedImports(node);
         let intents = "[]";
 
         if (intentsNode && intentsNode.type === TokenType.LISTA) {
@@ -131,10 +128,8 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
         return `
             import { GatewayIntentBits } from "seyfert/lib/types/index.js";
             import { config } from "seyfert";
-            ${forwardedImports}
 
             export default config.bot({
-                token: ${token},
                 intents: ${intents},
                 locations: {
                     base: "dist",
@@ -144,63 +139,6 @@ export default class ClientInitVisitor extends SubGenerator<DisChordNodeType, Di
                 }
             });
         `;
-    }
-
-    /**
-     * `seyfert.config.mjs` is written directly to disk here, outside the normal per-file
-     * generation pipeline (see `visit()`) — so unlike the main compiled file, it never picks up
-     * the source file's own `importar` statements just by being part of the same AST render.
-     * This re-emits whichever of those imports the `encender bot` block actually references (any
-     * of them — not just one identifier in particular), so a project can `token ent.BOT_TOKEN`,
-     * `token miLibreria.leerToken()`, or anything else built on a real `importar`, the same way it
-     * already works in every other compiled file.
-     * @private
-     */
-    private forwardReferencedImports (node: StartBotNode): string {
-        const importNodes = this.parent.nodes.filter(
-            (n): n is ImportNode<DisChordNodeType> => n.type === TokenType.Importar
-        );
-
-        if (importNodes.length === 0) return '';
-
-        const referencedNames = new Set<string>();
-        walkAST<DisChordNodeType, DisChordNode>(node, current => {
-            if (current.type === TokenType.IDENTIFICADOR) {
-                referencedNames.add((current as unknown as IdentificatorNode<DisChordNodeType>).value);
-            }
-        });
-
-        const importVisitor = this.parent.get(ImportVisitor);
-
-        return importNodes
-            .filter(importNode => importNode.identificators.some(id => referencedNames.has(id)))
-            .map(importNode => importVisitor.renderImportStatement(importNode, this.resolveSpecifierFromProjectRoot(importNode.path)))
-            .join('\n');
-    }
-
-    /**
-     * Resolves an import's target module the same way `ImportVisitor` does (the `lib:` installed-
-     * library convention, or a plain relative path) but re-relativizes the result from
-     * `projectRoot` instead of the originating file's own `dist/` output directory, since that's
-     * where `seyfert.config.mjs` actually lives.
-     * @private
-     */
-    private resolveSpecifierFromProjectRoot (rawPath: string): string {
-        const cleanPath = rawPath.replace(/\.chord$/, '');
-        const projectRoot = this.parent.context.projectRoot;
-
-        let absoluteTarget: string;
-
-        const libraryEntry = new ImportedModule(this.parent.context, cleanPath).libraryEntry();
-
-        if (libraryEntry !== undefined) {
-            absoluteTarget = libraryEntry;
-        } else {
-            absoluteTarget = path.join(this.parent.context.outputDir, cleanPath);
-            if (!absoluteTarget.endsWith('.js')) absoluteTarget += '.js';
-        }
-
-        return ImportSpecifier.relative(projectRoot.absolutePath, absoluteTarget);
     }
 
     /**

@@ -48,17 +48,12 @@ export class ImportVisitor<T extends string, N extends BaseNode<T>> extends SubG
 
     /**
      * Renders the final `import ...` statement text for an already-resolved module specifier.
-     * Separated from path resolution so callers that resolve the specifier differently — e.g.
-     * `ClientInitVisitor`, re-emitting an import into `seyfert.config.mjs`, a file written outside
-     * the normal per-file `dist/` output location — can still produce identical import syntax
-     * (via `this.parent.get(ImportVisitor).renderImportStatement(...)`) without duplicating the
-     * destructured/namespace/side-effect-only branching below.
      * @param {Pick<ImportNode<T>, 'identificators' | 'isDestructured'>} node - The import's identifiers and form.
      * @param {string} specifier - The already-resolved module specifier (e.g. `"./lib/foo.mjs"`).
      * @returns {string} The fully compiled inline ESM import statement.
-     * @public
+     * @private
      */
-    public renderImportStatement (node: Pick<ImportNode<T>, 'identificators' | 'isDestructured'>, specifier: string): string {
+    private renderImportStatement (node: Pick<ImportNode<T>, 'identificators' | 'isDestructured'>, specifier: string): string {
         // if the import has no identifiers, it's a side-effect-only import.
         if (node.identificators.length === 0) {
             return `import "${specifier}"`;
