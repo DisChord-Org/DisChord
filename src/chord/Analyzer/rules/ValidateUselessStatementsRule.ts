@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode, TokenType } from "../../model/types";
-import { walkAST } from "../../walkAST";
+import { StatementLists } from "../utils/StatementLists";
 
 /**
  * Rejects a statement that is only a value or an operation whose result is thrown away: `var u es 1 2 3`
@@ -14,9 +14,6 @@ import { walkAST } from "../../walkAST";
  * Needs nothing but the tree, like the other checks that read the shape of the code.
  */
 export class ValidateUselessStatementsRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
-    /** The keys of a node that hold a sequence of statements. */
-    private static readonly StatementLists: readonly string[] = ['body', 'consequent', 'alternate'];
-
     /** The statements that are a plain value: they do nothing at all. */
     private static readonly Values: ReadonlySet<string> = new Set([ TokenType.LITERAL, TokenType.IDENTIFICADOR, TokenType.LISTA ]);
 
@@ -32,18 +29,7 @@ export class ValidateUselessStatementsRule<T extends string, N extends BaseNode<
     check (nodes: ASTNode<T, N>[]): void {
         nodes.forEach(node => this.validate(node));
 
-        this.walkScoped(nodes, node => {
-            // the elements of a list are held in a `body` too, and they are not statements
-            if (node.type === TokenType.LISTA) return;
-
-            const fields = node as unknown as Record<string, unknown>;
-
-            ValidateUselessStatementsRule.StatementLists.forEach(key => {
-                const list = fields[key];
-
-                if (Array.isArray(list)) list.forEach(child => this.validate(child as ASTNode<T, N>));
-            });
-        });
+        this.walk(nodes, node => StatementLists.of(node).forEach(child => this.validate(child)));
     }
 
     /**
@@ -61,12 +47,6 @@ export class ValidateUselessStatementsRule<T extends string, N extends BaseNode<
     }
 
     private hasEffect (operation: ASTNode<T, N>): boolean {
-        let found = false;
-
-        walkAST(operation, node => {
-            if (ValidateUselessStatementsRule.Effects.has(node.type)) found = true;
-        });
-
-        return found;
+        return this.some([ operation ], node => ValidateUselessStatementsRule.Effects.has(node.type));
     }
 }

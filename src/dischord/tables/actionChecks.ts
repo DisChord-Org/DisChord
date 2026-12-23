@@ -36,7 +36,7 @@ export class ActionChecks {
             const target = blocks[OverwriteProperty.Rol] ?? blocks[OverwriteProperty.Miembro]!;
             const type = scope.infer(target as DisChordASTNode);
 
-            if (type && ActionChecks.cannotNameAUser(type)) return `En 'permisos', 'rol' y 'miembro' son un texto con un identificador o su objeto, no ${type.format()}.`;
+            if (type && ActionChecks.cannotBeAnId(type)) return `En 'permisos', 'rol' y 'miembro' son un texto con un identificador o su objeto, no ${type.format()}.`;
 
             const [ allowed, denied ] = [ OverwriteProperty.Permitir, OverwriteProperty.Denegar ].map(key => ActionChecks.literalList(blocks[key] as DisChordNode | ListNode<DisChordNodeType, DisChordNode> | undefined));
 
@@ -82,25 +82,26 @@ export class ActionChecks {
      * `usuario` is a user, an id or a promise of one; what is known not to be any of them is an error.
      */
     public static namesAUser (node: ActionNode, scope: ActionCheckScope): string | undefined {
-        const value = node.object.blocks[ModerationProperty.Usuario];
-        const type = value && scope.infer(value);
-
-        if (type && ActionChecks.cannotNameAUser(type)) {
-            return `En '${node.action}', '${ModerationProperty.Usuario}' debe ser un usuario, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
-        }
-
-        return undefined;
+        return ActionChecks.namesAnId(node, scope, ModerationProperty.Usuario);
     }
 
     /**
      * `rol` is a role, an id or a promise of one, checked like `usuario`.
      */
     public static namesARole (node: ActionNode, scope: ActionCheckScope): string | undefined {
-        const value = node.object.blocks[ModerationProperty.Rol];
+        return ActionChecks.namesAnId(node, scope, ModerationProperty.Rol);
+    }
+
+    /**
+     * What `usuario` and `rol` share: each is called in the message as its property is.
+     * @private
+     */
+    private static namesAnId (node: ActionNode, scope: ActionCheckScope, property: typeof ModerationProperty.Usuario | typeof ModerationProperty.Rol): string | undefined {
+        const value = node.object.blocks[property];
         const type = value && scope.infer(value);
 
-        if (type && ActionChecks.cannotNameAUser(type)) {
-            return `En '${node.action}', '${ModerationProperty.Rol}' debe ser un rol, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
+        if (type && ActionChecks.cannotBeAnId(type)) {
+            return `En '${node.action}', '${property}' debe ser un ${property}, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
         }
 
         return undefined;
@@ -123,10 +124,11 @@ export class ActionChecks {
     }
 
     /**
+     * Whether a type is known not to be an id, an object that has one or a promise of either.
      * @private
      */
-    private static cannotNameAUser (type: unknown): boolean {
-        if (type instanceof UnionDataType) return type.members.every(member => ActionChecks.cannotNameAUser(member));
+    private static cannotBeAnId (type: unknown): boolean {
+        if (type instanceof UnionDataType) return type.members.every(member => ActionChecks.cannotBeAnId(member));
         if (type instanceof ArrayDataType || type instanceof TupleDataType) return true;
 
         return type instanceof PrimitiveDataType && type.name !== PrimitiveDataType.Texto.name;

@@ -1,46 +1,9 @@
-import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType, EmbedDeclarationNode } from "../../../types";
-import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
-import { SubParser } from "../../../../chord/Parser/SubParser";
+import { EmbedDeclarationNode, DisChordDeclarationKind, DisChordTokenType } from "../../../types";
+import ComponentDeclarationParser from "./ComponentDeclarationParser";
 
-/**
- * The Embed Declaration Parser.
- * Parses an embed value: `<Nombre> { ... }` (invoked after the caller already matched the
- * literal `embed` identifier and consumed the leading `nuevo` token — see
- * `DisChordParser.parseCustomStatement`). Reuses `BDOParser` for the body, so the property
- * syntax is identical to the existing anonymous inline form (`embed { titulo "..."; }`).
- *
- * Always produces a bare `EmbedDeclarationNode` — it does not decide whether the result should
- * be bound to a reusable name; that's `DisChordStatementParser`'s job, since only it knows
- * whether this was reached from a top-level statement position or nested as an expression value.
- */
-export default class EmbedDeclarationParser extends SubParser<DisChordNodeType, DisChordNode> {
-    /**
-     * The node type string that triggers the activation of this specific sub-parser.
-     * @public
-     * @static
-     */
-    static triggerToken: DisChordNodeType | undefined = undefined;
-
-    /**
-     * Collection of reserved keywords this specific sub-parser registers
-     */
-    static keywords: TokenTypeUnion<DisChordNodeType>[] = [];
-
-    /**
-     * Parses an embed value.
-     * Expected structure (the literal 'embed' identifier already consumed by the caller): `<Nombre> {...}`
-     * @returns {EmbedDeclarationNode} The AST node representing the embed value.
-     */
-    parse (): EmbedDeclarationNode {
-        // the word `embed`, already consumed by the dispatcher
-        const start = this.peek('prev');
-        const name = this.declare(DisChordDeclarationKind.Embed, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del embed"));
-        const body = this.parseBDO();
-
-        return this.createNode<EmbedDeclarationNode>({
-            type: DisChordTokenType.CREAR_EMBED,
-            name,
-            body
-        }, start);
-    }
+/** Parses an embed value: `embed <Nombre> { titulo "..." }`. */
+export default class EmbedDeclarationParser extends ComponentDeclarationParser<EmbedDeclarationNode> {
+    protected readonly nodeType = DisChordTokenType.CREAR_EMBED;
+    protected readonly declarationKind = DisChordDeclarationKind.Embed;
+    protected readonly missingNameMessage = "Se debe especificar el nombre del embed";
 }

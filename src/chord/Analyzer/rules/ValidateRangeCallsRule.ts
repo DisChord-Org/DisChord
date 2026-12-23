@@ -52,12 +52,6 @@ export class ValidateRangeCallsRule<T extends string, N extends BaseNode<T>> ext
             this.fail(`'${name}' necesita uno o dos argumentos (el final, o el inicio y el final) y se ${count === 1 ? 'encontró' : 'encontraron'} ${count}`, call);
         }
 
-        call.params.forEach((argument, index) => {
-            const type = this.inferrer.infer(argument);
-
-            if (type && !PrimitiveDataType.Numero.isAssignableFrom(type)) {
-                this.fail(`El argumento ${index + 1} de '${name}' es de tipo '${type.format()}', se esperaba '${PrimitiveDataType.Numero.format()}'`, argument);
-            }
-        });
+        call.params.forEach((argument, index) => this.checkArgument(argument, index, name, PrimitiveDataType.Numero));
     }
 }

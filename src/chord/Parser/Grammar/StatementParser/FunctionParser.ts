@@ -89,11 +89,7 @@ export class FunctionParser<T extends string, N extends BaseNode<T>> extends Sub
 
         this.consume(TokenType.Funcion);
 
-        // a method may be named after a reserved word (`funcion en() {}`); a free function may not.
-        const nextToken = this.peek();
-        const nameType = flags.method && this.isReservedMemberName(nextToken) ? nextToken.type : TokenType.IDENTIFICADOR;
-
-        return this.declare(flags.method ? DeclarationKind.Method : DeclarationKind.Function, this.consume(nameType, "Se esperaba el nombre de la función."));
+        return this.declare(flags.method ? DeclarationKind.Method : DeclarationKind.Function, this.consumeMemberName(flags.method, "Se esperaba el nombre de la función."));
     }
 
     private reset () {

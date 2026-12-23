@@ -22,15 +22,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
     private static readonly STATEMENTS_BY_CONTEXT: readonly string[] = [ TokenType.Funcion, TokenType.Prop, TokenType.Decorador, TokenType.Nuevo ];
 
     /**
-     * Entry point for the SubParser: consumes the BDO and answers its node.
-     * @param mode - The mode requested for the block (see `parseODB`).
-     */
-    public parse(mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
-        return this.parseODB(mode);
-    }
-
-    /**
-     * Main ODB parsing logic. A block has up to two parts: its **properties**, one `clave valor`
+     * Consumes the BDO and answers its node. A block has up to two parts: its **properties**, one `clave valor`
      * after another with no separator, and its **code**, which starts at the first entry that is
      * code and runs to the closing brace. A block with code is an intelligent one
      * (`ODBMode.Intelligent`).
@@ -46,7 +38,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      * @returns A constructed ODBNode containing properties (blocks) and logic (body).
      * @throws {ChordError} If code follows the properties without an empty line in between.
      */
-    private parseODB(mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
+    public parse(mode: ODBMode = ODBMode.Simple): ODBNode<T, N> {
         const open = this.consume(TokenType.L_BRACE);
 
         const blocks: Record<string, ASTNode<T, N>> = {};

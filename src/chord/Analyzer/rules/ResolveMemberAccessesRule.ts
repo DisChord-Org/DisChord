@@ -1,5 +1,5 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { ASTNode, AccessNode, AssignmentNode, BaseNode, CallNode, CompilerMetadata, NewNode, TokenType } from "../../model/types";
+import { ASTNode, AccessNode, AssignmentNode, BaseNode, CallNode, NewNode, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { AnyDataType, DataType, UnionDataType } from "../../model/DataType";
 import { ResolvedMember } from "../../corelib";
@@ -132,8 +132,7 @@ export class ResolveMemberAccessesRule<T extends string, N extends BaseNode<T>> 
      */
     private resolveSuperAccess (access: AccessNode<T, N>, role: AccessRole): void {
         const symbolTable = this.context.symbolTable;
-        const currentClass = symbolTable.getMetadata(CompilerMetadata.CurrentClass);
-        let parent = currentClass === undefined ? undefined : symbolTable.classes.superClassOf(currentClass);
+        let parent = symbolTable.currentSuperClass;
 
         if (parent === undefined || symbolTable.classes.findMember(parent, access.property)) return;
 

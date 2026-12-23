@@ -1,7 +1,6 @@
 import { ActionNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
 import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
-import { Parser } from "../../../../chord/Parser/Parser";
 import { DiscordActions } from "../../../tables/actions";
 
 /**
@@ -23,13 +22,6 @@ export default class ActionParser extends SubParser<DisChordNodeType, DisChordNo
      * Collection of reserved keywords this specific sub-parser registers (none: see the class).
      */
     static keywords: TokenTypeUnion<DisChordNodeType>[] = [];
-
-    /**
-     * @param parent - The main Parser context for token expression handling
-     */
-    constructor (protected parent: Parser<DisChordNodeType, DisChordNode>) {
-        super(parent);
-    }
 
     /**
      * Parses an action block. Only reached for a verb and an object that name a row of the table.

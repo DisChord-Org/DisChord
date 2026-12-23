@@ -69,15 +69,17 @@ export abstract class SubParser<T extends string, N extends BaseNode<T>> {
     }
 
     /**
-     * Whether a token is a reserved word whose own text can be used as the name of a class member
+     * Consumes the name of a function or a property. That of a class member can be a reserved word
      * (`funcion en() {}`, `prop entre`), so members can carry the names of the core library's
-     * (`Lista.en`). Free functions, variables, parameters and class names don't use this: they keep
-     * rejecting reserved words.
-     * @param token - The token to check.
-     * @returns `true` if it is a keyword written as a plain word.
+     * (`Lista.en`); a free one, like variables, parameters and class names, keeps rejecting them.
+     * @param isMember - Whether the name is that of a class member.
+     * @param message - The error if there is no name.
+     * @returns The token of the name.
      */
-    protected isReservedMemberName(token: Token<T>): boolean {
-        return TokenStream.isKeywordWord(token);
+    protected consumeMemberName(isMember: boolean, message: string): Token<T> {
+        const next = this.peek();
+
+        return this.consume(isMember && TokenStream.isKeywordWord(next) ? next.type : TokenType.IDENTIFICADOR, message);
     }
 
     /**

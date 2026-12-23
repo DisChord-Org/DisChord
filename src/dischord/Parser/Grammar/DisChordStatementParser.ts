@@ -1,8 +1,8 @@
-import { NewNode, Token, TokenType, TokenTypeUnion, VariableNode } from '../../../chord/model/types';
+import { Token, TokenType, TokenTypeUnion, VariableNode } from '../../../chord/model/types';
 import { SubParser } from '../../../chord/Parser/SubParser';
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from '../../types';
 import { StatementParser } from '../../../chord/Parser/Grammar/StatementParser/StatementParser';
-import { AccessParser } from '../../../chord/Parser/Grammar/Expressions/AccessParser';
+import { PrimaryParser } from '../../../chord/Parser/Grammar/PrimaryParser/PrimaryParser';
 import { UnreservedComponentDeclarations } from './UnreservedComponentDeclarations';
 
 /**
@@ -29,20 +29,9 @@ export default class DisChordStatementParser extends SubParser<DisChordNodeType,
     public parse(): DisChordASTNode {
         const token = this.peek();
 
+        // `nuevo` is read as in any expression: what a statement adds is the name of a component
         if (token.type === TokenType.Nuevo) {
-            const keyword = this.consume(TokenType.Nuevo);
-
-            const customStatement = this.parent.parseCustomStatement();
-            if (customStatement) return this.bindReusableName(customStatement, keyword);
-
-            const classShorthand = this.parent.tryParseClassShorthand();
-            if (classShorthand) return classShorthand;
-
-            const call = this.parent.get(AccessParser).parse();
-            return this.createNode<NewNode<DisChordNodeType, DisChordNode>>({
-                type: TokenType.Nuevo,
-                object: call
-            }, keyword);
+            return this.bindReusableName(this.parent.get(PrimaryParser).parse(), token);
         }
 
         return this.parent.get(StatementParser).parse();

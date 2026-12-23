@@ -28,6 +28,17 @@ export class SchemaFields {
     }
 
     /**
+     * An optional field that goes in the object the generator builds from the block (see `FieldSpec.output`).
+     * @param {string} key - The property's key inside the BDO.
+     * @param {string} output - Its name in that object.
+     * @param {DataType} type - The type the value must have.
+     * @returns {FieldSpec} The field.
+     */
+    public static payload (key: string, output: string, type: DataType): FieldSpec {
+        return { ...SchemaFields.value(key, JSFallback.Undefined, type), output };
+    }
+
+    /**
      * A field that must be present and passes its value through as it is.
      * @param {string} key - The property's key inside the BDO.
      * @param {DataType} [type] - The type the value must have, if it takes only one.

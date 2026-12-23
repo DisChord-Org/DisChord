@@ -28,9 +28,7 @@ export class PropertyParser<T extends string, N extends BaseNode<T>> extends Sub
 
         const keyword = this.consume(TokenType.Prop);
 
-        const nextToken = this.peek();
-        const nameType = isClassMember && this.isReservedMemberName(nextToken) ? nextToken.type : TokenType.IDENTIFICADOR;
-        const id = this.declare(DeclarationKind.Property, this.consume(nameType, "Se esperaba el nombre de la propiedad"));
+        const id = this.declare(DeclarationKind.Property, this.consumeMemberName(isClassMember, "Se esperaba el nombre de la propiedad"));
         
         const isStatic: boolean = this.parent.decorators.matchAndDelete('fijar', true);
 

@@ -2,6 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { ASTNode, BaseNode, CallNode, ExpressionNode, ReturnNode, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { VoidDataType } from "../../model/DataType";
+import { StatementLists } from "../utils/StatementLists";
 
 /**
  * A call that returns no value (`nada`: `consola.imprimir(...)`, a function without `devolver`) has nothing to
@@ -17,9 +18,6 @@ import { VoidDataType } from "../../model/DataType";
  * Runs after every variable's type is resolved, walking the tree with the same scopes as the earlier passes.
  */
 export class ValidateNoValueUsesRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
-    /** The keys of a node that hold a sequence of statements. */
-    private static readonly StatementLists: readonly string[] = ['body', 'consequent', 'alternate'];
-
     /** What the parent of a call makes of it, by the type of the parent, for the message. */
     private static readonly Uses: Readonly<Record<string, string>> = {
         [TokenType.LLAMADA]: 'argumento',
@@ -63,14 +61,7 @@ export class ValidateNoValueUsesRule<T extends string, N extends BaseNode<T>> ex
      * @private
      */
     private markStatements (node: ASTNode<T, N>): void {
-        if (node.type === TokenType.LISTA) return;
-
-        const fields = node as unknown as Record<string, unknown>;
-
-        ValidateNoValueUsesRule.StatementLists.forEach(key => {
-            const list = fields[key];
-            if (Array.isArray(list)) list.forEach(child => this.statements.add(child));
-        });
+        StatementLists.of(node).forEach(child => this.statements.add(child));
 
         if (node.type === TokenType.Devolver) {
             const operand = (node as ReturnNode<T, N>).object;

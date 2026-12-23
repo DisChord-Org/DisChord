@@ -17,13 +17,7 @@ export class RequiresMessageHelperRule extends AnalysisRule<DisChordNodeType, Di
      * @override
      */
     check (nodes: DisChordASTNode[]): void {
-        let needsMessageHelper = false;
-
-        this.walk(nodes, current => {
-            if (current.type === DisChordTokenType.CREAR_MENSAJE) needsMessageHelper = true;
-        });
-
-        if (!needsMessageHelper) return;
+        if (!this.some(nodes, node => node.type === DisChordTokenType.CREAR_MENSAJE)) return;
 
         this.sharedModules.insert(nodes, createMessageModule, [ createMessageHelperName ]);
     }

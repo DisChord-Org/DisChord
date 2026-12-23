@@ -1,4 +1,5 @@
 import { AccessNodeByIndex, ASTNode, BaseNode, Location, TokenType } from "../model/types";
+import { DataType } from "../model/DataType";
 import { isIdentificatorNode } from "../ast.guards";
 import { CompilationContext } from "../model/CompilationContext";
 import { walkAST } from "../walkAST";
@@ -87,6 +88,23 @@ export abstract class AnalysisRule<T extends string, N extends BaseNode<T>> {
     }
 
     /**
+     * Checks the argument a call passes to a parameter. An argument of unknown type is not rejected.
+     * @param {ASTNode<T, N>} argument - The argument.
+     * @param {number} index - Its position in the call, from 0.
+     * @param {string} name - What is called, as the message names it.
+     * @param {DataType} [expected] - The type of the parameter; `undefined` leaves the argument unchecked.
+     * @throws {DisChordError} If the argument does not fit.
+     * @protected
+     */
+    protected checkArgument (argument: ASTNode<T, N>, index: number, name: string, expected: DataType | undefined): void {
+        const type = this.inferrer.infer(argument);
+
+        if (expected && type && !expected.isAssignableFrom(type)) {
+            this.fail(`El argumento ${index + 1} de '${name}' es de tipo '${type.format()}', se esperaba '${expected.format()}'`, argument);
+        }
+    }
+
+    /**
      * Walks `nodes` like `walkAST`, without entering any scope (see {@link walkScoped} for that), with
      * the types of the rule inferred.
      * @param {ASTNode<T, N>[]} nodes - The top-level AST nodes to walk.
@@ -96,6 +114,23 @@ export abstract class AnalysisRule<T extends string, N extends BaseNode<T>> {
      */
     protected walk (nodes: ASTNode<T, N>[], visit: (node: ASTNode<T, N>) => void, exit?: (node: ASTNode<T, N>) => void): void {
         nodes.forEach(node => walkAST<T, N>(node, visit, exit));
+    }
+
+    /**
+     * Whether any node of `nodes`, at any depth, satisfies `matches`. No scope is entered (see {@link walk}).
+     * @param {ASTNode<T, N>[]} nodes - The AST nodes to look in.
+     * @param {(node: ASTNode<T, N>) => boolean} matches - What is looked for; not called again once a node satisfies it.
+     * @returns {boolean}
+     * @protected
+     */
+    protected some (nodes: ASTNode<T, N>[], matches: (node: ASTNode<T, N>) => boolean): boolean {
+        let found = false;
+
+        this.walk(nodes, node => {
+            found = found || matches(node);
+        });
+
+        return found;
     }
 
     /**

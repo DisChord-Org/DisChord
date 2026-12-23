@@ -1,46 +1,9 @@
-import { DisChordDeclarationKind, DisChordNode, DisChordNodeType, DisChordTokenType, ButtonDeclarationNode } from "../../../types";
-import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
-import { SubParser } from "../../../../chord/Parser/SubParser";
+import { ButtonDeclarationNode, DisChordDeclarationKind, DisChordTokenType } from "../../../types";
+import ComponentDeclarationParser from "./ComponentDeclarationParser";
 
-/**
- * The Button Declaration Parser.
- * Parses a button value: `<Nombre> { ... }` (invoked after the caller already matched the
- * literal `boton` identifier — see `UnreservedComponentDeclarations`). Reuses `BDOParser` for the
- * body, so the property syntax is identical to the existing anonymous inline form
- * (`boton { id "..."; etiqueta "..."; estilo "..."; }`).
- *
- * Always produces a bare `ButtonDeclarationNode` — it does not decide whether the result should
- * be bound to a reusable name; that's `DisChordStatementParser`'s job, since only it knows
- * whether this was reached from a top-level statement position or nested as an expression value.
- */
-export default class ButtonDeclarationParser extends SubParser<DisChordNodeType, DisChordNode> {
-    /**
-     * The node type string that triggers the activation of this specific sub-parser.
-     * @public
-     * @static
-     */
-    static triggerToken: DisChordNodeType | undefined = undefined;
-
-    /**
-     * Collection of reserved keywords this specific sub-parser registers
-     */
-    static keywords: TokenTypeUnion<DisChordNodeType>[] = [];
-
-    /**
-     * Parses a button value.
-     * Expected structure (the literal 'boton' identifier already consumed by the caller): `<Nombre> {...}`
-     * @returns {ButtonDeclarationNode} The AST node representing the button value.
-     */
-    parse (): ButtonDeclarationNode {
-        // the word `boton`, already consumed by the dispatcher
-        const start = this.peek('prev');
-        const name = this.declare(DisChordDeclarationKind.Button, this.consume(TokenType.IDENTIFICADOR, "Se debe especificar el nombre del botón"));
-        const body = this.parseBDO();
-
-        return this.createNode<ButtonDeclarationNode>({
-            type: DisChordTokenType.CREAR_BOTON,
-            name,
-            body
-        }, start);
-    }
+/** Parses a button value: `boton <Nombre> { id "..." etiqueta "..." estilo "..." }`. */
+export default class ButtonDeclarationParser extends ComponentDeclarationParser<ButtonDeclarationNode> {
+    protected readonly nodeType = DisChordTokenType.CREAR_BOTON;
+    protected readonly declarationKind = DisChordDeclarationKind.Button;
+    protected readonly missingNameMessage = "Se debe especificar el nombre del botón";
 }

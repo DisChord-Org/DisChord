@@ -10,13 +10,7 @@ import { SchemaFields } from "./SchemaFields";
  * optional here; each action's schema decides which are required. A channel, a category or a
  * server is given by its id or by the object of it, as the runtime reads either.
  */
-const ChannelNameField = {
-    key: ChannelProperty.Nombre,
-    kind: FieldKind.Value,
-    default: JSFallback.Undefined,
-    output: 'name',
-    type: PrimitiveDataType.Texto
-} satisfies FieldSpec;
+const ChannelNameField = SchemaFields.payload(ChannelProperty.Nombre, 'name', PrimitiveDataType.Texto);
 
 /** The kind of a channel: one of `ChannelTypes`. Also a filter of `listar canales`. */
 const ChannelKindField = {
@@ -30,60 +24,18 @@ const ChannelKindField = {
 } satisfies FieldSpec;
 
 /** The category a channel is in. Also a filter of `listar canales`. */
-const ChannelCategoryField = {
-    key: 'categoria',
-    kind: FieldKind.Value,
-    default: JSFallback.Undefined,
-    output: ChannelPayload.Parent,
-    type: SchemaFields.TextOrObject
-} satisfies FieldSpec;
+const ChannelCategoryField = SchemaFields.payload('categoria', ChannelPayload.Parent, SchemaFields.TextOrObject);
 
 /** The properties of a channel besides its name, shared by `crear canal` and `editar canal`. */
 const ChannelPropertyFields = [
     ChannelKindField,
-    {
-        key: 'tema',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'topic',
-        type: PrimitiveDataType.Texto
-    },
-    {
-        key: 'nsfw',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'nsfw',
-        type: PrimitiveDataType.Booleano
-    },
+    SchemaFields.payload('tema', 'topic', PrimitiveDataType.Texto),
+    SchemaFields.payload('nsfw', 'nsfw', PrimitiveDataType.Booleano),
     ChannelCategoryField,
-    {
-        key: 'posicion',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'position',
-        type: PrimitiveDataType.Numero
-    },
-    {
-        key: 'modoLento',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'rate_limit_per_user',
-        type: PrimitiveDataType.Numero
-    },
-    {
-        key: 'bitrate',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'bitrate',
-        type: PrimitiveDataType.Numero
-    },
-    {
-        key: 'limiteUsuarios',
-        kind: FieldKind.Value,
-        default: JSFallback.Undefined,
-        output: 'user_limit',
-        type: PrimitiveDataType.Numero
-    }
+    SchemaFields.payload('posicion', 'position', PrimitiveDataType.Numero),
+    SchemaFields.payload('modoLento', 'rate_limit_per_user', PrimitiveDataType.Numero),
+    SchemaFields.payload('bitrate', 'bitrate', PrimitiveDataType.Numero),
+    SchemaFields.payload('limiteUsuarios', 'user_limit', PrimitiveDataType.Numero)
 ] satisfies FieldSpec[];
 
 /** A list of channel permissions (`permitir`, `denegar`). */
@@ -160,7 +112,7 @@ export const GetChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.ObtenerCanal,
     fields: [
         SchemaFields.value(ChannelProperty.Id, JSFallback.Undefined, SchemaFields.TextOrObject),
-        SchemaFields.value(ChannelNameField.key, JSFallback.Undefined, SchemaFields.TextOrNumber),
+        SchemaFields.value(ChannelProperty.Nombre, JSFallback.Undefined, SchemaFields.TextOrNumber),
         ChannelKindField,
         ChannelCategoryField,
         SchemaFields.Server
@@ -175,12 +127,6 @@ export const ListChannelsSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
         ChannelKindField,
         ChannelCategoryField,
         { ...ChannelNameField, type: SchemaFields.TextOrNumber },
-        {
-            key: 'nombreContiene',
-            kind: FieldKind.Value,
-            default: JSFallback.Undefined,
-            output: 'nameContains',
-            type: SchemaFields.TextOrNumber
-        }
+        SchemaFields.payload('nombreContiene', 'nameContains', SchemaFields.TextOrNumber)
     ]
 };

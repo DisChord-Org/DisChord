@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
 import { UserMemberResolver } from "../utils/UserMemberResolver";
-import { ASTNode, BaseNode, CallNode, CompilerMetadata, Symbol, SymbolKind, TokenType } from "../../model/types";
+import { ASTNode, BaseNode, CallNode, Symbol, SymbolKind, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { ArrayDataType, DataType, PrimitiveDataType } from "../../model/DataType";
 import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
@@ -69,18 +69,6 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
         const missing = signature.params.slice(call.params.length).some(type => type && !type.isAssignableFrom(PrimitiveDataType.Indefinido));
 
         if (call.params.length > expected || missing) this.fail(`'${name}' espera ${expected} argumento(s) pero se le pasaron ${call.params.length}`, call);
-    }
-
-    /**
-     * @throws {DisChordError} If the argument does not fit the type of its parameter.
-     * @private
-     */
-    private checkArgument (argument: ASTNode<T, N>, index: number, name: string, parameterType: DataType | undefined): void {
-        const argumentType = this.inferrer.infer(argument);
-
-        if (parameterType && argumentType && !parameterType.isAssignableFrom(argumentType)) {
-            this.fail(`El argumento ${index + 1} de '${name}' es de tipo '${argumentType.format()}', se esperaba '${parameterType.format()}'`, argument);
-        }
     }
 
     /**
@@ -190,8 +178,7 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
         }
 
         if (callee.type === TokenType.Super) {
-            const currentClass = symbolTable.getMetadata(CompilerMetadata.CurrentClass);
-            const parent = currentClass === undefined ? undefined : symbolTable.classes.superClassOf(currentClass);
+            const parent = symbolTable.currentSuperClass;
             const constructor = parent === undefined ? undefined : this.constructorOf(parent);
 
             return constructor && parent !== undefined ? { symbol: constructor, name: parent } : undefined;

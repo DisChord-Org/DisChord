@@ -25,20 +25,10 @@ export class RequiresChannelExtensionsRule extends AnalysisRule<DisChordNodeType
      * @override
      */
     check (nodes: DisChordASTNode[]): void {
-        let needsExtensions = false;
+        const givesChannels = (node: DisChordASTNode): boolean =>
+            DiscordActions.yieldsChannels(node) || NodePredicates.declaresOptionType(node, 'canal');
 
-        this.walk(nodes, current => {
-            if (needsExtensions) return;
-
-            if (DiscordActions.yieldsChannels(current)) {
-                needsExtensions = true;
-                return;
-            }
-
-            if (NodePredicates.declaresOptionType(current, 'canal')) needsExtensions = true;
-        });
-
-        if (!needsExtensions) return;
+        if (!this.some(nodes, givesChannels)) return;
 
         this.sharedModules.insert(nodes, channelExtensionsModule);
     }

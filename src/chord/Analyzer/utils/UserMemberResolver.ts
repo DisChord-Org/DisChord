@@ -21,15 +21,12 @@ export class UserMemberResolver<T extends string> {
     public className<N extends BaseNode<T>> (access: AccessNode<T, N>, receiverType?: DataType): string | undefined {
         const symbolTable = this.context.symbolTable;
         const receiver = access.object;
-        const currentClass = symbolTable.getMetadata(CompilerMetadata.CurrentClass);
 
-        let className: string | undefined;
-        if (receiver.type === TokenType.Esta) className = currentClass;
-        else if (receiver.type === TokenType.Super) className = currentClass === undefined ? undefined : symbolTable.classes.superClassOf(currentClass);
-        else if (receiverType instanceof UserClassDataType) className = receiverType.name;
-        else if (isIdentificatorNode(receiver) && symbolTable.classes.isUserClass(receiver.value)) className = receiver.value;
+        if (receiver.type === TokenType.Esta) return symbolTable.getMetadata(CompilerMetadata.CurrentClass);
+        if (receiver.type === TokenType.Super) return symbolTable.currentSuperClass;
+        if (receiverType instanceof UserClassDataType) return receiverType.name;
 
-        return className;
+        return isIdentificatorNode(receiver) && symbolTable.classes.isUserClass(receiver.value) ? receiver.value : undefined;
     }
 
     /**

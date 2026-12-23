@@ -1,4 +1,4 @@
-import { Location, Symbol, SymbolKind, MetadataKey } from "./types";
+import { CompilerMetadata, Location, Symbol, SymbolKind, MetadataKey } from "./types";
 import { ScopeOwnerRegistry, ScopeOwnerOptions } from "./ScopeOwnerRegistry";
 import { DataType } from "./DataType";
 import { ClassRegistry } from "./ClassRegistry";
@@ -88,7 +88,17 @@ export class SymbolTable {
      * class being declared hands to {@link ClassRegistry.register} as its members.
      */
     public get currentMembers(): ReadonlyMap<string, Symbol> {
-        return this.scopes[this.scopes.length - 1].symbols;
+        return this.currentScope.symbols;
+    }
+
+    /**
+     * @returns {string | undefined} The parent of the class whose body is being visited (what `super`
+     * stands for), or `undefined` outside a class or in one without a parent.
+     */
+    public get currentSuperClass(): string | undefined {
+        const currentClass = this.getMetadata(CompilerMetadata.CurrentClass);
+
+        return currentClass === undefined ? undefined : this.classes.superClassOf(currentClass);
     }
 
     /**
@@ -140,9 +150,9 @@ export class SymbolTable {
      * @throws {ChordError} If the identifier is already declared in the current scope.
      */
     public register(name: string, info: Partial<Symbol>, location: Location): void {
-        const currentScope = this.scopes[this.scopes.length - 1].symbols;
-        
-        if (currentScope.has(name)) {
+        const { symbols } = this.currentScope;
+
+        if (symbols.has(name)) {
             throw new ChordError({
                 phase: ErrorLevel.Analysis,
                 message: `Identificador duplicado: '${name}' ya ha sido declarado en este ámbito.`,
@@ -150,7 +160,7 @@ export class SymbolTable {
             });
         }
 
-        currentScope.set(name, {
+        symbols.set(name, {
             name,
             kind: info.kind || SymbolKind.Variable,
             metadata: {
@@ -190,12 +200,7 @@ export class SymbolTable {
      * @returns {Symbol | undefined} The symbol if found, otherwise undefined.
      */
     public lookup(name: string): Symbol | undefined {
-        for (let i = this.scopes.length - 1; i >= 0; i--) {
-            const symbol = this.scopes[i].symbols.get(name);
-            if (symbol) return symbol;
-        }
-
-        return undefined;
+        return this.findScope(scope => scope.symbols.has(name))?.symbols.get(name);
     }
 
     /**
@@ -225,7 +230,7 @@ export class SymbolTable {
      * @param {T} value - The value payload associated with the metadata key.
      */
     public setMetadata<T>(key: MetadataKey<T>, value: T): void {
-        this.scopes[this.scopes.length - 1].metadata.set(key, value);
+        this.currentScope.metadata.set(key, value);
     }
 
     /**
@@ -237,6 +242,11 @@ export class SymbolTable {
      */
     public getMetadata<T>(key: MetadataKey<T>): T | undefined {
         return this.findScope(scope => scope.metadata.has(key))?.metadata.get(key) as T | undefined;
+    }
+
+    /** The scope the names are being declared in: the last one entered. */
+    private get currentScope(): Scope {
+        return this.scopes[this.scopes.length - 1];
     }
 
     /**
