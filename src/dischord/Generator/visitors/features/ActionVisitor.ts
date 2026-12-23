@@ -1,8 +1,9 @@
-import { ActionArgument, ActionArgumentSpec, ActionNode, ActionProperty, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
+import { ActionArgument, ActionArgumentSpec, ActionNode, ActionProperty, ChannelProperty, DisChordNode, DisChordNodeType, DisChordTokenType, OverwriteProperty } from "../../../types";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
 import { VisitorHelpers } from "../VisitorHelpers";
 import { fieldKeys, JSFallback } from "../../../../chord/BDOSchema";
-import { TokenTypeUnion } from "../../../../chord/model/types";
+import { ListNode, LiteralNode, ODBNode, TokenTypeUnion } from "../../../../chord/model/types";
+import { ChannelPermissions } from "../../../tables/mappings/channelPermissions";
 import { DiscordActions } from "../../../tables/actions";
 import { DisChordMetadata } from "../../../DisChordMetadata";
 
@@ -41,10 +42,40 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
             if (arg === ActionArgument.Server) return [ this.server(node, properties) ];
             if (arg === ActionArgument.ContextServer) return [ `${this.contextServer()}` ];
             if (arg === ActionArgument.Body) return [ this.body(node, properties) ];
+            if (arg === ActionArgument.Overwrites) return [ this.overwrites(node) ];
             if ('property' in arg) return [ `${properties[arg.property]}` ];
 
             return node.object.blocks[arg.whenGiven] ? this.render(arg.then, node, properties) : [];
         });
+    }
+
+    /**
+     * The entries of `permisos` as Discord writes an overwrite (`type` 0 is a role, 1 a member). The
+     * names are literals, so their bits are added up here; `id` is what the block gives, which the
+     * runtime resolves. A list that is not written as one has already been rejected.
+     * @private
+     */
+    private overwrites (node: ActionNode): string {
+        const list = node.object.blocks[ChannelProperty.Permisos] as unknown as ListNode<DisChordNodeType, DisChordNode>;
+
+        const entries = (list.body as ODBNode<DisChordNodeType, DisChordNode>[]).map(({ blocks }) => {
+            const role = blocks[OverwriteProperty.Rol];
+            const bits = (key: string) => this.permissionBits(blocks[key] as DisChordNode | undefined);
+
+            return `{ type: ${role ? 0 : 1}, id: ${this.parent.visit(role ?? blocks[OverwriteProperty.Miembro]!)}, ` +
+                `allow: "${bits(OverwriteProperty.Permitir)}", deny: "${bits(OverwriteProperty.Denegar)}" }`;
+        });
+
+        return `[ ${entries.join(', ')} ]`;
+    }
+
+    /**
+     * @private
+     */
+    private permissionBits (list: DisChordNode | undefined): bigint {
+        const names = list ? (list as unknown as ListNode<DisChordNodeType, DisChordNode>).body : [];
+
+        return names.reduce((bits, name) => bits | (BigInt(1) << BigInt(ChannelPermissions[String((name as LiteralNode<DisChordNodeType>).value)]!)), BigInt(0));
     }
 
     /**

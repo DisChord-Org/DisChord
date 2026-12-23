@@ -1,0 +1,15 @@
+comando a {
+    descripcion "d"
+
+    crear canal {
+        nombre "staff"
+        permisos [ { rol "1" denegar ["verCanal"] } { miembro usuario permitir ["verCanal", "enviarMensajes"] } ]
+    }
+
+    editar canal {
+        canal canal
+        permisos [
+            { rol "2" permitir ["gestionarMensajes", "usarAplicacionesExternas"] denegar ["mencionarTodos"] }
+        ]
+    }
+}

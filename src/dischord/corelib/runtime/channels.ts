@@ -5,6 +5,7 @@ import { QuotaRuntime } from "./QuotaRuntime";
 import { ContextRuntime } from "./ContextRuntime";
 import { ChannelReadRuntime } from "./ChannelReadRuntime";
 import { InvokerRuntime } from "./InvokerRuntime";
+import { OverwriteRuntime } from "./OverwriteRuntime";
 
 /**
  * A shared module: its `path`, relative to the project's `dist` directory, where `CompileCommand` writes it,
@@ -23,6 +24,10 @@ import { InvokerRuntime } from "./InvokerRuntime";
  *    channels in the whole server (`InvokerRuntime`): the bot acts with its own permissions, not
  *    theirs. The channel acted on must belong to the server of the context. And each server has a
  *    quota of actions per window, which grows with the number of servers the bot is in.
+ *
+ * `permisos` needs more from whoever ran the command and only adds (`OverwriteRuntime`). A channel
+ * created in a category with `permisos` starts from those of the category, which giving any would
+ * otherwise drop.
  *
  * Which server a `crear canal` or a `listar canales` defaults to is decided at compile time and
  * arrives here resolved. Reading (`obtener`, `listar`) has no quota: it changes nothing. It does
@@ -97,6 +102,8 @@ ${ContextRuntime.renderReason()}
 
 ${InvokerRuntime.renderAccess(detail => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". " + ${detail});`)}
 
+${OverwriteRuntime.render(detail => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". " + ${detail});`)}
+
 ${QuotaRuntime.render(ActionFamily.Canal, limit => `throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". ${limit}");`)}
 
     // inside a command, the bot reads for whoever ran it: it must be something they can see too
@@ -127,28 +134,59 @@ ${InvokerRuntime.renderVisibility()}
         return { channel, guildId: guildId ?? expectedGuildId };
     };
 
-    export const ${DiscordActions.rows[DiscordAction.CrearCanal].helper} = async (ctx, guild, body) => {
+    export const ${DiscordActions.rows[DiscordAction.CrearCanal].helper} = async (ctx, guild, body, permisos) => {
         const action = '${DiscordActions.verbOf(DiscordAction.CrearCanal)}';
         const cliente = requireClient(ctx, action);
         await requireInvoker(ctx, action, MANAGE_CHANNELS);
 
         const guildId = await requireId(guild, '${ChannelProperty.Servidor}', action);
         requireContextGuild(ctx, guildId, action);
+        const added = permisos && await prepareOverwrites(ctx, action, permisos);
+        const payload = await withParentId(body);
+
+        if (added) {
+            // a channel given any overwrite no longer inherits those of its category: start from them
+            const category = payload.${ChannelPayload.Parent} && await cliente.proxy.channels(payload.${ChannelPayload.Parent}).get();
+
+            if (category && !sameId(category.guild_id, guildId)) {
+                throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". La categoría no pertenece al servidor.");
+            }
+
+            const inherited = category?.permission_overwrites ?? [];
+            const changed = addOverwrites(inherited, added);
+            const kept = inherited.filter(overwrite => !changed.some(({ id }) => sameId(id, overwrite.id)));
+            payload.permission_overwrites = [ ...kept, ...changed ];
+        }
+
         await consumeQuota(cliente, guildId, action);
 
-        return await cliente.guilds.channels.create(guildId, await withParentId(body));
+        return await cliente.guilds.channels.create(guildId, payload);
     };
 
-    export const ${DiscordActions.rows[DiscordAction.EditarCanal].helper} = async (ctx, channel, body, reason, guild) => {
+    export const ${DiscordActions.rows[DiscordAction.EditarCanal].helper} = async (ctx, channel, body, reason, guild, permisos) => {
         const action = '${DiscordActions.verbOf(DiscordAction.EditarCanal)}';
         const cliente = requireClient(ctx, action);
         await requireInvoker(ctx, action, MANAGE_CHANNELS);
 
         const channelId = await requireId(channel, '${ChannelProperty.Canal}', action);
-        const { guildId } = await fetchOwnChannel(ctx, cliente, channelId, await idOf(guild), action);
+        const { channel: target, guildId } = await fetchOwnChannel(ctx, cliente, channelId, await idOf(guild), action);
+        const added = permisos && await prepareOverwrites(ctx, action, permisos);
         await consumeQuota(cliente, guildId, action);
 
-        return await cliente.channels.edit(channelId, await withParentId(body), optionsOf(guildId, describeReason(ctx, await reason)));
+        const options = optionsOf(guildId, describeReason(ctx, await reason));
+        const payload = await withParentId(body);
+        const edited = Object.keys(payload).length > 0 ? await cliente.channels.edit(channelId, payload, options) : target;
+
+        if (added) {
+            // read now, not from the cache: a stale overwrite would undo what someone else changed
+            const { permission_overwrites: existing = [] } = await cliente.proxy.channels(channelId).get();
+
+            for (const { id, type, allow, deny } of addOverwrites(existing, added)) {
+                await cliente.proxy.channels(channelId).permissions(id).put({ body: { type, allow, deny }, reason: options.reason });
+            }
+        }
+
+        return edited;
     };
 
     export const ${DiscordActions.rows[DiscordAction.BorrarCanal].helper} = async (ctx, channel, reason, guild) => {

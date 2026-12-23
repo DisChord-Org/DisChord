@@ -10,7 +10,9 @@ const FLAGS: Record<string, bigint> = {
     BanMembers: BigInt(0x4),
     Administrator: BigInt(0x8),
     ManageChannels: BigInt(0x10),
-    ViewChannel: BigInt(0x400)
+    ViewChannel: BigInt(0x400),
+    SendMessages: BigInt(0x800),
+    ManageRoles: BigInt(0x10000000)
 };
 
 /** The bit of a permission, by its name. */

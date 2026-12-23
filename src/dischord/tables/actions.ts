@@ -70,26 +70,30 @@ export class DiscordActions {
             family: ActionFamily.Canal,
             schema: CreateChannelSchema,
             helper: 'createChannel',
-            args: [ ActionArgument.Server, ActionArgument.Body ],
+            args: [ ActionArgument.Server, ActionArgument.Body, { whenGiven: ChannelProperty.Permisos, then: [ ActionArgument.Overwrites ] } ],
             writes: true,
             quota: 10,
             setsOff: [ 'canalCreado' ],
             requiresServer: true,
             result: ActionResult.Canal,
-            phrase: 'crear el canal'
+            phrase: 'crear el canal',
+            checks: [ ActionChecks.validOverwrites ]
         },
         [DiscordAction.EditarCanal]: {
             family: ActionFamily.Canal,
             schema: EditChannelSchema,
             helper: 'editChannel',
-            args: [ { property: ChannelProperty.Canal }, ActionArgument.Body, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
+            args: [
+                { property: ChannelProperty.Canal }, ActionArgument.Body, { property: ChannelProperty.Razon }, ActionArgument.ContextServer,
+                { whenGiven: ChannelProperty.Permisos, then: [ ActionArgument.Overwrites ] }
+            ],
             writes: true,
             quota: 10,
             setsOff: [ 'canalEditado' ],
             requiresServer: false,
             result: ActionResult.Canal,
             phrase: 'editar el canal',
-            checks: [ ActionChecks.changesSomething ]
+            checks: [ ActionChecks.changesSomething, ActionChecks.validOverwrites ]
         },
         [DiscordAction.BorrarCanal]: {
             family: ActionFamily.Canal,

@@ -1,0 +1,46 @@
+/**
+ * The permissions `permisos` accepts in `crear canal` and `editar canal`: the ones Discord lets a
+ * channel overwrite, by their Spanish name, with the position of their bit. The
+ * positions are Discord's and never change.
+ */
+export const ChannelPermissions: Readonly<Record<string, number>> = {
+    crearInvitacion: 0,
+    gestionarCanal: 4,
+    reaccionar: 6,
+    prioridadDeVoz: 8,
+    transmitir: 9,
+    verCanal: 10,
+    enviarMensajes: 11,
+    enviarTts: 12,
+    gestionarMensajes: 13,
+    insertarEnlaces: 14,
+    adjuntarArchivos: 15,
+    leerHistorial: 16,
+    mencionarTodos: 17,
+    usarEmojisExternos: 18,
+    conectar: 20,
+    hablar: 21,
+    silenciarMiembros: 22,
+    ensordecerMiembros: 23,
+    moverMiembros: 24,
+    usarActividadDeVoz: 25,
+    gestionarPermisos: 28,
+    gestionarWebhooks: 29,
+    usarComandos: 31,
+    pedirLaPalabra: 32,
+    gestionarEventos: 33,
+    gestionarHilos: 34,
+    crearHilosPublicos: 35,
+    crearHilosPrivados: 36,
+    usarPegatinasExternas: 37,
+    enviarMensajesEnHilos: 38,
+    usarActividades: 39,
+    usarSonidos: 42,
+    crearEventos: 44,
+    usarSonidosExternos: 45,
+    enviarMensajesDeVoz: 46,
+    enviarEncuestas: 49,
+    usarAplicacionesExternas: 50,
+    fijarMensajes: 51,
+    ignorarModoLento: 52
+};

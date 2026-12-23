@@ -1,6 +1,7 @@
 import { BDOSchema, FieldKind, FieldSpec, JSFallback } from "../../../chord/BDOSchema";
-import { DiscordAction, ChannelPayload, ChannelProperty, DisChordNode, DisChordNodeType } from "../../types";
+import { DiscordAction, ChannelPayload, ChannelProperty, DisChordNode, DisChordNodeType, OverwriteProperty } from "../../types";
 import { ChannelTypes } from "../mappings";
+import { ChannelPermissions } from "../mappings/channelPermissions";
 import { PrimitiveDataType } from "../../../chord/model/DataType";
 import { SchemaFields } from "./SchemaFields";
 
@@ -85,6 +86,36 @@ const ChannelPropertyFields = [
     }
 ] satisfies FieldSpec[];
 
+/** A list of channel permissions (`permitir`, `denegar`). */
+const permissionList = (key: string): FieldSpec => ({
+    key,
+    kind: FieldKind.MappedList,
+    mapping: ChannelPermissions,
+    invalidMessage: `'${key}' debe ser una lista de permisos: ${key} [ "verCanal" ]`,
+    unknownMessage: (value: string) => `Permiso de canal desconocido: '${value}'. Se admite: ${Object.keys(ChannelPermissions).join(' / ')}. Los permisos de servidor no se pueden poner en un canal.`
+});
+
+/** One entry of `permisos`; which of its properties it needs is checked by `ActionChecks.validOverwrites`. */
+const OverwriteSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
+    name: 'permiso',
+    fields: [
+        // untyped: a role, a `Usuario`, a `Miembro` or an id; `ActionChecks.validOverwrites` rejects what cannot be any
+        SchemaFields.value(OverwriteProperty.Rol, JSFallback.Undefined),
+        SchemaFields.value(OverwriteProperty.Miembro, JSFallback.Undefined),
+        permissionList(OverwriteProperty.Permitir),
+        permissionList(OverwriteProperty.Denegar)
+    ]
+};
+
+/** `permisos [ { rol ... permitir [...] } ]`, in `crear canal` and `editar canal`. */
+const OverwritesList = {
+    key: ChannelProperty.Permisos,
+    forEachItem: true,
+    schema: OverwriteSchema,
+    typeMismatchMessage: (foundType: string) => `Cada entrada de 'permisos' es un bloque { rol ... } o { miembro ... }, se recibió '${foundType}'`,
+    invalidMessage: `'permisos' debe ser una lista de bloques: permisos [ { rol "..." permitir [ "verCanal" ] } ]`
+};
+
 /** `crear canal { ... }`: `nombre` is required; `servidor` falls back to the current one. */
 export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.CrearCanal,
@@ -92,7 +123,8 @@ export const CreateChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
         SchemaFields.Server,
         { ...ChannelNameField, required: true },
         ...ChannelPropertyFields
-    ]
+    ],
+    nested: [ OverwritesList ]
 };
 
 /** `editar canal { ... }`: `canal` (the target) is required, everything else optional. */
@@ -103,7 +135,8 @@ export const EditChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
         ChannelNameField,
         ...ChannelPropertyFields,
         SchemaFields.value(ChannelProperty.Razon, JSFallback.Undefined, PrimitiveDataType.Texto)
-    ]
+    ],
+    nested: [ OverwritesList ]
 };
 
 /** `borrar canal { ... }`: only the target and the reason, which is required: it is the trace

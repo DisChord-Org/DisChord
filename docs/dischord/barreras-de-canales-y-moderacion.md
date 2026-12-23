@@ -20,6 +20,15 @@ Cada llamada pasa por estas comprobaciones, en orden:
 5. **Moderación.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
 6. **Razón.** Va precedida de `[DisChord] comando <nombre> por <id>` o `[DisChord] evento` y se corta a 512 caracteres. En moderación es obligatoria.
 
+## `permisos`
+
+`crear canal` y `editar canal` admiten `permisos [ { rol "id" permitir [...] denegar [...] } { miembro usuario permitir [...] } ]`. Los nombres están en `tables/mappings/channelPermissions.ts` (solo permisos de canal) y sus bits se suman al compilar.
+
+- **`editar` solo añade** (`OverwriteRuntime`): lee los permisos actuales por REST, combina bit a bit y escribe con un PUT por rol o miembro nombrado. Lo demás no se toca. Todavía no hay forma de quitar una entrada.
+- **`crear` en una categoría** parte de los permisos de la categoría, porque un canal creado con alguno deja de heredarlos.
+- **Dentro de un comando**, quien lo ejecuta necesita además `Gestionar roles` y tener cada permiso que da o quita. Se comprueba antes de escribir nada.
+- Los PUT van de uno en uno: si Discord rechaza uno, los anteriores ya quedan aplicados.
+
 En compilación, `ValidateActionsRule` exige que la acción esté dentro de un comando o un evento y rechaza dentro de un bucle las que escriben; `ActionChecks` añade las de cada acción (`editar canal` necesita algo que cambiar, `obtener canal` pide `id` o `nombre` pero no los dos, `borrarMensajes` entre 0 y 604800 segundos); `ValidateMessageDeletionRule` rechaza `mensaje.borrar()` dentro de un bucle.
 
 Límites conocidos (README, sección Safety): las barreras no cubren `js("...")` ni el uso directo de `cliente`, `contexto` y los objetos de Seyfert, y una acción dentro de una función que un bucle llama no se ve como dentro de un bucle.

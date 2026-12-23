@@ -90,8 +90,20 @@ export const ChannelProperty = {
     Canal: DisChordTokenType.Canal,
     Id: 'id',
     Nombre: 'nombre',
+    Permisos: 'permisos',
     Servidor: ActionProperty.Servidor,
     Razon: ActionProperty.Razon
+} as const;
+
+/**
+ * The properties of one entry of `permisos`: whose it is (`rol` or `miembro`) and what it gives or takes away.
+ * @type {const}
+ */
+export const OverwriteProperty = {
+    Rol: 'rol',
+    Miembro: 'miembro',
+    Permitir: 'permitir',
+    Denegar: 'denegar'
 } as const;
 
 /**
@@ -110,12 +122,14 @@ export const ChannelPayload = {
  *  - `Server`: the `servidor` of the block, or else the server of the context (`DisChordMetadata.ContextServer`).
  *  - `ContextServer`: the server of the context alone, which the runtime checks the target against.
  *  - `Body`: the API body, made of the fields of the schema that have an `output` and were declared.
+ *  - `Overwrites`: the entries of `permisos`, with the bits of their permissions already added up.
  * @type {const}
  */
 export const ActionArgument = {
     Server: 'server',
     ContextServer: 'contextServer',
-    Body: 'body'
+    Body: 'body',
+    Overwrites: 'overwrites'
 } as const;
 
 /**

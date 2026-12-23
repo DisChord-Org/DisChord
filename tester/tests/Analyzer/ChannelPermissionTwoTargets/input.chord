@@ -1,0 +1,8 @@
+comando a {
+    descripcion "d"
+
+    editar canal {
+        canal canal
+        permisos [ { rol "1" miembro "2" permitir ["verCanal"] } ]
+    }
+}

@@ -1,6 +1,6 @@
 import { ArrayDataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../../chord/model/DataType";
-import { LiteralNode, TokenType } from "../../chord/model/types";
-import { ActionCheckScope, ActionNode, BanDeleteMessageSeconds, ChannelProperty, DisChordNodeType, ModerationProperty } from "../types";
+import { ListNode, LiteralNode, ODBNode, TokenType } from "../../chord/model/types";
+import { ActionCheckScope, ActionNode, BanDeleteMessageSeconds, ChannelProperty, DisChordASTNode, DisChordNode, DisChordNodeType, ModerationProperty, OverwriteProperty } from "../types";
 
 /**
  * The checks proper to an action or to a family of the table of actions (`DiscordActions`), which its
@@ -12,9 +12,50 @@ export class ActionChecks {
      * `editar canal` with only its target and a reason sends an empty body.
      */
     public static changesSomething (node: ActionNode, { body }: ActionCheckScope): string | undefined {
-        if (!body.some(key => node.object.blocks[key])) return `'${node.action}' necesita al menos una propiedad que cambiar: ${body.join(' / ')}.`;
+        const changes = [ ...body, ChannelProperty.Permisos ];
+
+        if (!changes.some(key => node.object.blocks[key])) return `'${node.action}' necesita al menos una propiedad que cambiar: ${changes.join(' / ')}.`;
 
         return undefined;
+    }
+
+    /**
+     * Each entry of `permisos` is for one `rol` or one `miembro`, and gives or takes away something,
+     * never the same permission both ways. The schema has already checked the names of the permissions.
+     */
+    public static validOverwrites (node: ActionNode, scope: ActionCheckScope): string | undefined {
+        const list = node.object.blocks[ChannelProperty.Permisos] as DisChordNode | ListNode<DisChordNodeType, DisChordNode> | undefined;
+        if (list?.type !== TokenType.LISTA) return undefined;
+
+        const entries = (list as ListNode<DisChordNodeType, DisChordNode>).body as ODBNode<DisChordNodeType, DisChordNode>[];
+        if (entries.length === 0) return `En '${node.action}', 'permisos' está vacía.`;
+
+        for (const { blocks } of entries) {
+            if (!blocks[OverwriteProperty.Rol] === !blocks[OverwriteProperty.Miembro]) return `Cada entrada de 'permisos' lleva 'rol' o 'miembro', uno de los dos.`;
+
+            const target = blocks[OverwriteProperty.Rol] ?? blocks[OverwriteProperty.Miembro]!;
+            const type = scope.infer(target as DisChordASTNode);
+
+            if (type && ActionChecks.cannotNameAUser(type)) return `En 'permisos', 'rol' y 'miembro' son un texto con un identificador o su objeto, no ${type.format()}.`;
+
+            const [ allowed, denied ] = [ OverwriteProperty.Permitir, OverwriteProperty.Denegar ].map(key => ActionChecks.literalList(blocks[key] as DisChordNode | ListNode<DisChordNodeType, DisChordNode> | undefined));
+
+            if (allowed.length + denied.length === 0) return `Cada entrada de 'permisos' necesita algo en 'permitir' o en 'denegar'.`;
+
+            const both = allowed.find(permission => denied.includes(permission));
+            if (both !== undefined) return `'${both}' no puede estar en 'permitir' y en 'denegar' a la vez.`;
+        }
+
+        return undefined;
+    }
+
+    /**
+     * @private
+     */
+    private static literalList (node: DisChordNode | ListNode<DisChordNodeType, DisChordNode> | undefined): string[] {
+        if (node?.type !== TokenType.LISTA) return [];
+
+        return (node as ListNode<DisChordNodeType, DisChordNode>).body.map(item => String((item as LiteralNode<DisChordNodeType>).value));
     }
 
     /**

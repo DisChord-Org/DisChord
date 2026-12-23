@@ -193,6 +193,19 @@ barriers that are part of the generated code and that the `.chord` file cannot t
 - Moderation never targets the bot, the owner of the server or whoever runs the command, and inside a command the target's
   highest role must be below the invoker's (the owner is exempt). A 403 from Discord is rewritten in Spanish.
 
+`crear canal` and `editar canal` take `permisos`, the permissions of the channel for a role or a member:
+
+```
+editar canal {
+    canal canal
+    permisos [ { rol "123" denegar ["enviarMensajes"] } { miembro usuario permitir ["verCanal", "enviarMensajes"] } ]
+}
+```
+
+It only adds: whoever is not named keeps their permissions, and a role or member that is named keeps the ones not listed. A
+channel created in a category with `permisos` starts from the permissions of the category. Inside a command, whoever runs it
+also needs *Manage Roles* and every permission they give or take away. There is no way yet to remove an entry.
+
 Deleting a message (`mensaje.borrar()`) has only the first of these barriers: never inside a loop. It needs no `razon`, no
 permission of whoever runs the command and has no quota.
 
