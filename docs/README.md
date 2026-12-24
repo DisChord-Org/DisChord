@@ -2,6 +2,10 @@
 
 Cómo está hecho el compilador, de la visión general a los detalles. Cada carpeta es una parte y tiene su propio índice; lee primero la visión general.
 
+## Uso
+
+- [Referencia](referencia.md) (en inglés): línea de comandos, comprobaciones, lenguaje y barreras de seguridad
+
 ## Arquitectura
 
 - [Visión general](arquitectura/vision-general.md)

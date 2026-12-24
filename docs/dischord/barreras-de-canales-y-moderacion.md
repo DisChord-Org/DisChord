@@ -44,4 +44,4 @@ La barrera es sobre el rol, no sobre quien lo recibe o lo pierde (`RoleRuntime`)
 
 En compilación, `ValidateActionsRule` exige que la acción esté dentro de un comando o un evento y rechaza dentro de un bucle las que escriben; `ActionChecks` añade las de cada acción (`editar canal` necesita algo que cambiar, `obtener canal` pide `id` o `nombre` pero no los dos, `borrarMensajes` entre 0 y 604800 segundos); `ValidateMessageDeletionRule` rechaza `mensaje.borrar()` dentro de un bucle.
 
-Límites conocidos (README, sección Safety): las barreras no cubren `js("...")` ni el uso directo de `cliente`, `contexto` y los objetos de Seyfert, y una acción dentro de una función que un bucle llama no se ve como dentro de un bucle.
+Límites conocidos ([referencia](../referencia.md), sección Safety): las barreras no cubren `js("...")` ni el uso directo de `cliente`, `contexto` y los objetos de Seyfert, y una acción dentro de una función que un bucle llama no se ve como dentro de un bucle.
