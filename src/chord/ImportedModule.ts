@@ -12,6 +12,7 @@ import { ImportSpecifier } from "../utils/ImportSpecifier";
  * `await` a call to one that is `@asincrono` in its own file. The source of an installed library
  * (`lib:X`) ships beside its compiled `index.js`, and a relative import has its `.chord` next to it.
  * A module without a source (plain JavaScript) tells nothing, and its functions stay as they were.
+ * A module of Node (`node:X`) has no file of the project at all.
  *
  * It is also the one place that knows where an installed library lives, which the analyzer (does the
  * module exist) and the generator (which specifier to write) both need.
@@ -39,6 +40,8 @@ export class ImportedModule {
      * the library, or a sibling `.chord` source and the literal file (a `.js` module named explicitly).
      */
     public targets (): string[] {
+        if (ImportSpecifier.isNode(this.specifier)) return [];
+
         const entry = this.libraryEntry();
 
         if (entry !== undefined) return [ entry ];
@@ -89,6 +92,8 @@ export class ImportedModule {
      * the `.chord` beside the importing file otherwise.
      */
     private source (): File | undefined {
+        if (ImportSpecifier.isNode(this.specifier)) return undefined;
+
         const library = this.libraryFile('index.chord');
 
         return File.tryOf(library ?? this.targets()[0]);

@@ -25,6 +25,9 @@ export class ImportVisitor<T extends string, N extends BaseNode<T>> extends SubG
      * @public
      */
     public visit(node: ImportNode<T>): string {
+        // a module of Node is not a file: Node resolves it as written
+        if (ImportSpecifier.isNode(node.path)) return this.renderImportStatement(node, node.path);
+
         let path = node.path.replace(/\.chord$/, '');
 
         // an installed library lives at `<project root>/lib/<name>`, outside `dist/`: the specifier is

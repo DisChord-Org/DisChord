@@ -1,15 +1,18 @@
 import path from "node:path";
+import { isBuiltin } from "node:module";
 import { AnalysisRule } from "../AnalysisRule";
 import { isImportNode } from "../../ast.guards";
 import { ASTNode, BaseNode } from "../../model/types";
 import { File } from "../../../utils/File";
 import { ImportedModule } from "../../ImportedModule";
+import { ImportSpecifier } from "../../../utils/ImportSpecifier";
 
 /**
  * Validates that every `importar` points at a module that actually exists, at analysis time —
  * instead of surfacing later as a Node `ERR_MODULE_NOT_FOUND` when the compiled file runs. Mirrors
  * how `ImportVisitor` will resolve each specifier, but against the *source* side:
  *
+ * - `node:X` → a module Node ships with.
  * - `lib:X` → `<projectRoot>/lib/X/src/index.js`, the entry point `chord pkg install` publishes.
  * - anything else → a sibling `.chord` source (`./otro` → `otro.chord`), or the literal file when
  *   the path names a `.js` module explicitly, both relative to the importing file.
@@ -24,6 +27,11 @@ export class ValidateImportTargetsRule<T extends string, N extends BaseNode<T>> 
     check (nodes: ASTNode<T, N>[]): void {
         this.walk(nodes, current => {
             if (!isImportNode(current)) return;
+
+            if (ImportSpecifier.isNode(current.path)) {
+                if (!isBuiltin(current.path)) this.fail(`'${current.path}' no es un módulo de Node.`, current);
+                return;
+            }
 
             const candidates = new ImportedModule(this.context, current.path).targets();
 

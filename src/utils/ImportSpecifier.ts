@@ -15,11 +15,24 @@ export class ImportSpecifier {
     public static readonly LIB_PREFIX = 'lib:';
 
     /**
+     * What an `importar` path starts with to name a module Node ships with (`node:fs`).
+     */
+    public static readonly NODE_PREFIX = 'node:';
+
+    /**
      * @param {string} specifier - The path of an `importar`, as written.
      * @returns {boolean} Whether it names an installed library.
      */
     public static isLibrary (specifier: string): boolean {
         return specifier.startsWith(ImportSpecifier.LIB_PREFIX);
+    }
+
+    /**
+     * @param {string} specifier - The path of an `importar`, as written.
+     * @returns {boolean} Whether it names a module of Node, which is imported as written.
+     */
+    public static isNode (specifier: string): boolean {
+        return specifier.startsWith(ImportSpecifier.NODE_PREFIX);
     }
 
     /**

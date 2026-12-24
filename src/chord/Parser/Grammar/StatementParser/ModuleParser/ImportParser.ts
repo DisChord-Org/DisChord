@@ -8,6 +8,8 @@ importar "./module.chord" // solo efectos secundarios
 
 importar { ent } desde "lib:ent" // importar desde la carpeta lib
 importar ent // atajo de: importar ent desde "lib:ent"
+
+importar { existsSync } desde "node:fs" // un módulo de Node
 */
 
 export class ImportParser<T extends string, N extends BaseNode<T>> extends SubParser<T, N> {

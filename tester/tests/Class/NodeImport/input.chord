@@ -1,0 +1,5 @@
+importar { existsSync } desde "node:fs"
+importar rutas desde "node:path"
+
+consola.imprimir(existsSync("."))
+consola.imprimir(rutas.basename("/a/b.txt"))
