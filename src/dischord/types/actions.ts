@@ -21,7 +21,8 @@ export const DiscordAction = {
     DesbanearUsuario: 'desbanear usuario',
     ExpulsarMiembro: 'expulsar miembro',
     DarRol: 'dar rol',
-    QuitarRol: 'quitar rol'
+    QuitarRol: 'quitar rol',
+    BorrarRol: 'borrar rol'
 } as const;
 
 /** The action an `ActionNode` performs. */

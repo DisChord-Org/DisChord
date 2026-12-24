@@ -10,4 +10,8 @@ nuevo evento entradaMiembro {
         razon "bienvenida"
         servidor "789"
     }
+    borrar rol {
+        rol "456"
+        razon "limpieza"
+    }
 }

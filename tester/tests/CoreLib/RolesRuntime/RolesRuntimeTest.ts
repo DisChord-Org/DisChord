@@ -8,7 +8,7 @@ import { memberOf } from "../RuntimeFakes";
 
 /**
  * @class RolesRuntimeTest
- * @description Runs `dar rol` and `quitar rol` of the shared moderation module against a fake client:
+ * @description Runs `dar rol`, `quitar rol` and `borrar rol` of the shared moderation module against a fake client:
  * the barrier on the role, the reason that reaches the audit log and the quota. No refused case may
  * reach the client.
  */
@@ -40,6 +40,7 @@ export class RolesRuntimeTest extends Test {
             await this.calls();
             await this.roleBarrier();
             await this.quota();
+            await this.deletion();
             await this.refusals();
         } finally {
             fs.rmSync(directory, { recursive: true, force: true });
@@ -71,7 +72,13 @@ export class RolesRuntimeTest extends Test {
             botId: '900',
             cache: { guilds: { count: async () => 1 } },
             guilds: { fetch: async () => ({ ownerId: '100' }) },
-            roles: { list: async () => [ 1, 2, 3, 4, 5, 6 ].map(position => ({ id: `50${position}`, position })) },
+            roles: {
+                list: async () => [ 1, 2, 3, 4, 5, 6 ].map(position => ({ id: `50${position}`, position, managed: position === 2 })),
+                delete: async (guildId: string, roleId: string, reason: string) => {
+                    if (error) throw error;
+                    calls.push([ 'destroy', guildId, roleId, reason ]);
+                }
+            },
             proxy: { guilds: route }
         };
 
@@ -152,6 +159,28 @@ export class RolesRuntimeTest extends Test {
 
         for (let index = 0; index < 30; index++) await module.giveRole(ctx, `6${index}0`, '501', '11', 'x');
         await this.refused(() => module.giveRole(ctx, '999', '501', '11', 'x'), calls, 'thirty-first role', 'límite de seguridad de 30');
+    }
+
+    private async deletion (): Promise<void> {
+        const module = await this.load();
+        const { client, calls } = this.world();
+        const moderator = this.command(client, '200', 4);
+        const event = { cliente: client };
+
+        await this.refused(() => module.deleteRole(moderator, '504', '11', 'x'), calls, 'delete own height', 'no está por debajo');
+        await this.refused(() => module.deleteRole(moderator, '502', '11', 'x'), calls, 'managed role', 'lo gestiona una integración');
+        await this.refused(() => module.deleteRole(moderator, '11', '11', 'x'), calls, 'delete @everyone', 'no se puede borrar');
+        await this.refused(() => module.deleteRole(moderator, '599', '11', 'x'), calls, 'delete unknown', 'no existe en este servidor');
+        await this.refused(() => module.deleteRole(this.command(client, '200', 4, []), '501', '11', 'x'), calls, 'delete without permission', "'Gestionar roles'");
+        await this.refused(() => module.deleteRole(event, '501', '11', ' '), calls, 'delete without reason', 'Falta la razón');
+        await this.refused(() => module.deleteRole(moderator, '501', '12', 'x'), calls, 'delete in another server', 'borrar el rol');
+
+        for (let index = 0; index < 5; index++) await module.deleteRole(event, { id: '0501' }, '11', 'limpieza');
+        this.expect(calls[0], [ 'destroy', '11', '501', '[DisChord] evento: limpieza' ], 'the deletion and its reason');
+        await this.refused(() => module.deleteRole(event, '501', '11', 'x'), calls, 'sixth deletion', 'límite de seguridad de 5');
+
+        const refusing = this.world({ metadata: { status: 403 } });
+        await this.refused(() => module.deleteRole({ cliente: refusing.client }, '501', '13', 'x'), refusing.calls, 'delete 403', 'quiere borrar');
     }
 
     private async refusals (): Promise<void> {

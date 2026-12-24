@@ -1,6 +1,6 @@
 # Barreras de canales y moderación
 
-`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear`, `expulsar`, `dar rol` y `quitar rol` (estas dos en `RoleRuntime`, que el módulo incluye). Un cambio en estos módulos afecta a los dos y pasa por revisión.
+`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear`, `expulsar`, `dar rol`, `quitar rol` y `borrar rol` (estas tres en `RoleRuntime`, que el módulo incluye). Un cambio en estos módulos afecta a los dos y pasa por revisión.
 
 | Acción | Cuota por ventana | Permiso del invocador | No puede ejecutarse dentro de |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@
 | `expulsar miembro` | 5 | KickMembers | `entradaMiembro` |
 | `dar rol` | 30 | ManageRoles | |
 | `quitar rol` | 10 | ManageRoles | |
+| `borrar rol` | 5 | ManageRoles | `rolBorrado` |
 
 Cada llamada pasa por estas comprobaciones, en orden:
 
@@ -22,7 +23,7 @@ Cada llamada pasa por estas comprobaciones, en orden:
 5. **`banear` y `expulsar`.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
 6. **Razón.** Va precedida de `[DisChord] comando <nombre> por <id>` o `[DisChord] evento` y se corta a 512 caracteres. En moderación es obligatoria.
 
-## `dar rol` y `quitar rol`
+## `dar rol`, `quitar rol` y `borrar rol`
 
 La barrera es sobre el rol, no sobre quien lo recibe o lo pierde (`RoleRuntime`):
 
@@ -30,6 +31,7 @@ La barrera es sobre el rol, no sobre quien lo recibe o lo pierde (`RoleRuntime`)
 - Dentro de un comando, debe estar por debajo del rol más alto de quien ejecuta; el dueño está exento. Quien ejecuta necesita `Gestionar roles`, así que un comando donde un miembro normal se pone un rol se rechaza.
 - En un evento no hay invocador: el límite es la jerarquía del propio bot, que comprueba Discord.
 - Se llama al proxy de Seyfert porque `addRole` y `removeRole` no admiten la razón.
+- `borrar rol` no tiene usuario objetivo (`prepareServer`) y además rechaza un rol gestionado por una integración (`managed`). Usa `roles.delete`, que sí admite la razón.
 
 ## `permisos`
 

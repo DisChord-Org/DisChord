@@ -2,25 +2,26 @@ import { DiscordAction } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 
 /**
- * The JavaScript source of `dar rol` and `quitar rol`, which the `moderation` runtime module embeds:
- * it uses that module's `prepare`, `idOf`, `canonical`, `positionOf`, `statusOf` and `fail`.
+ * The JavaScript source of `dar rol`, `quitar rol` and `borrar rol`, which the `moderation` runtime module embeds:
+ * it uses that module's `prepare`, `prepareServer`, `idOf`, `canonical`, `positionOf`, `statusOf` and `fail`.
  */
 export class RoleRuntime {
     /**
      * The barrier is on the role, not on the member who gets or loses it: it must exist in the
-     * server, not be `@everyone` and, inside a command, be below the highest role of whoever ran it
+     * server, not be `@everyone` (nor, to be deleted, managed by an integration) and, inside a command, be below the highest role of whoever ran it
      * unless they own the server. The roles are read from Discord, not from the cache, and before
      * the quota is spent. The routes are called through the proxy because Seyfert's `addRole` and
-     * `removeRole` take no reason.
+     * `removeRole` take no reason; `roles.delete` takes it.
      */
     public static render (): string {
         const give = DiscordActions.rows[DiscordAction.DarRol];
         const remove = DiscordActions.rows[DiscordAction.QuitarRol];
+        const destroy = DiscordActions.rows[DiscordAction.BorrarRol];
 
         return `
-    const requireRole = async (cliente, guildId, roleId, invoker, action) => {
+    const requireRole = async (cliente, guildId, roleId, invoker, action, verbs = "dar ni quitar") => {
         if (roleId === guildId) {
-            fail(action, "El rol @everyone no se puede dar ni quitar.");
+            fail(action, "El rol @everyone no se puede " + verbs + ".");
         }
 
         const roles = await cliente.roles.list(guildId, true);
@@ -30,7 +31,12 @@ export class RoleRuntime {
             fail(action, "El rol no existe en este servidor o no se pudo leer.");
         }
 
-        if (!invoker) return;
+        if (invoker) await requireRoleBelow(cliente, guildId, role, invoker, action);
+
+        return role;
+    };
+
+    const requireRoleBelow = async (cliente, guildId, role, invoker, action) => {
 
         const guild = await cliente.guilds.fetch(guildId);
         const ownerId = canonical(guild && guild.ownerId);
@@ -70,6 +76,28 @@ export class RoleRuntime {
 
     export const ${remove.helper} = async (ctx, user, role, guild, reason) =>
         changeRole(ctx, user, role, guild, reason, '${DiscordActions.verbOf(DiscordAction.QuitarRol)}', 'delete');
+
+    export const ${destroy.helper} = async (ctx, role, guild, reason) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.BorrarRol)}';
+
+        const { cliente, guildId, targetId, reason: finalReason } = await prepareServer(ctx, guild, reason, action, () => idOf(role, 'rol', action), async (found) => {
+            const current = await requireRole(found.cliente, found.guildId, found.targetId, found.invoker, action, "borrar");
+
+            if (current.managed) {
+                fail(action, "El rol lo gestiona una integración (un bot, los potenciadores...) y no se puede borrar.");
+            }
+        });
+
+        try {
+            await cliente.roles.delete(guildId, targetId, finalReason);
+        } catch (error) {
+            if (statusOf(error) === 403) {
+                fail(action, "El rol del bot no está por encima del rol que quiere borrar, o el bot no tiene el permiso 'Gestionar roles'.");
+            }
+
+            throw error;
+        }
+    };
 `;
     }
 }

@@ -11,7 +11,7 @@ import { RoleRuntime } from "./RoleRuntime";
  * and its `content`.
  *
  * Raw JavaScript string content for the shared `moderation` runtime module: the calls behind
- * `banear miembro`, `desbanear usuario`, `expulsar miembro`, `dar rol` and `quitar rol` (the last two,
+ * `banear miembro`, `desbanear usuario`, `expulsar miembro`, `dar rol`, `quitar rol` and `borrar rol` (the last three,
  * with their own barrier on the role, in `RoleRuntime`). Written once to
  * `dist/lib/moderation.js` (only when a compiled file needs it) and imported by whichever command/event
  * file uses it. The helpers are the only way the language has to ban, kick or change roles, so every barrier lives here
@@ -194,14 +194,14 @@ ${QuotaRuntime.render(ActionFamily.Moderacion, limit => `fail(action, "${limit}"
         await requireHierarchy(cliente, found.ownerId, guildId, targetId, invoker, action);
     };
 
-    // what every action checks; 'barrier' adds the checks of one, before the quota is spent
-    const prepare = async (ctx, user, guild, reason, action, barrier) => {
+    // what every action checks; 'findTarget' gives the id it is about and 'barrier' adds the checks of one, before the quota is spent
+    const prepareServer = async (ctx, guild, reason, action, findTarget, barrier) => {
         const cliente = requireClient(ctx, action);
         const invoker = await requireInvoker(ctx, action, PERMISSION[action]);
 
         const guildId = await idOf(guild, 'servidor', action);
         requireContextGuild(ctx, guildId, action);
-        const targetId = await idOf(user, 'usuario', action);
+        const targetId = await findTarget();
         const text = await requireReason(reason, action);
 
         if (barrier) await barrier({ cliente, guildId, targetId, invoker });
@@ -210,6 +210,10 @@ ${QuotaRuntime.render(ActionFamily.Moderacion, limit => `fail(action, "${limit}"
 
         return { cliente, guildId, targetId, reason: describeReason(ctx, text) };
     };
+
+    // the actions about a user
+    const prepare = async (ctx, user, guild, reason, action, barrier) =>
+        prepareServer(ctx, guild, reason, action, () => idOf(user, 'usuario', action), barrier);
 
     export const ${DiscordActions.rows[DiscordAction.BanearMiembro].helper} = async (ctx, user, guild, reason, deleteSeconds) => {
         const action = '${DiscordActions.verbOf(DiscordAction.BanearMiembro)}';

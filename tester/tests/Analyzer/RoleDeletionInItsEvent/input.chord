@@ -1,0 +1,6 @@
+nuevo evento rolBorrado {
+    borrar rol {
+        rol "123"
+        razon "x"
+    }
+}

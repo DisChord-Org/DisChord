@@ -1,0 +1,8 @@
+nuevo evento entradaMiembro {
+    para (i en rango(3)) {
+        borrar rol {
+            rol "123"
+            razon "x"
+        }
+    }
+}

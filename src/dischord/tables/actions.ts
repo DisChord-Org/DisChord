@@ -5,7 +5,7 @@ import {
 } from "../types";
 import {
     BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, GiveRoleSchema, KickMemberSchema, ListChannelsSchema,
-    RemoveRoleSchema, UnbanUserSchema
+    RemoveRoleSchema, UnbanUserSchema, DeleteRoleSchema
 } from "./schemas";
 import { ActionChecks } from "./actionChecks";
 
@@ -188,6 +188,19 @@ export class DiscordActions {
             quota: 10,
             requiresServer: true,
             phrase: 'quitar el rol',
+            permission: { flag: 'ManageRoles', name: 'Gestionar roles' },
+            checks: [ ActionChecks.namesARole ]
+        },
+        [DiscordAction.BorrarRol]: {
+            family: ActionFamily.Moderacion,
+            schema: DeleteRoleSchema,
+            helper: 'deleteRole',
+            args: [ { property: ModerationProperty.Rol }, ActionArgument.Server, { property: ModerationProperty.Razon } ],
+            writes: true,
+            quota: 5,
+            setsOff: [ 'rolBorrado' ],
+            requiresServer: true,
+            phrase: 'borrar el rol',
             permission: { flag: 'ManageRoles', name: 'Gestionar roles' },
             checks: [ ActionChecks.namesARole ]
         }

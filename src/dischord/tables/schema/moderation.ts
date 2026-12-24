@@ -42,3 +42,9 @@ export const RemoveRoleSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     name: DiscordAction.QuitarRol,
     fields: [ ...moderationFields(DiscordAction.QuitarRol), SchemaFields.required(ModerationProperty.Rol) ]
 };
+
+/** `borrar rol { ... }`: `rol` and `razon` are required. It is about no user, so it does not take `moderationFields`. */
+export const DeleteRoleSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
+    name: DiscordAction.BorrarRol,
+    fields: [ SchemaFields.required(ModerationProperty.Rol), SchemaFields.auditReason(DiscordAction.BorrarRol), SchemaFields.Server ]
+};
