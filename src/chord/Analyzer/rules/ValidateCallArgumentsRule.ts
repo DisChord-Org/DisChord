@@ -1,6 +1,6 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { UserMemberResolver } from "../utils/UserMemberResolver";
-import { ASTNode, BaseNode, CallNode, Symbol, SymbolKind, TokenType } from "../../model/types";
+import { CallTargetResolver } from "../utils/CallTargetResolver";
+import { ASTNode, BaseNode, CallNode, TokenType } from "../../model/types";
 import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 import { ArrayDataType, DataType, PrimitiveDataType } from "../../model/DataType";
 import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
@@ -35,7 +35,7 @@ import { CoreLibParameter, ResolvedMember } from "../../corelib/corelib.types";
  * arguments are resolved.
  */
 export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
-    private readonly members: UserMemberResolver<T> = new UserMemberResolver(this.context);
+    private readonly targets: CallTargetResolver<T, N> = new CallTargetResolver(this.context);
 
     /**
      * @override
@@ -55,7 +55,7 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
     private validate (call: CallNode<T, N>): void {
         if (this.validateStatic(call) || this.validateListElements(call) || this.validateCheckedMethod(call)) return;
 
-        const resolved = this.resolve(call);
+        const resolved = this.targets.resolve(call);
         const signature = resolved?.symbol.signature;
         if (!resolved || !signature) return;
 
@@ -158,53 +158,5 @@ export class ValidateCallArgumentsRule<T extends string, N extends BaseNode<T>> 
         }
 
         return true;
-    }
-
-    /**
-     * @returns The declaration `call` targets and the name to show for it, or `undefined` if it
-     * isn't a function, method or class declared in the file.
-     */
-    private resolve (call: CallNode<T, N>): { symbol: Symbol; name: string } | undefined {
-        const callee = call.object;
-        const symbolTable = this.context.symbolTable;
-
-        if (isIdentificatorNode(callee)) {
-            const symbol = symbolTable.lookup(callee.value);
-
-            if (symbol?.kind === SymbolKind.Function) return { symbol, name: callee.value };
-
-            const constructor = symbol?.kind === SymbolKind.Class ? this.constructorOf(callee.value) : undefined;
-            return constructor ? { symbol: constructor, name: callee.value } : undefined;
-        }
-
-        if (callee.type === TokenType.Super) {
-            const parent = symbolTable.currentSuperClass;
-            const constructor = parent === undefined ? undefined : this.constructorOf(parent);
-
-            return constructor && parent !== undefined ? { symbol: constructor, name: parent } : undefined;
-        }
-
-        if (!isAccessNode(callee)) return undefined;
-
-        const symbol = this.members.resolve(callee, this.inferrer.infer(callee.object));
-        return symbol?.kind === SymbolKind.Function ? { symbol, name: callee.property } : undefined;
-    }
-
-    /**
-     * The constructor `nuevo` runs for a class: its own, or else the nearest one up its chain of
-     * parents. A parent that isn't a class of the file ends the search, and a cycle in the chain
-     * is cut, so a broken hierarchy leaves the call unchecked instead of hanging.
-     * @param {string} className - A class of the file.
-     * @returns {Symbol | undefined} The constructor, or `undefined` if no class of the chain declares one.
-     */
-    private constructorOf (className: string): Symbol | undefined {
-        const classes = this.context.symbolTable.classes;
-
-        for (const current of classes.chainOf(className)) {
-            const own = classes.ownMember(current, current);
-            if (own?.kind === SymbolKind.Function) return own;
-        }
-
-        return undefined;
     }
 }

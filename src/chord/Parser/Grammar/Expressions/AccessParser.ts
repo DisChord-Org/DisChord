@@ -47,14 +47,23 @@ export class AccessParser<T extends string, N extends BaseNode<T>> extends SubPa
             if (next.type === TokenType.L_PAREN) {
                 this.consume(TokenType.L_PAREN);
                 const args: ASTNode<T, N>[] = [];
-                
-                this.parseDelimited(TokenType.R_PAREN, () => args.push(this.parent.get(AssignmentParser).parse()));
-                
+                const names: (string | undefined)[] = [];
+
+                this.parseDelimited(TokenType.R_PAREN, () => {
+                    const isNamed = this.peek().type === TokenType.IDENTIFICADOR && this.peek('next').type === TokenType.Es;
+
+                    names.push(isNamed ? this.consume(TokenType.IDENTIFICADOR).value : undefined);
+                    if (isNamed) this.consume(TokenType.Es);
+
+                    args.push(this.parent.get(AssignmentParser).parse());
+                });
+
                 this.consume(TokenType.R_PAREN);
                 node = this.createNode<CallNode<T, N>>({
                     type: TokenType.LLAMADA,
                     object: node,
-                    params: args
+                    params: args,
+                    ...(names.some(name => name !== undefined) && { paramNames: names })
                 }, node);
                 continue;
             }
@@ -64,4 +73,4 @@ export class AccessParser<T extends string, N extends BaseNode<T>> extends SubPa
 
         return node;
     }
-}
+}

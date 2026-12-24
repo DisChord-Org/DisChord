@@ -92,6 +92,8 @@ export interface Symbol {
      */
     signature?: {
         params: (DataType | undefined)[];
+        /** The name of each parameter, aligned with `params`. */
+        names: string[];
         returns?: DataType;
         annotated: boolean;
     };

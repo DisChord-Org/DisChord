@@ -108,6 +108,7 @@ export class BindDeclarationsRule<T extends string, N extends BaseNode<T>> exten
             },
             signature: {
                 params: node.params.map((_, index) => node.paramTypes?.[index]),
+                names: node.params,
                 returns: node.returnType,
                 annotated: node.returnType !== undefined || !!node.paramTypes?.some(type => type !== undefined)
             }

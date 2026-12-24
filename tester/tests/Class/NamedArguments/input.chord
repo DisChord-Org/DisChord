@@ -1,0 +1,34 @@
+funcion saludar(txt, blabla, veces) {
+    consola.imprimir(txt, blabla, veces)
+}
+
+saludar(txt es "hola mundo", blabla es 1)
+saludar(veces es 3, txt es "hola")
+saludar("hola", veces es 2)
+
+clase Caja {
+    Caja(ancho, alto) {
+        esta.ancho es ancho
+        esta.alto es alto
+    }
+
+    funcion mover(dx, dy) {
+        devolver dx mas dy
+    }
+}
+
+clase Cubo extiende Caja {
+    Cubo(lado) {
+        super(alto es lado, ancho es lado)
+    }
+}
+
+var c es nuevo Caja(alto es 2, ancho es 1)
+consola.imprimir(c.mover(dy es 2, dx es doble(n es 4)))
+funcion doble(n) {
+    devolver n mas n
+}
+
+var total
+consola.imprimir((total es 5))
+saludar((total es 6))

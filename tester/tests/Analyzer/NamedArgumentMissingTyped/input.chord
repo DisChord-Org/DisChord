@@ -1,0 +1,2 @@
+funcion f(a tipo texto, b tipo texto) {}
+f(b es "x")

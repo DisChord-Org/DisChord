@@ -19,6 +19,7 @@ import { ValidateUselessStatementsRule } from "./rules/ValidateUselessStatements
 import { ValidateCallTargetsRule } from "./rules/ValidateCallTargetsRule";
 import { ValidateReturnTypesRule } from "./rules/ValidateReturnTypesRule";
 import { ValidateCallArgumentsRule } from "./rules/ValidateCallArgumentsRule";
+import { ResolveNamedArgumentsRule } from "./rules/ResolveNamedArgumentsRule";
 import { ValidateKnownMembersRule } from "./rules/ValidateKnownMembersRule";
 import { ResolveAwaitedCallsRule } from "./rules/ResolveAwaitedCallsRule";
 import { ResolveDispatchedCallsRule } from "./rules/ResolveDispatchedCallsRule";
@@ -116,6 +117,9 @@ export class Analyzer<T extends string, N extends BaseNode<T>> {
 
         // Checks each `devolver` against the declared return type; needs the types resolved by Pass 3.
         ValidateReturnTypesRule,
+
+        // Puts the arguments given by name in their position, before anything reads them by position.
+        ResolveNamedArgumentsRule,
 
         // Checks the arguments of each call against the declared parameter types.
         ValidateCallArgumentsRule,

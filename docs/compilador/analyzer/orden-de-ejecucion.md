@@ -5,5 +5,5 @@
 1. **Imports**: `BindImportsRule` registra los nombres importados.
 2. **Variables**: `BindDeclarationsRule` registra clases, funciones, variables y propiedades de todo el fichero, para que las referencias hacia delante funcionen.
 3. **Tipos**: `ValidateTypeAnnotationsRule`, luego `ValidateKnownNamesRule` (cada nombre usado existe) y `ResolveVariableTypesRule` (fija el tipo de cada variable).
-4. El resto de validaciones y resoluciones, que necesitan los tipos ya fijados: `ValidateCallArgumentsRule`, `ValidateKnownMembersRule`, `ResolveMemberAccessesRule`...
+4. El resto de validaciones y resoluciones, que necesitan los tipos ya fijados: `ResolveNamedArgumentsRule` (pasa a posicionales los argumentos con nombre, así que va antes que la siguiente), `ValidateCallArgumentsRule`, `ValidateKnownMembersRule`, `ResolveMemberAccessesRule`...
 5. **Lowering** al final: `RequiresConsoleRuntimeRule` y `RequiresRuntimeHelpersRule` insertan un `ImportNode` sintético si el fichero usa helpers de tiempo de ejecución. `ValidateImportTargetsRule` va antes, porque esos imports apuntan a ficheros de `dist/` sin fuente.

@@ -161,6 +161,11 @@ export interface CallNode<T extends string, N extends BaseNode<T>> extends BaseN
     object: ASTNode<T, N>;
     /** Injected sequential parameter arguments list expressions */
     params: ASTNode<T, N>[];
+    /**
+     * The name each argument was written with (`f(b es 2)`), aligned with `params`, `undefined` for one
+     * given by position. Present only until `ResolveNamedArgumentsRule` puts the arguments in order.
+     */
+    paramNames?: (string | undefined)[];
 }
 
 /**
