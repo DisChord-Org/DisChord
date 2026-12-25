@@ -1,3 +1,5 @@
 nuevo evento mensajeBorrado {
-    consola.imprimir(mensaje.id)
+    si (mensaje) {
+        consola.imprimir(mensaje.id)
+    }
 }

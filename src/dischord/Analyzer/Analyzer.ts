@@ -16,6 +16,7 @@ import { RequiresActionHelpersRule } from "./rules/RequiresActionHelpersRule";
 import { RequiresChannelExtensionsRule } from "./rules/RequiresChannelExtensionsRule";
 import { ValidateActionsRule } from "./rules/ValidateActionsRule";
 import { ValidateMessageDeletionRule } from "./rules/ValidateMessageDeletionRule";
+import { ValidateOptionalInjectedRule } from "./rules/ValidateOptionalInjectedRule";
 import { PatchedMembersRules } from "./rules/PatchedMembersRules";
 import { DisChordResolveAwaitedCallsRule } from "./rules/DisChordResolveAwaitedCallsRule";
 import { ResolveAwaitedCallsRule } from "../../chord/Analyzer/rules/ResolveAwaitedCallsRule";
@@ -51,6 +52,7 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         ValidateMessagesRule,
         ValidateActionsRule,
         ValidateMessageDeletionRule,
+        ValidateOptionalInjectedRule,
         RequiresMessageHelperRule,
         RequiresActionHelpersRule,
         RequiresChannelExtensionsRule,

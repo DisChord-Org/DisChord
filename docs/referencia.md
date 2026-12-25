@@ -51,6 +51,9 @@ Besides the types, the compiler rejects before generating code:
 - A statement that is only a value or an operation with no effect (`var u es 1 2 3`, `x igual 4`), which would run and do nothing.
 - A class member used without `esta`, `rango` with the wrong number of arguments or outside a `para`, a call that returns
   nothing used as a value, and a name the generated code already uses in the file.
+- A member of `mensaje` in `mensajeBorrado` read without looking at it first: the message may not be cached, and then only
+  `mensajeId`, `canalId` and `servidorId` are there. `si (mensaje) { ... }`, `mensaje y ...`, a `si (no mensaje) { devolver }`
+  before it or an `intentar` around it are enough.
 - A command or an event inside `src/` but outside `src/comandos/` or `src/eventos/` (Seyfert would not load it), a text or a block comment that is
   never closed, a block whose closing `}` is missing at the end of the file, and the JavaScript reserved words used as names.
 

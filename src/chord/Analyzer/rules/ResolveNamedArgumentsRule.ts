@@ -36,9 +36,7 @@ export class ResolveNamedArgumentsRule<T extends string, N extends BaseNode<T>> 
 
         const target = this.parametersOf(call);
 
-        if (!target) {
-            this.fail("Los argumentos con nombre solo sirven al llamar a una función, método o constructor de este fichero, o a una función importada con '{ }' de un fichero .chord", call);
-        }
+        if (!target) this.fail("Los argumentos con nombre solo sirven al llamar a una función, método o constructor de este fichero, o a una función importada con '{ }' de un fichero .chord", call);
 
         const ordered: (ASTNode<T, N> | undefined)[] = [];
         let named = false;

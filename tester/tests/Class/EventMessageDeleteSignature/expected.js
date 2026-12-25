@@ -10,6 +10,8 @@ export default createEvent({
         const servidorId = mensaje.guildId;
         mensaje = mensaje.author ? mensaje : undefined;
         const ctx = { mensaje, cliente };
-        console.log(mensaje.id);
+        if (mensaje) {
+            console.log(mensaje.id);
+        }
     },
 });

@@ -1,0 +1,15 @@
+nuevo evento mensajeBorrado {
+    si (mensaje) {
+        consola.imprimir(mensaje.contenido)
+    }
+    var texto es mensaje y mensaje.contenido
+    intentar {
+        consola.imprimir(mensaje.contenido)
+    } capturar error {
+        consola.imprimir(mensajeId)
+    }
+    si (no mensaje) {
+        devolver
+    }
+    consola.imprimir(mensaje.contenido)
+}
