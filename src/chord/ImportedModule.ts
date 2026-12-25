@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { CompilationContext } from "./model/CompilationContext";
 import { Decorator, TokenType } from "./model/tokens";
@@ -20,7 +21,7 @@ export interface ImportedFunction {
  * `await` a call to one that is `@asincrono` in its own file. The source of an installed library
  * (`lib:X`) ships beside its compiled `index.js`, and a relative import has its `.chord` next to it.
  * A module without a source (plain JavaScript) tells nothing, and its functions stay as they were.
- * A module of Node (`node:X`) has no file of the project at all.
+ * A module of Node (`node:X`) has no file of the project at all, and a package of `node_modules` is left as it is.
  *
  * It is also the one place that knows where an installed library lives, which the analyzer (does the
  * module exist) and the generator (which specifier to write) both need.
@@ -57,6 +58,28 @@ export class ImportedModule {
         const base = path.resolve(this.context.codeProvider.currentFile.directory, this.specifier.replace(/\.chord$/, ''));
 
         return [ `${base}.chord`, base ];
+    }
+
+    /**
+     * A bare specifier (`desde "paquete"`) names a package of the project, unless a file beside the
+     * importing one has that name: the local file wins.
+     *
+     * @returns {boolean} Whether the import is of an installed package, which is imported as written.
+     */
+    public isPackage (): boolean {
+        const name = ImportSpecifier.packageName(this.specifier);
+
+        if (name === undefined || this.targets().some(target => File.tryOf(target))) return false;
+
+        let directory = this.context.projectRoot.absolutePath;
+
+        while (!fs.existsSync(path.join(directory, 'node_modules', name, 'package.json'))) {
+            if (directory === path.dirname(directory)) return false;
+
+            directory = path.dirname(directory);
+        }
+
+        return true;
     }
 
     /**

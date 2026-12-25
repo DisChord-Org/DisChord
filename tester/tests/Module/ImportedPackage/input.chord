@@ -1,0 +1,7 @@
+importar { saludo } desde "paquete"
+importar uno desde "@ambito/util"
+importar { de } desde "otro"
+importar { version } desde "algo.js"
+importar { extra } desde "paquete/extra.js"
+
+consola.imprimir(saludo, uno, de, version, extra)

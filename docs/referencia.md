@@ -70,6 +70,12 @@ It works with the functions, methods and constructors declared in the same file,
 braces, the core library or a value without a type. The arguments are evaluated in the order of the parameters. An assignment as an argument
 goes in parentheses: `f((x es 5))`.
 
+## Packages
+
+`importar { x } desde "paquete"` imports a package installed in `node_modules`, as Node resolves it. A file of the project
+with that name (`paquete.chord` beside the importing file) wins over the package. Like a module of Node, what comes from
+it has no type and is not awaited on its own.
+
 ## Modules of Node
 
 `importar { existsSync } desde "node:fs"` or `importar rutas desde "node:path"` import a module Node ships with, as it is.

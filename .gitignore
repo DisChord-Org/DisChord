@@ -7,3 +7,6 @@ src/lib/sf.chord
 scratchpad
 to-do.md
 devlog.md
+# the fixture of an installed package
+!tester/tests/Module/ImportedPackage/node_modules/
+!tester/tests/Module/ImportedPackage/node_modules/**

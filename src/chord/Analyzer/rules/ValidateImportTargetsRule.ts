@@ -14,6 +14,7 @@ import { ImportSpecifier } from "../../../utils/ImportSpecifier";
  *
  * - `node:X` → a module Node ships with.
  * - `lib:X` → `<projectRoot>/lib/X/src/index.js`, the entry point `chord pkg install` publishes.
+ * - a bare name with no such file → a package installed in `node_modules`.
  * - anything else → a sibling `.chord` source (`./otro` → `otro.chord`), or the literal file when
  *   the path names a `.js` module explicitly, both relative to the importing file.
  *
@@ -33,11 +34,19 @@ export class ValidateImportTargetsRule<T extends string, N extends BaseNode<T>> 
                 return;
             }
 
-            const candidates = new ImportedModule(this.context, current.path).targets();
+            const imported = new ImportedModule(this.context, current.path);
+            const candidates = imported.targets();
 
-            if (candidates.some(candidate => File.tryOf(candidate))) return;
+            if (candidates.some(candidate => File.tryOf(candidate)) || imported.isPackage()) return;
 
-            this.fail(`No se encontró el módulo '${current.path}' (se buscó en: ${candidates.map(candidate => path.relative(this.context.projectRoot.absolutePath, candidate)).join(', ')}).`, current);
+            const searched = candidates.map(candidate => path.relative(this.context.projectRoot.absolutePath, candidate));
+            const name = ImportSpecifier.packageName(current.path);
+
+            if (name !== undefined) searched.push(`node_modules/${name}`);
+
+            const hint = isBuiltin(current.path) ? ` Para el módulo de Node, escribe 'node:${current.path}'.` : '';
+
+            this.fail(`No se encontró el módulo '${current.path}' (se buscó en: ${searched.join(', ')}).${hint}`, current);
         });
     }
 }

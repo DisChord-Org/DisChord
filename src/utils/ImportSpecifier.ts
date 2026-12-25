@@ -36,6 +36,19 @@ export class ImportSpecifier {
     }
 
     /**
+     * @param {string} specifier - The path of an `importar`, as written.
+     * @returns {string | undefined} The package a bare specifier asks for (`paquete`, `@ambito/paquete`,
+     * without what follows it), or `undefined` if it is written as a file or has a prefix.
+     */
+    public static packageName (specifier: string): string | undefined {
+        if (/^[./]|:|\.chord$/.test(specifier)) return undefined;
+
+        const parts = specifier.split('/');
+
+        return parts.slice(0, specifier.startsWith('@') ? 2 : 1).join('/');
+    }
+
+    /**
      * @param {string} fromDirectory - Absolute path of the directory the import is written from.
      * @param {string} absoluteTarget - Absolute path of the imported file.
      * @returns {string} The specifier of `absoluteTarget` from `fromDirectory`, with `/` separators and a leading `./` when it doesn't climb.
