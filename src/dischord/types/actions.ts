@@ -22,7 +22,10 @@ export const DiscordAction = {
     ExpulsarMiembro: 'expulsar miembro',
     DarRol: 'dar rol',
     QuitarRol: 'quitar rol',
-    BorrarRol: 'borrar rol'
+    BorrarRol: 'borrar rol',
+    CrearInvitacion: 'crear invitacion',
+    ListarInvitaciones: 'listar invitaciones',
+    BorrarInvitacion: 'borrar invitacion'
 } as const;
 
 /** The action an `ActionNode` performs. */
@@ -38,7 +41,8 @@ export type ActionVerb<A extends DiscordAction = DiscordAction> = A extends `${i
  */
 export const ActionFamily = {
     Canal: 'canal',
-    Moderacion: 'moderacion'
+    Moderacion: 'moderacion',
+    Invitacion: 'invitacion'
 } as const;
 
 /** The family an action belongs to. */
@@ -79,6 +83,24 @@ export const ModerationProperty = {
     Servidor: ActionProperty.Servidor,
     BorrarMensajes: 'borrarMensajes',
     Rol: 'rol'
+} as const;
+
+/**
+ * The properties of an invitation block that are read by name outside the schemas: the code of the
+ * invitation to delete, the seconds it lasts and how many times it can be used.
+ * @type {const}
+ */
+export const InvitationProperty = {
+    Codigo: 'codigo',
+    Duracion: 'duracion',
+    Usos: 'usos',
+    Unica: 'unica'
+} as const;
+
+/** The limits Discord accepts for an invitation: up to 7 days and 100 uses; 0 means no limit. */
+export const InvitationLimits = {
+    duracion: { Min: 0, Max: 604800 },
+    usos: { Min: 0, Max: 100 }
 } as const;
 
 /** The range of seconds of messages a ban can delete (0 to 7 days), as Discord accepts it. */

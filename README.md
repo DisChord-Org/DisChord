@@ -14,7 +14,7 @@ DisChord is a programming language that replaces symbolic operators with natural
 
 - Operators and keywords are Spanish words: `mas`, `menos`, `por`, `entre`, `y`, `o`, `no`, `igual`, `mayor`, `menor`.
 - Optional static types (`tipo`, `->`), checked before generating code.
-- Discord bots with little boilerplate: commands, events, messages, buttons, embeds, channels, roles and moderation.
+- Discord bots with little boilerplate: commands, events, messages, buttons, embeds, channels, roles, invitations and moderation.
 - Files, directories and paths (`Archivo`, `Directorio`, `Ruta`), and Node modules (`importar ... desde "node:fs"`).
 - Compiles to JavaScript (ES Modules) with no configuration.
 
@@ -101,7 +101,7 @@ In a block, the properties go first with no separators, and the code starts afte
 
 ## Safety
 
-The actions that change a server (channels, bans, kicks and roles) carry barriers in the generated code that a `.chord`
+The actions that change a server (channels, bans, kicks, roles and invitations) carry barriers in the generated code that a `.chord`
 file cannot turn off: never inside a loop, a `razon` to delete or moderate, inside a command the permission of whoever runs it,
 and a quota per server. `js("...")` and the direct use of the Seyfert objects are not covered.
 

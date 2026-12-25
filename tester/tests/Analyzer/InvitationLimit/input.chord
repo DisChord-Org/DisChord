@@ -1,0 +1,6 @@
+nuevo evento canalCreado {
+    crear invitacion {
+        canal canal
+        usos 500
+    }
+}

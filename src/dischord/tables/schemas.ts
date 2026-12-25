@@ -25,3 +25,4 @@ export * from "./schema/collector";
 export * from "./schema/message";
 export * from "./schema/channel";
 export * from "./schema/moderation";
+export * from "./schema/invitation";

@@ -2,7 +2,7 @@ import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { SharedModule } from "../../../chord/model/SharedModule";
 import { ActionFamily, ActionNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
-import { channelsModule, moderationModule } from "../../corelib";
+import { channelsModule, invitationsModule, moderationModule } from "../../corelib";
 import { DiscordActions } from "../../tables/actions";
 
 /**
@@ -19,7 +19,8 @@ export class RequiresActionHelpersRule extends AnalysisRule<DisChordNodeType, Di
      */
     public static readonly modules: Readonly<Record<ActionFamily, SharedModule>> = {
         [ActionFamily.Canal]: channelsModule,
-        [ActionFamily.Moderacion]: moderationModule
+        [ActionFamily.Moderacion]: moderationModule,
+        [ActionFamily.Invitacion]: invitationsModule
     };
 
     private readonly sharedModules = new SharedModuleImporter(this.context);

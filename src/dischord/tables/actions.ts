@@ -1,11 +1,11 @@
 import { BDOSchema } from "../../chord/BDOSchema";
 import {
     ActionArgument, ActionFamily, ActionFamilySpec, ActionNode, ActionPermission, ActionResult, ActionSpec, ActionVerb, ChannelProperty,
-    DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, ModerationProperty
+    DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, InvitationProperty, ModerationProperty
 } from "../types";
 import {
     BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, GiveRoleSchema, KickMemberSchema, ListChannelsSchema,
-    RemoveRoleSchema, UnbanUserSchema, DeleteRoleSchema
+    RemoveRoleSchema, UnbanUserSchema, DeleteRoleSchema, CreateInviteSchema, ListInvitesSchema, DeleteInviteSchema
 } from "./schemas";
 import { ActionChecks } from "./actionChecks";
 
@@ -62,6 +62,12 @@ export class DiscordActions {
             quotaWindowMinutes: 10,
             quotaMaxTier: 3,
             checks: [ ActionChecks.namesAUser ]
+        },
+        [ActionFamily.Invitacion]: {
+            loopPattern: 'crear o borrar invitaciones en serie es el patrón de un spam o de un borrado masivo',
+            quotaWindowMinutes: 10,
+            quotaMaxTier: 3,
+            checks: []
         }
     } as const satisfies Record<ActionFamily, ActionFamilySpec>;
 
@@ -203,6 +209,40 @@ export class DiscordActions {
             phrase: 'borrar el rol',
             permission: { flag: 'ManageRoles', name: 'Gestionar roles' },
             checks: [ ActionChecks.namesARole ]
+        },
+        [DiscordAction.CrearInvitacion]: {
+            family: ActionFamily.Invitacion,
+            schema: CreateInviteSchema,
+            helper: 'createInvite',
+            args: [ { property: ChannelProperty.Canal }, ActionArgument.Body, { property: ChannelProperty.Razon }, ActionArgument.ContextServer ],
+            writes: true,
+            quota: 10,
+            requiresServer: false,
+            phrase: 'crear la invitación',
+            permission: { flag: 'CreateInstantInvite', name: 'Crear invitación' },
+            checks: [ ActionChecks.inviteLimitsInRange ]
+        },
+        [DiscordAction.ListarInvitaciones]: {
+            family: ActionFamily.Invitacion,
+            schema: ListInvitesSchema,
+            helper: 'listInvites',
+            args: [ ActionArgument.Server ],
+            writes: false,
+            requiresServer: true,
+            phrase: 'listar las invitaciones',
+            // a read, but the codes let anyone in
+            permission: { flag: 'ManageGuild', name: 'Gestionar servidor' }
+        },
+        [DiscordAction.BorrarInvitacion]: {
+            family: ActionFamily.Invitacion,
+            schema: DeleteInviteSchema,
+            helper: 'deleteInvite',
+            args: [ { property: InvitationProperty.Codigo }, ActionArgument.Server, { property: ChannelProperty.Razon } ],
+            writes: true,
+            quota: 5,
+            requiresServer: true,
+            phrase: 'borrar la invitación',
+            permission: { flag: 'ManageGuild', name: 'Gestionar servidor' }
         }
     } as const satisfies Record<DiscordAction, ActionSpec>;
 

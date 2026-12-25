@@ -1,15 +1,17 @@
 /**
- * Fakes of the Seyfert pieces the `channels` and `moderation` runtime modules read to know what whoever
+ * Fakes of the Seyfert pieces the `channels`, `moderation` and `invitations` runtime modules read to know what whoever
  * ran a command can do: the permissions of their roles in the server and the overwrites of a channel.
  * Shared by the runtime tests so they all describe a member and a channel the same way.
  */
 
 /** The bits of Discord the fakes name. */
 const FLAGS: Record<string, bigint> = {
+    CreateInstantInvite: BigInt(0x1),
     KickMembers: BigInt(0x2),
     BanMembers: BigInt(0x4),
     Administrator: BigInt(0x8),
     ManageChannels: BigInt(0x10),
+    ManageGuild: BigInt(0x20),
     ViewChannel: BigInt(0x400),
     SendMessages: BigInt(0x800),
     ManageRoles: BigInt(0x10000000)

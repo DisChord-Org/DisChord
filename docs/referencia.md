@@ -124,7 +124,7 @@ This has limits:
 ## Safety
 
 The actions that change a server (`crear`, `editar` and `borrar canal`, `banear`, `desbanear`, `expulsar`, `dar rol`,
-`quitar rol` and `borrar rol`) come with
+`quitar rol`, `borrar rol`, `crear invitacion` and `borrar invitacion`) come with
 barriers that are part of the generated code and that the `.chord` file cannot turn off:
 
 - Never inside a loop, nor in the event that would set them off again (`crear canal` in `canalCreado`, `desbanear` in
@@ -134,7 +134,7 @@ barriers that are part of the generated code and that the `.chord` file cannot t
   the bot acts alone. The `servidor` has to be the one the command runs in, and `editar`/`borrar canal` only work on channels
   that person can see.
 - A quota per server and action in a window of 10 minutes (10 to create a channel, 10 to edit, 5 to delete; 3 bans, 5 unbans,
-  5 kicks, 30 roles given, 10 roles taken, 5 roles deleted) that doubles for every order of magnitude of servers the bot is in, up to ×8. Ids are compared in their canonical
+  5 kicks, 30 roles given, 10 roles taken, 5 roles deleted, 10 invitations created, 5 deleted) that doubles for every order of magnitude of servers the bot is in, up to ×8. Ids are compared in their canonical
   form, so `11` and `011` share one quota.
 - `banear` and `expulsar` never target the bot, the owner of the server or whoever runs the command, and inside a command the target's
   highest role must be below the invoker's (the owner is exempt). A 403 from Discord is rewritten in Spanish.
@@ -180,6 +180,29 @@ also needs *Manage Roles* and every permission they give or take away. There is 
 
 Deleting a message (`mensaje.borrar()`) has only the first of these barriers: never inside a loop. It needs no `razon`, no
 permission of whoever runs the command and has no quota.
+
+`crear invitacion`, `listar invitaciones` and `borrar invitacion` handle the invitations of the server:
+
+```
+var invitacion es crear invitacion {
+    canal canal          // required
+    duracion 3600        // seconds, up to 7 days; 0 never expires
+    usos 5               // up to 100; 0 has no limit
+    unica verdadero      // do not reuse an invitation with the same settings
+    razon "bienvenida"
+}
+
+var todas es listar invitaciones { }
+
+borrar invitacion {
+    codigo invitacion    // the code, or an invitation given by the two above
+    razon "ya no hace falta"
+}
+```
+
+An invitation has `codigo`, `enlace`, `canalId`, `usos`, `maxUsos`, `duracion` and `creadorId`. Inside a command, creating
+one needs *Create Invite* and seeing the channel; listing and deleting need *Manage Server*. Only an invitation of the
+server can be deleted. A channel whose own permissions forbid inviting is only checked against the bot, by Discord.
 
 Reading a channel is held to the same rules. `obtener canal { nombre "general" }` (optionally narrowed with `tipo` and
 `categoria`) fails when no channel or more than one has that name, and only counts the channels whoever runs the command

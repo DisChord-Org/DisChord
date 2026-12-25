@@ -1,6 +1,6 @@
 # Barreras de canales y moderación
 
-`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear`, `expulsar`, `dar rol`, `quitar rol` y `borrar rol` (estas tres en `RoleRuntime`, que el módulo incluye). Un cambio en estos módulos afecta a los dos y pasa por revisión.
+`corelib/runtime/channels.ts` y `moderation.ts` se escriben una vez en `dist/lib/` cuando un fichero los necesita (`RequiresActionHelpersRule` inserta el import). `channels.ts` expone `crear`, `editar` y `borrar canal`, `ChannelReadRuntime.ts` la lectura (`obtener` y `listar canales`, sin cuota) y `moderation.ts` `banear`, `desbanear`, `expulsar`, `dar rol`, `quitar rol` y `borrar rol` (estas tres en `RoleRuntime`, que el módulo incluye). `invitations.ts` expone `crear`, `listar` y `borrar invitacion`. Un cambio en estos módulos pasa por revisión.
 
 | Acción | Cuota por ventana | Permiso del invocador | No puede ejecutarse dentro de |
 | --- | --- | --- | --- |
@@ -13,6 +13,9 @@
 | `dar rol` | 30 | ManageRoles | |
 | `quitar rol` | 10 | ManageRoles | |
 | `borrar rol` | 5 | ManageRoles | `rolBorrado` |
+| `crear invitacion` | 10 | CreateInstantInvite | |
+| `listar invitaciones` | sin cuota | ManageGuild | |
+| `borrar invitacion` | 5 | ManageGuild | |
 
 Cada llamada pasa por estas comprobaciones, en orden:
 
@@ -22,6 +25,12 @@ Cada llamada pasa por estas comprobaciones, en orden:
 4. **Cuota** (`QuotaRuntime`). La clave es `servidor:acción`, la ventana son 10 minutos y la cuota efectiva es la base × 2 por cada orden de magnitud de servidores del bot, con tope ×8. Los contadores viven en memoria y se pierden al reiniciar.
 5. **`banear` y `expulsar`.** El objetivo no puede ser el bot, el dueño ni quien ejecuta. Dentro de un comando, su rol más alto debe estar por debajo del de quien ejecuta (el dueño está exento). Un 403 de Discord se reescribe en español.
 6. **Razón.** Va precedida de `[DisChord] comando <nombre> por <id>` o `[DisChord] evento` y se corta a 512 caracteres. En moderación es obligatoria.
+
+## Invitaciones
+
+- `crear`: el canal debe ser del servidor del contexto y, en un comando, verlo quien lo ejecuta. El permiso se mira en el servidor, no en los overwrites del canal.
+- `listar`: es una lectura, pero pide `Gestionar servidor` porque cada código deja entrar.
+- `borrar`: Discord borra solo con el código, así que antes se comprueba que la invitación sea del servidor. El código solo admite letras, dígitos y guiones porque va en la URL.
 
 ## `dar rol`, `quitar rol` y `borrar rol`
 

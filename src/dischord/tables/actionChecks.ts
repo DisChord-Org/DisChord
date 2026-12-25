@@ -1,6 +1,6 @@
 import { ArrayDataType, PrimitiveDataType, TupleDataType, UnionDataType } from "../../chord/model/DataType";
 import { ListNode, LiteralNode, ODBNode, TokenType } from "../../chord/model/types";
-import { ActionCheckScope, ActionNode, BanDeleteMessageSeconds, ChannelProperty, DisChordASTNode, DisChordNode, DisChordNodeType, ModerationProperty, OverwriteProperty } from "../types";
+import { ActionCheckScope, ActionNode, BanDeleteMessageSeconds, ChannelProperty, DisChordASTNode, DisChordNode, DisChordNodeType, ModerationProperty, OverwriteProperty, InvitationLimits, InvitationProperty } from "../types";
 
 /**
  * The checks proper to an action or to a family of the table of actions (`DiscordActions`), which its
@@ -102,6 +102,26 @@ export class ActionChecks {
 
         if (type && ActionChecks.cannotBeAnId(type)) {
             return `En '${node.action}', '${property}' debe ser un ${property}, un texto con su identificador o una promesa de uno, no ${type.format()}.`;
+        }
+
+        return undefined;
+    }
+
+    /**
+     * `duracion` and `usos`, when they are literals, are within what Discord accepts. The runtime
+     * checks them again, since they may come from a variable.
+     */
+    public static inviteLimitsInRange (node: ActionNode): string | undefined {
+        for (const property of [ InvitationProperty.Duracion, InvitationProperty.Usos ] as const) {
+            const value = node.object.blocks[property];
+            if (value?.type !== TokenType.LITERAL) continue;
+
+            const amount = (value as LiteralNode<DisChordNodeType>).value;
+            const { Min, Max } = InvitationLimits[property];
+
+            if (typeof amount === 'number' && !(Number.isInteger(amount) && amount >= Min && amount <= Max)) {
+                return `En '${node.action}', '${property}' es un número entero de ${Min} a ${Max}.`;
+            }
         }
 
         return undefined;

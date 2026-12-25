@@ -8,3 +8,4 @@ export * from "./extensions/channelExtensions";
 export * from "./extensions/messageExtensions";
 export * from "./extensions/patchedExtensions";
 export * from "./runtime/moderation";
+export * from "./runtime/invitations";
