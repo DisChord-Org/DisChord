@@ -1,0 +1,3 @@
+importar { f } desde "./otro"
+
+f(b es 1)

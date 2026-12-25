@@ -1,0 +1,8 @@
+importar { saludar, cargar } desde "./otro"
+
+saludar(veces es 2, lista es [ "a" ], txt es "hola")
+
+@asincrono
+funcion f() {
+    var r es cargar(caja es indefinido, url es "x")
+}

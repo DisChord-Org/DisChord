@@ -18,5 +18,5 @@ export class NamedArgumentUnknownCalleeTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "declarado en este fichero";
+    public readonly expectedError: string = "solo sirven al llamar";
 }

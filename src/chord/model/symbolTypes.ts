@@ -58,6 +58,12 @@ export class CompilerMetadata {
     public static readonly CurrentClass = new MetadataKey<string>('currentClass');
 }
 
+/** A parameter of an imported function. `optional` is whether a call may leave it out. */
+export interface ImportedParameter {
+    name: string;
+    optional: boolean;
+}
+
 /**
  * Represents an entry in the compiler's Symbol Table.
  * @interface Symbol
@@ -73,6 +79,8 @@ export interface Symbol {
         isStatic?: boolean;
         /** Whether it is a variable or parameter written with `tipo`, and not one whose type was inferred or given by a dialect. */
         annotated?: boolean;
+        /** For an imported function whose Chord source says them: its parameters, for a call that names them. */
+        importedParams?: readonly ImportedParameter[];
     };
     /**
      * The symbol's resolved type, if any. Unlike `VariableNode.dataType` — which only ever holds

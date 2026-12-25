@@ -65,8 +65,9 @@ saludar(txt es "hola mundo", blabla es 1)
 saludar("hola", veces es 2)        // blabla is indefinido
 ```
 
-It works with the functions, methods and constructors declared in the same file, not with imported ones, the core
-library or a value without a type. The arguments are evaluated in the order of the parameters. An assignment as an argument
+It works with the functions, methods and constructors declared in the same file, and with the functions imported with
+`{ }` from a `.chord` file or an installed library (`lib:`). It does not work with imported classes, imports without
+braces, the core library or a value without a type. The arguments are evaluated in the order of the parameters. An assignment as an argument
 goes in parentheses: `f((x es 5))`.
 
 ## Modules of Node

@@ -166,7 +166,8 @@ export class SymbolTable {
             metadata: {
                 isAsync: info.metadata?.isAsync || false,
                 isStatic: info.metadata?.isStatic || false,
-                annotated: info.metadata?.annotated || false
+                annotated: info.metadata?.annotated || false,
+                importedParams: info.metadata?.importedParams
             },
             dataType: info.dataType,
             signature: info.signature

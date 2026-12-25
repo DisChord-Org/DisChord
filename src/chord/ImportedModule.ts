@@ -5,6 +5,14 @@ import { Lexer } from "./Lexer/Lexer";
 import { ChordError } from "../errors/ChordError";
 import { File } from "../utils/File";
 import { ImportSpecifier } from "../utils/ImportSpecifier";
+import { ImportedParameters } from "./ImportedParameters";
+import { ImportedParameter } from "./model/types";
+
+/** What the source of a module says about one of its functions. `params` is `undefined` when they could not be read. */
+export interface ImportedFunction {
+    isAsync: boolean;
+    params: ImportedParameter[] | undefined;
+}
 
 /**
  * The module an `importar` points at: where it is, and what its Chord source says that the importing file can
@@ -52,17 +60,17 @@ export class ImportedModule {
     }
 
     /**
-     * The functions the module declares at its top level with `@asincrono`: the ones a call to
-     * the importing file has to await. Only the tokens of the source are read, so a module that does not
-     * lex (its own compilation reports that) tells nothing.
+     * The functions the module declares at its top level: whether the importing file has to await a
+     * call to each one (`@asincrono`) and its parameters. Only the tokens of the source are read, so a
+     * module that does not lex (its own compilation reports that) tells nothing.
      *
-     * @returns {Set<string>} Their names; empty when the module has no readable source.
+     * @returns {Map<string, ImportedFunction>} By name; empty when the module has no readable source.
      */
-    public asyncFunctions (): Set<string> {
-        const names = new Set<string>();
+    public functions (): Map<string, ImportedFunction> {
+        const functions = new Map<string, ImportedFunction>();
         const source = this.source();
 
-        if (source === undefined) return names;
+        if (source === undefined) return functions;
 
         try {
             const tokens = new Lexer(this.context, source.read()).tokenize();
@@ -76,7 +84,10 @@ export class ImportedModule {
                 else if (token.type === TokenType.Funcion) {
                     const name = tokens[index + 1];
 
-                    if (decoratedAsync && depth === 0 && name?.type === TokenType.IDENTIFICADOR) names.add(name.value);
+                    if (depth === 0 && name?.type === TokenType.IDENTIFICADOR) {
+                        functions.set(name.value, { isAsync: decoratedAsync, params: ImportedParameters.read(tokens, index + 2) });
+                    }
+
                     decoratedAsync = false;
                 } else if (token.type !== TokenType.Exportar) decoratedAsync = false;
             });
@@ -84,7 +95,7 @@ export class ImportedModule {
             if (!(error instanceof ChordError)) throw error;
         }
 
-        return names;
+        return functions;
     }
 
     /**

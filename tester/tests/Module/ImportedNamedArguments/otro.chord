@@ -1,0 +1,10 @@
+clase Caja {}
+
+exportar funcion saludar(txt tipo texto, extra tipo ((texto|numero)[])|indefinido lista tipo texto[], par tipo [texto, numero]|indefinido veces) {
+    consola.imprimir(txt, extra, lista, par, veces)
+}
+
+@asincrono
+exportar funcion cargar(url, caja tipo Caja|indefinido) {
+    devolver url
+}
