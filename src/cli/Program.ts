@@ -17,7 +17,7 @@ export enum DebugFlags {
 }
 
 /** What `--emit` prints in place of compiling. */
-export type EmitKind = 'tokens' | 'ast';
+export type EmitKind = 'tokens' | 'ast' | 'exports';
 
 /**
  * Interface representing the global CLI options parsed by Commander.
@@ -29,7 +29,7 @@ export interface GlobalCLIOptions {
     run: boolean;
     /** Runs every phase but writes nothing and never executes the bot */
     check?: boolean;
-    /** Prints the tokens or the syntax tree of one file as JSON instead of compiling it; implies `json` and `check` */
+    /** Prints the tokens, the syntax tree or the exported names of one file as JSON instead of compiling it; implies `json` and `check` */
     emit?: EmitKind;
     /** Prints the result as a JSON document and suppresses progress messages */
     json?: boolean;
@@ -93,7 +93,7 @@ export class Program {
             .option('--check', 'Comprueba análisis y generación sin escribir archivos ni ejecutar: todo el proyecto si la entrada es un directorio, solo ese archivo si es un archivo')
             .option('--stdin', 'Lee el código de un archivo desde la entrada estándar, en lugar del disco.')
             .option('--stdin-filepath <ruta>', 'Archivo .chord al que corresponde el código de --stdin (puede no existir aún, pero su directorio sí)')
-            .option('--emit <fase>', 'Imprime los tokens o el árbol sintáctico de un archivo como JSON, sin compilar (tokens | ast)', Program.parseEmit)
+            .option('--emit <fase>', 'Imprime los tokens o el árbol sintáctico de un archivo como JSON, sin compilar (tokens | ast | exports)', Program.parseEmit)
             .option('--json', 'Imprime el resultado como JSON (diagnósticos) y omite los mensajes de progreso')
             .option('-o, --out-dir <directorio>', 'Directorio de salida para los archivos compilados')
             .option('-d, --debug <fase>', 'Muestra información de depuración (lexer | parser | generator | all)', Program.parseDebug)
@@ -138,8 +138,8 @@ export class Program {
      * @throws {Error} If it is not a phase `--emit` knows.
      */
     private static parseEmit(value: string): EmitKind {
-        if (value !== 'tokens' && value !== 'ast') {
-            throw new Error(`Fase no válida para --emit: '${value}'. Opciones: tokens, ast`);
+        if (value !== 'tokens' && value !== 'ast' && value !== 'exports') {
+            throw new Error(`Fase no válida para --emit: '${value}'. Opciones: tokens, ast, exports`);
         }
 
         return value;

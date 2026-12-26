@@ -10,7 +10,7 @@ Details of the command line, the checks of the compiler, the language and the sa
 | `--check` | Runs every phase without writing anything or running the bot. On a file it checks only that file (for the whole project: `--check src`). It also works on files inside subfolders of `src/`: the project root is the nearest `package.json`. |
 | `--json` | Prints the diagnostics as a single JSON document. Without `--check` the bot is run afterwards; an editor wants `--check --json`. |
 | `--stdin`, `--stdin-filepath <path>` | Compiles the code on standard input as if it were that file. |
-| `--emit tokens\|ast` | Prints the tokens or the syntax tree of a file as JSON. |
+| `--emit tokens\|ast\|exports` | Prints the tokens, the syntax tree or the exported names (with their signatures) of a `.chord` file as JSON. |
 | `-o, --out-dir <dir>` | Output directory. |
 | `-d, --debug <phase>`, `-D, --depth <level>` | Debug output of `lexer`, `parser`, `generator` or `all`, and how deep it is inspected. |
 | `run <file.js>` | Runs code that was compiled earlier. |

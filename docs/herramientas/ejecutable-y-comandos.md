@@ -12,7 +12,7 @@
 | `--check` | Analiza y genera sin escribir ni ejecutar. Sobre un directorio revisa el proyecto; sobre un archivo, solo ese. |
 | `--stdin` | Lee el código de la entrada estándar. Implica `--check`. |
 | `--stdin-filepath <ruta>` | El `.chord` al que corresponde el código de `--stdin`. Puede no existir, pero su directorio sí. |
-| `--emit <fase>` | Imprime como JSON los `tokens` o el `ast` de un archivo, sin compilar. Implica `--json` y `--check`. |
+| `--emit <fase>` | Imprime como JSON los `tokens`, el `ast` o los `exports` (nombres exportados con su firma, solo de un `.chord`) de un archivo, sin compilar. Implica `--json` y `--check`. |
 | `--json` | Imprime un único documento JSON con diagnósticos y omite los mensajes de progreso. |
 | `-o, --out-dir <dir>` | Directorio de salida. Desactiva la limpieza de `dist/`. |
 | `-d, --debug <fase>` | Depuración: `lexer`, `parser`, `generator` o `all`. |

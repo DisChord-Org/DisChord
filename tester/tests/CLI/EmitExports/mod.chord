@@ -1,0 +1,21 @@
+importar { x } desde "otro"
+
+@asincrono
+exportar funcion cargar (ruta tipo texto, veces) -> texto {
+    devolver ruta
+}
+
+exportar var limite tipo numero es 3
+
+clase Persona {
+    Persona (nombre) {
+        esta.nombre es nombre
+    }
+
+    @fijar
+    funcion crear () {
+        devolver 1
+    }
+}
+exportar Persona
+exportar x

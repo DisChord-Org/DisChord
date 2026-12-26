@@ -4,6 +4,7 @@ import { BaseChordError } from '../../errors/BaseChordError';
 import { Directory } from '../../utils/Directory';
 import { Location } from '../../chord/model/types';
 import { FileCompiler } from './FileCompiler';
+import { ExportsCatalog } from './ExportsCatalog';
 
 /**
  * The phase `--emit` stops at: it runs only that phase over a file and describes what it produced.
@@ -33,6 +34,11 @@ export class EmitPhase {
             throw new Error('--emit trabaja sobre un único archivo .chord, no sobre un directorio');
         }
 
+        // a library written in TypeScript ships no `.chord`: better said than answered with an empty list
+        if (kind === 'exports' && !file.absolutePath.endsWith('.chord')) {
+            throw new Error('--emit exports solo lee archivos .chord: de un módulo JavaScript no se pueden saber sus nombres');
+        }
+
         const compiler = new FileCompiler(options);
 
         try {
@@ -49,11 +55,13 @@ export class EmitPhase {
                 return { schema: EmitPhase.SCHEMA, emit: kind, file: file.absolutePath, tokens };
             }
 
-            return {
-                schema: EmitPhase.SCHEMA,
-                emit: kind, file: file.absolutePath,
-                ...compiler.parseTree(file, config, config.distDir)
-            };
+            const tree = compiler.parseTree(file, config, config.distDir);
+
+            if (kind === 'exports') {
+                return { schema: EmitPhase.SCHEMA, emit: kind, file: file.absolutePath, exports: new ExportsCatalog(tree.ast, tree.declarations).entries() };
+            }
+
+            return { schema: EmitPhase.SCHEMA, emit: kind, file: file.absolutePath, ...tree };
         } catch (error) {
             throw BaseChordError.attachFile(error, file);
         }
