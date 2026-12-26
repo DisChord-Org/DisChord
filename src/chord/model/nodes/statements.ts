@@ -71,6 +71,12 @@ export interface PassLoopNode<T extends string> extends BaseNode<T> {
     type: typeof TokenType.Pasar;
 }
 
+export interface ThrowNode<T extends string, N extends BaseNode<T>> extends BaseNode<T> {
+    type: typeof TokenType.LANZAMIENTO;
+    /** The error or the message thrown */
+    object: ASTNode<T, N>;
+}
+
 /**
  * Syntax node commanding stack extraction routine value reflections back to initial frame callers.
  * @interface ReturnNode

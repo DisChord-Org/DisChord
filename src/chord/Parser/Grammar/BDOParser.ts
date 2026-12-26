@@ -49,7 +49,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
             this.assertNotAtEndOfFile();
 
             if (inProperties) {
-                if (this.looksLikeProperty()) {
+                if (this.looksLikeProperty(mode)) {
                     this.parseProperty(blocks);
                     continue;
                 }
@@ -167,10 +167,11 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      * follows it, or when it starts a statement (`var`, `si`, `funcion`...) and what follows is
      * not a plain value (`si 1` is a property, `si (x)` is not). A block is not a plain value after
      * a statement whose syntax goes on with one (`SubParserClass.opensBlock`: `intentar { ... }` is code,
-     * `intentar 1` a property).
+     * `intentar 1` a property). In a block that runs code, a statement that is one whatever follows it
+     * (`SubParserClass.isCodeWithValue`) is never a key.
      * @private
      */
-    private looksLikeProperty (): boolean {
+    private looksLikeProperty (mode: ODBMode): boolean {
         const word = this.peek();
         const next = this.peek('next');
 
@@ -185,6 +186,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         if (touching && (next.type === TokenType.L_PAREN || next.type === TokenType.L_SQUARE)) return false;
 
         if (next.type === TokenType.L_BRACE && this.opensBlock(word.type)) return false;
+        if (mode === ODBMode.Intelligent && this.subParserOf(word.type)?.isCodeWithValue) return false;
         if (this.startsStatement(word.type)) return this.isPlainValue(next.type);
 
         return true;
@@ -219,9 +221,12 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
      * @private
      */
     private opensBlock (type: string): boolean {
-        const subParser = this.parent.getChordSubParserByToken(type as TokenTypeUnion<T>);
+        return this.subParserOf(type)?.opensBlock === true;
+    }
 
-        return (subParser?.constructor as SubParserClass<T, N> | undefined)?.opensBlock === true;
+    /** The class of the sub-parser a token of this type triggers, if it triggers one. */
+    private subParserOf (type: string): SubParserClass<T, N> | undefined {
+        return this.parent.getChordSubParserByToken(type as TokenTypeUnion<T>)?.constructor as SubParserClass<T, N> | undefined;
     }
 
     /**

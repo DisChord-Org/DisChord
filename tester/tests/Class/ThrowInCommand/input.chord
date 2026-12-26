@@ -1,0 +1,5 @@
+nuevo comando x {
+    descripcion "d"
+
+    lanzar 404
+}

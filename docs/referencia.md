@@ -112,6 +112,17 @@ funcion cargarDatos(url) {
   passed to a parameter without a type, `e.mensaje` stays `mensaje`.
 - `devolver` works in both blocks; a function returns on every path when both blocks do.
 
+`lanzar` makes a failure of your own, which a `capturar` receives like any other:
+
+```js
+si (saldo < precio) {
+    lanzar "No tienes saldo suficiente"      // the same as lanzar nuevo Error("...")
+}
+```
+
+A text or a number becomes an `Error` with it as its message; an error (the one of a `capturar`, a `nuevo Error`) is thrown
+as it is. `lanzar` is a reserved word, like `devolver`: a method or a key can be called that, a function or a variable cannot.
+
 ## Names on values without a type
 
 On a value without a type (a parameter, what comes from `js(...)`...), the compiler cannot know which JavaScript name a

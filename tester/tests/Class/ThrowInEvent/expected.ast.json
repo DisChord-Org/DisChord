@@ -1,0 +1,1 @@
+[{"type":"Evento","name":"canalCreado","body":[{"type":"Lanzamiento","object":{"type":"Literal","value":"a","raw":"a","location":{"line":2,"column":12}},"location":{"line":2,"column":5}}],"location":{"line":1,"column":1}}]

@@ -13,7 +13,7 @@ import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, Eve
  *
  * There is no narrowing of types, so this looks for the usual ways of guarding, and keeps quiet when
  * in doubt: inside a `si` whose condition uses the name by itself, to the right of a `y` or an `o`
- * whose left side does, after a `si` that does and ends in `devolver`, and inside an `intentar`.
+ * whose left side does, after a `si` that does and ends in `devolver` or `lanzar`, and inside an `intentar`.
  */
 export class ValidateOptionalInjectedRule extends AnalysisRule<DisChordNodeType, DisChordNode> {
     /** The injected name that already holds what a member of the missing object would give. */
@@ -102,6 +102,8 @@ export class ValidateOptionalInjectedRule extends AnalysisRule<DisChordNodeType,
 
         const { test, consequent } = statement as ConditionNode<DisChordNodeType, DisChordNode>;
 
-        return consequent[consequent.length - 1]?.type === TokenType.Devolver && this.looksAt(test, name);
+        const last = consequent[consequent.length - 1]?.type;
+
+        return (last === TokenType.Devolver || last === TokenType.LANZAMIENTO) && this.looksAt(test, name);
     }
 }

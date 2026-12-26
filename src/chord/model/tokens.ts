@@ -109,6 +109,7 @@ export const TokenType = {
     Esta: 'esta',
     Intentar: 'intentar',
     Capturar: 'capturar',
+    Lanzar: 'lanzar',
 
     // Reserved keywords as primitive literal types
     Verdadero: 'verdadero',
@@ -169,6 +170,7 @@ export const TokenType = {
     */
     BUCLE: 'Bucle',
     INTENTO: 'Intento',
+    LANZAMIENTO: 'Lanzamiento',
     CAPTURA: 'Captura',
     PROPIEDAD: 'Propiedad',
     VARIABLE: 'Variable',

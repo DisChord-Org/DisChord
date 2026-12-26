@@ -1,0 +1,45 @@
+funcion dividir (a, b) {
+    si (b igual 0) {
+        lanzar "No se puede dividir entre cero"
+    }
+    devolver a entre b
+}
+
+clase Dado {
+    funcion lanzar (x) {
+        devolver x
+    }
+}
+
+intentar {
+    dividir(1, 0)
+} capturar error {
+    consola.imprimir(error.mensaje)
+}
+
+intentar {
+    var e es nuevo Error("otro")
+    lanzar e
+} capturar error {
+    consola.imprimir(error.mensaje)
+}
+
+intentar {
+    var n es 3
+    lanzar "quedan {n} intentos"
+} capturar error {
+    consola.imprimir(error.mensaje)
+}
+
+intentar {
+    lanzar nuevo Error("nuevo")
+} capturar error {
+    consola.imprimir(error.mensaje)
+}
+
+consola.imprimir(nuevo Dado().lanzar(5))
+
+var datos es {
+    lanzar "es una clave"
+}
+

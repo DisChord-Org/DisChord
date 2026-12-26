@@ -10,6 +10,7 @@ import { ConditionVisitor } from "./visitors/control/ConditionVisitor";
 import { ExitVisitor } from "./visitors/control/ExitVisitor";
 import { LoopVisitor } from "./visitors/control/LoopVisitor";
 import { TryVisitor } from "./visitors/control/TryVisitor";
+import { ThrowVisitor } from "./visitors/control/ThrowVisitor";
 import { PassVisitor } from "./visitors/control/PassVisitor";
 import { ReturnVisitor } from "./visitors/control/ReturnVisitor";
 
@@ -70,7 +71,7 @@ export class Generator<T extends string, N extends BaseNode<T>> extends Generato
      * Maps the AST node type string to its corresponding class constructor.
      */
     private static readonly SubGenerators: SubGeneratorClass<TokenType, BaseNode<TokenType>>[] = [
-        ConditionVisitor, ExitVisitor, LoopVisitor, TryVisitor, PassVisitor, ReturnVisitor,
+        ConditionVisitor, ExitVisitor, LoopVisitor, TryVisitor, ThrowVisitor, PassVisitor, ReturnVisitor,
         JSVisitor, NewVisitor, BDOVisitor, BinaryExpressionVisitor, ExpressionVisitor,
         ListVisitor, LiteralVisitor, NoUnaryVisitor, UnaryVisitor,
         ExportVisitor, FunctionVisitor, ImportVisitor, ClassVisitor, PropertyVisitor,

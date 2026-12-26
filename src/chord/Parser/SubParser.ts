@@ -176,4 +176,10 @@ export interface SubParserClass<T extends string, N extends BaseNode<T>> {
      * `{` after the trigger is not the value of a property of a block (see `BDOParser`). Omitted means `false`.
      */
     opensBlock?: boolean;
+
+    /**
+     * Whether the statement its trigger starts is code in a block that runs it even with a plain value behind
+     * (`lanzar 404`), and not a property. Omitted means `false`.
+     */
+    isCodeWithValue?: boolean;
 }

@@ -6,6 +6,11 @@ import { SharedModule } from "../../model/SharedModule";
 export const iterableHelper = 'chordIterable';
 
 /**
+ * The helper `lanzar` throws a value of unknown kind through (see `ThrowVisitor`).
+ */
+export const errorHelper = 'chordError';
+
+/**
  * The helper a method with a translated name is called through on a receiver only known at run time.
  */
 export const callHelper = 'chordLlamar';
@@ -176,6 +181,11 @@ export const runtimeHelpersModule: SharedModule = {
         if (Object(receiver) === receiver && 'tamano' in receiver) return receiver.tamano;
 
         return receiver.size;
+    }
+
+    // what "lanzar" throws: a text or a number becomes an Error, so "capturar" always reads its message
+    export function chordError(value) {
+        return value !== null && typeof value === 'object' ? value : new Error(String(value));
     }
 
     export function chordIterable(value) {

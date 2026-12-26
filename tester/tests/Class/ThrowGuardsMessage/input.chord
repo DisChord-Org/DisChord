@@ -1,0 +1,6 @@
+nuevo evento mensajeBorrado {
+    si (no mensaje) {
+        lanzar "c"
+    }
+    consola.imprimir(mensaje.contenido)
+}

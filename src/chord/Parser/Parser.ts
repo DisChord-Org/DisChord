@@ -31,6 +31,7 @@ import { ConditionParser } from "./Grammar/StatementParser/ConditionParser";
 import { BlockParser } from "./Grammar/BlockParser";
 import { LoopParser } from "./Grammar/StatementParser/LoopParser";
 import { TryParser } from "./Grammar/StatementParser/TryParser";
+import { ThrowParser } from "./Grammar/StatementParser/ThrowParser";
 import { CatchParser } from "./Grammar/StatementParser/CatchParser";
 import { ReturnParser } from "./Grammar/StatementParser/ReturnParser";
 import { PropertyParser } from "./Grammar/StatementParser/PropertyParser";
@@ -116,7 +117,7 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
         ComparisionParser, ExpressionParser, LogicalParser, NotParser,
         UnaryParser, BDOParser, PrimaryParser, LiteralParser,
         AccessParser, StatementParser, VariableParser,
-        BlockParser, ConditionParser, LoopParser, TryParser, CatchParser, ReturnParser,
+        BlockParser, ConditionParser, LoopParser, TryParser, CatchParser, ReturnParser, ThrowParser,
         PropertyParser, ImportParser, ExportParser, ClassParser, ExitParser, PassParser, FunctionParser
     ];
     /** {@link SubParsers} indexed by the token each one answers to. */

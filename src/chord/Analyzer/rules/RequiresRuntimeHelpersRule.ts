@@ -1,6 +1,7 @@
 import { AnalysisRule } from "../AnalysisRule";
-import { ASTNode, BaseNode, LoopNode, TokenType } from "../../model/types";
-import { iterableHelper, runtimeHelperNames, runtimeHelpersModule } from "../../corelib";
+import { ASTNode, BaseNode, LoopNode, ThrowNode, TokenType } from "../../model/types";
+import { ThrowVisitor } from "../../Generator/visitors/control/ThrowVisitor";
+import { errorHelper, iterableHelper, runtimeHelperNames, runtimeHelpersModule } from "../../corelib";
 import { isAccessNode, isCallNode, isRangeCall } from "../../ast.guards";
 import { SharedModuleImporter } from "../utils/SharedModuleImporter";
 
@@ -38,6 +39,11 @@ export class RequiresRuntimeHelpersRule<T extends string, N extends BaseNode<T>>
      */
     private helperOf (node: ASTNode<T, N>): string | undefined {
         if (node.type === TokenType.BUCLE) return isRangeCall((node as LoopNode<T, N>).iterable) ? undefined : iterableHelper;
+
+        if (node.type === TokenType.LANZAMIENTO) {
+            const thrown = node as ThrowNode<T, N>;
+            return ThrowVisitor.isText(thrown) || ThrowVisitor.isNew(thrown) ? undefined : errorHelper;
+        }
 
         const transpiled = this.transpiledAs(node);
 

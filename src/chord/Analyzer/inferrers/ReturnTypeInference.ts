@@ -95,7 +95,7 @@ export class ReturnTypeInference<T extends string, N extends BaseNode<T>> {
     }
 
     /**
-     * Whether every path through some statements ends in a `devolver`: one of them is a `devolver`, a
+     * Whether every path through some statements ends in a `devolver` or a `lanzar`: one of them is one, a
      * `si` with an `sino` where every branch does, or an `intentar` whose body and `capturar` both do. A
      * loop may not run at all, so it never counts, and a function declared inside is another function.
      * @param {ASTNode<T, N>[]} statements - The statements of a body or a branch.
@@ -103,7 +103,7 @@ export class ReturnTypeInference<T extends string, N extends BaseNode<T>> {
      */
     private alwaysReturns (statements: ASTNode<T, N>[]): boolean {
         return statements.some(statement => {
-            if (statement.type === TokenType.Devolver) return true;
+            if (statement.type === TokenType.Devolver || statement.type === TokenType.LANZAMIENTO) return true;
 
             if (statement.type === TokenType.INTENTO) {
                 const { body, handler } = statement as TryNode<T, N>;
