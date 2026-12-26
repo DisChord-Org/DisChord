@@ -2,11 +2,11 @@ nuevo evento canalCreado {
     var invitacion es crear invitacion {
         canal canal
         duracion 3600
-        usos 5
+        usosMaximos 5
         unica verdadero
         razon "bienvenida"
     }
-    consola.imprimir(invitacion.enlace, invitacion.codigo, invitacion.canalId, invitacion.usos)
+    consola.imprimir(invitacion.enlace, invitacion.codigo, invitacion.canalId, invitacion.usos, invitacion.usosMaximos)
     var todas es listar invitaciones {
     }
     para (una en todas) {

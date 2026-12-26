@@ -108,11 +108,11 @@ export class ActionChecks {
     }
 
     /**
-     * `duracion` and `usos`, when they are literals, are within what Discord accepts. The runtime
+     * `duracion` and `usosMaximos`, when they are literals, are within what Discord accepts. The runtime
      * checks them again, since they may come from a variable.
      */
     public static inviteLimitsInRange (node: ActionNode): string | undefined {
-        for (const property of [ InvitationProperty.Duracion, InvitationProperty.Usos ] as const) {
+        for (const property of [ InvitationProperty.Duracion, InvitationProperty.UsosMaximos ] as const) {
             const value = node.object.blocks[property];
             if (value?.type !== TokenType.LITERAL) continue;
 

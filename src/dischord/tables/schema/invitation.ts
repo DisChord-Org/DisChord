@@ -9,7 +9,7 @@ export const CreateInviteSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     fields: [
         SchemaFields.required(ChannelProperty.Canal, SchemaFields.TextOrObject),
         SchemaFields.payload(InvitationProperty.Duracion, 'max_age', PrimitiveDataType.Numero),
-        SchemaFields.payload(InvitationProperty.Usos, 'max_uses', PrimitiveDataType.Numero),
+        SchemaFields.payload(InvitationProperty.UsosMaximos, 'max_uses', PrimitiveDataType.Numero),
         SchemaFields.payload(InvitationProperty.Unica, 'unique', PrimitiveDataType.Booleano),
         SchemaFields.value(ChannelProperty.Razon, 'undefined', PrimitiveDataType.Texto)
     ]

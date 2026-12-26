@@ -79,7 +79,7 @@ ${QuotaRuntime.render(ActionFamily.Invitacion, limit => `fail(action, "${limit}"
         enlace: "https://discord.gg/" + invite.code,
         canalId: invite.channel ? invite.channel.id : invite.channel_id,
         usos: invite.uses ?? 0,
-        maxUsos: invite.max_uses ?? 0,
+        usosMaximos: invite.max_uses ?? 0,
         duracion: invite.max_age ?? 0,
         creadorId: invite.inviter ? invite.inviter.id : undefined
     });
@@ -118,7 +118,7 @@ ${QuotaRuntime.render(ActionFamily.Invitacion, limit => `fail(action, "${limit}"
             fail(action, "Quien ejecuta el comando no puede ver ese canal.");
         }
 
-        const payload = await limited(await limited(body, 'duracion', 'max_age', action), 'usos', 'max_uses', action);
+        const payload = await limited(await limited(body, 'duracion', 'max_age', action), 'usosMaximos', 'max_uses', action);
         const text = await reason;
         await consumeQuota(cliente, guildId, action);
 

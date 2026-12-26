@@ -106,12 +106,12 @@ export class InvitationsRuntimeTest extends Test {
         await this.refused(() => createInvite(this.command(client, [ 'ViewChannel' ]), '501', {}, undefined, '11'), writes, 'create without permission', "'Crear invitación'");
         await this.refused(() => createInvite(inviter, '601', {}, undefined, '11'), writes, 'channel of another server', 'no pertenece al servidor');
         await this.refused(() => createInvite(inviter, '502', {}, undefined, '11'), writes, 'hidden channel', 'no puede ver ese canal');
-        await this.refused(() => createInvite(inviter, '501', { max_uses: Promise.resolve(500) }, undefined, '11'), writes, 'uses out of range', "'usos'");
+        await this.refused(() => createInvite(inviter, '501', { max_uses: Promise.resolve(500) }, undefined, '11'), writes, 'uses out of range', "'usosMaximos'");
         await this.refused(() => createInvite(inviter, '501', { max_age: -1 }, undefined, '11'), writes, 'negative duration', "'duracion'");
 
         const made = await createInvite(inviter, '501', { max_uses: 3 }, 'bienvenida', '11');
 
-        this.expect([ made.codigo, made.enlace, made.maxUsos ], [ 'new', 'https://discord.gg/new', 3 ], 'the invitation given back');
+        this.expect([ made.codigo, made.enlace, made.usosMaximos ], [ 'new', 'https://discord.gg/new', 3 ], 'the invitation given back');
         this.expect(writes, [ [ 'create', '501', { max_uses: 3 }, '[DisChord] comando invitar por 200: bienvenida' ] ], 'the call');
     }
 
@@ -146,7 +146,7 @@ export class InvitationsRuntimeTest extends Test {
         const event = { cliente: client };
 
         // a refused call does not use the quota
-        await this.refused(() => createInvite(event, '501', { max_uses: 500 }, undefined, '11'), writes, 'out of range', "'usos'");
+        await this.refused(() => createInvite(event, '501', { max_uses: 500 }, undefined, '11'), writes, 'out of range', "'usosMaximos'");
         await this.refused(() => deleteInvite(event, 'foreign', '11', 'x'), writes, 'foreign', 'no es de este servidor');
 
         for (let index = 0; index < 10; index++) await createInvite(event, '501', {}, undefined, '11');

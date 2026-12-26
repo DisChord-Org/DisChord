@@ -1,6 +1,6 @@
 nuevo evento canalCreado {
     crear invitacion {
         canal canal
-        usos 500
+        usosMaximos 500
     }
 }

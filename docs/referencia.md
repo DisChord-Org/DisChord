@@ -190,7 +190,7 @@ permission of whoever runs the command and has no quota.
 var invitacion es crear invitacion {
     canal canal          // required
     duracion 3600        // seconds, up to 7 days; 0 never expires
-    usos 5               // up to 100; 0 has no limit
+    usosMaximos 5        // up to 100; 0 has no limit
     unica verdadero      // do not reuse an invitation with the same settings
     razon "bienvenida"
 }
@@ -203,7 +203,7 @@ borrar invitacion {
 }
 ```
 
-An invitation has `codigo`, `enlace`, `canalId`, `usos`, `maxUsos`, `duracion` and `creadorId`. Inside a command, creating
+An invitation has `codigo`, `enlace`, `canalId`, `usos` (times used), `usosMaximos`, `duracion` and `creadorId`. Inside a command, creating
 one needs *Create Invite* and seeing the channel; listing and deleting need *Manage Server*. Only an invitation of the
 server can be deleted. A channel whose own permissions forbid inviting is only checked against the bot, by Discord.
 

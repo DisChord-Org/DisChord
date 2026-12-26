@@ -93,14 +93,14 @@ export const ModerationProperty = {
 export const InvitationProperty = {
     Codigo: 'codigo',
     Duracion: 'duracion',
-    Usos: 'usos',
+    UsosMaximos: 'usosMaximos',
     Unica: 'unica'
 } as const;
 
 /** The limits Discord accepts for an invitation: up to 7 days and 100 uses; 0 means no limit. */
 export const InvitationLimits = {
     duracion: { Min: 0, Max: 604800 },
-    usos: { Min: 0, Max: 100 }
+    usosMaximos: { Min: 0, Max: 100 }
 } as const;
 
 /** The range of seconds of messages a ban can delete (0 to 7 days), as Discord accepts it. */

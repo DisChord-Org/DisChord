@@ -16,7 +16,7 @@ export default createEvent({
             'bienvenida',
             canal.guildId,
         );
-        console.log(invitacion.enlace, invitacion.codigo, invitacion.canalId, invitacion.usos);
+        console.log(invitacion.enlace, invitacion.codigo, invitacion.canalId, invitacion.usos, invitacion.usosMaximos);
         let todas = await listInvites(ctx, canal.guildId);
         for (let una of chordIterable(todas)) {
             console.log(una.codigo);
