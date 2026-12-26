@@ -15,6 +15,17 @@ export class DisChordResolveAwaitedCallsRule extends ResolveAwaitedCallsRule<Dis
     private static readonly AwaitedWhere = "espera una respuesta y solo puede usarse dentro de un comando o un evento (en una función declarada dentro de ellos, márcala con @asincrono)";
 
     /**
+     * The properties of a command and of a `recolector`: they end up in class fields and in callbacks that are not async.
+     * @override
+     */
+    protected override declarativeParts (node: DisChordASTNode): DisChordASTNode[] {
+        if (node.type === DisChordTokenType.CREAR_COMANDO) return Object.values(node.body.blocks);
+        if (node.type === DisChordTokenType.CREAR_RECOLECTOR) return Object.values(node.methods.blocks);
+
+        return [];
+    }
+
+    /**
      * @override
      */
     protected override awaitingConstruct (node: DisChordASTNode): string | undefined {

@@ -9,9 +9,9 @@ import { ImportedModule } from "../../ImportedModule";
  * at this stage).
  * Runs before the "Variables" pass so imported names are already known when declarations bind.
  *
- * A destructured import of a module whose Chord source is at hand marks the names that are
- * `@asincrono` there, so a call to one is awaited like a call to a function of this file, and keeps the
- * parameters of its functions, for a call that names them.
+ * From a module whose Chord source is at hand it keeps what a call needs to know: which functions are
+ * `@asincrono`, so a call to one is awaited like a call to a function of this file, and their parameters,
+ * for a call that names them. From plain JavaScript it only keeps that it is so.
  */
 export class BindImportsRule<T extends string, N extends BaseNode<T>> extends AnalysisRule<T, N> {
     /**
@@ -21,15 +21,22 @@ export class BindImportsRule<T extends string, N extends BaseNode<T>> extends An
         this.walk(nodes, current => {
             if (!isImportNode(current)) return;
 
-            const functions = current.isDestructured ? new ImportedModule(this.context, current.path).functions() : undefined;
+            const module = new ImportedModule(this.context, current.path);
+            const declarations = module.declarations();
+            const isForeign = module.isForeign();
 
             current.identificators.forEach(name => {
+                // with braces a name is one declaration of the module; without them it is the whole module
+                const declaration = current.isDestructured ? declarations.get(name) : undefined;
+
                 this.context.symbolTable.register(name, {
                     name,
                     kind: SymbolKind.Declaration,
                     metadata: {
-                        isAsync: functions?.get(name)?.isAsync ?? false,
-                        importedParams: functions?.get(name)?.params
+                        isAsync: declaration?.isAsync ?? false,
+                        importedParams: declaration?.params,
+                        importedMembers: current.isDestructured ? declaration?.members : declarations,
+                        isForeign
                     }
                 }, current.location);
             });

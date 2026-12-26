@@ -1,0 +1,10 @@
+importar { hostname } desde "node:os"
+
+nuevo comando ver {
+    descripcion hostname()
+
+    var m es enviar mensaje { contenido "h" }
+    recolector m {
+        filtro hostname()
+    }
+}

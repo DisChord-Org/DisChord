@@ -1,0 +1,4 @@
+@asincrono
+funcion cargar (ruta) {
+    devolver ruta
+}

@@ -1,0 +1,5 @@
+importar todo desde "otro"
+
+funcion f () {
+    todo.cargar("x")
+}

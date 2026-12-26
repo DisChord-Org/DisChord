@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CompilationContext } from "./model/CompilationContext";
-import { Decorator, TokenType } from "./model/tokens";
+import { Decorator, Token, TokenType } from "./model/tokens";
 import { Lexer } from "./Lexer/Lexer";
 import { ChordError } from "../errors/ChordError";
 import { File } from "../utils/File";
@@ -9,10 +9,14 @@ import { ImportSpecifier } from "../utils/ImportSpecifier";
 import { ImportedParameters } from "./ImportedParameters";
 import { ImportedParameter } from "./model/types";
 
-/** What the source of a module says about one of its functions. `params` is `undefined` when they could not be read. */
-export interface ImportedFunction {
+/**
+ * What the source of a module says about one of its functions or classes. `params` is `undefined` when they
+ * could not be read; those of a class are its constructor's, and `members` are its `@fijar` methods.
+ */
+export interface ImportedDeclaration {
     isAsync: boolean;
     params: ImportedParameter[] | undefined;
+    members?: Map<string, ImportedDeclaration>;
 }
 
 /**
@@ -83,42 +87,70 @@ export class ImportedModule {
     }
 
     /**
-     * The functions the module declares at its top level: whether the importing file has to await a
-     * call to each one (`@asincrono`) and its parameters. Only the tokens of the source are read, so a
-     * module that does not lex (its own compilation reports that) tells nothing.
-     *
-     * @returns {Map<string, ImportedFunction>} By name; empty when the module has no readable source.
+     * Whether the module is plain JavaScript the compiler knows nothing about: one of Node or an installed
+     * package. A call into it is awaited where it can be, since it may return a promise.
      */
-    public functions (): Map<string, ImportedFunction> {
-        const functions = new Map<string, ImportedFunction>();
+    public isForeign (): boolean {
+        return ImportSpecifier.isNode(this.specifier) || this.isPackage();
+    }
+
+    /**
+     * The functions and classes the module declares at its top level: whether the importing file has to
+     * await a call to each one (`@asincrono`) and its parameters. Only the tokens of the source are read,
+     * so a module that does not lex (its own compilation reports that) tells nothing.
+     *
+     * @returns {Map<string, ImportedDeclaration>} By name; empty when the module has no readable source.
+     */
+    public declarations (): Map<string, ImportedDeclaration> {
         const source = this.source();
 
-        if (source === undefined) return functions;
+        if (source === undefined) return new Map();
 
         try {
-            const tokens = new Lexer(this.context, source.read()).tokenize();
-            let depth = 0;
-            let decoratedAsync = false;
-
-            tokens.forEach((token, index) => {
-                if (token.type === TokenType.L_BRACE) depth++;
-                else if (token.type === TokenType.R_BRACE) depth--;
-                else if (token.type === TokenType.Decorador) decoratedAsync = token.value === Decorator.asincrono || decoratedAsync;
-                else if (token.type === TokenType.Funcion) {
-                    const name = tokens[index + 1];
-
-                    if (depth === 0 && name?.type === TokenType.IDENTIFICADOR) {
-                        functions.set(name.value, { isAsync: decoratedAsync, params: ImportedParameters.read(tokens, index + 2) });
-                    }
-
-                    decoratedAsync = false;
-                } else if (token.type !== TokenType.Exportar) decoratedAsync = false;
-            });
+            return this.read(new Lexer(this.context, source.read()).tokenize());
         } catch (error) {
             if (!(error instanceof ChordError)) throw error;
-        }
 
-        return functions;
+            return new Map();
+        }
+    }
+
+    private read (tokens: Token<string>[]): Map<string, ImportedDeclaration> {
+        const declarations = new Map<string, ImportedDeclaration>();
+        let depth = 0;
+        let decorators: string[] = [];
+        // the class whose body is being read, and its name
+        let current: { name: string; declaration: ImportedDeclaration } | undefined;
+
+        tokens.forEach((token, index) => {
+            const next = tokens[index + 1];
+
+            if (token.type === TokenType.L_BRACE) depth++;
+            else if (token.type === TokenType.R_BRACE) {
+                depth--;
+                if (depth === 0) current = undefined;
+            } else if (token.type === TokenType.Decorador) decorators.push(token.value);
+            else if (token.type === TokenType.Clase && depth === 0 && next?.type === TokenType.IDENTIFICADOR) {
+                const inherits = tokens[index + 2]?.type === TokenType.Extiende;
+
+                // without a constructor of its own it takes the parent's, which is not looked for
+                current = { name: next.value, declaration: { isAsync: false, params: inherits ? undefined : [], members: new Map() } };
+                declarations.set(next.value, current.declaration);
+                decorators = [];
+            } else if (token.type === TokenType.Funcion && next) {
+                const declaration = { isAsync: decorators.includes(Decorator.asincrono), params: ImportedParameters.read(tokens, index + 2) };
+
+                if (depth === 0 && next.type === TokenType.IDENTIFICADOR) declarations.set(next.value, declaration);
+                else if (depth === 1 && decorators.includes(Decorator.fijar)) current?.declaration.members?.set(next.value, declaration);
+
+                decorators = [];
+            } else if (depth === 1 && current && token.value === current.name && next?.type === TokenType.L_PAREN) {
+                current.declaration.params = ImportedParameters.read(tokens, index + 1);
+                decorators = [];
+            } else if (token.type !== TokenType.Exportar) decorators = [];
+        });
+
+        return declarations;
     }
 
     /**

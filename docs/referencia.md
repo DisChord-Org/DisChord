@@ -69,21 +69,26 @@ saludar("hola", veces es 2)        // blabla is indefinido
 ```
 
 It works with the functions, methods and constructors declared in the same file, and with the functions imported with
-`{ }` from a `.chord` file or an installed library (`lib:`). It does not work with imported classes, imports without
-braces, the core library or a value without a type. The arguments are evaluated in the order of the parameters. An assignment as an argument
+`{ }` from a `.chord` file or an installed library (`lib:`), with its classes (the constructor and the `@fijar` methods) and
+with the functions of a module imported without braces (`otro.cargar(veces es 2)`). It does not work with the methods of
+an instance of an imported class, plain JavaScript, the core library or a value without a type. The arguments are evaluated in the order of the parameters. An assignment as an argument
 goes in parentheses: `f((x es 5))`.
 
 ## Packages
 
 `importar { x } desde "paquete"` imports a package installed in `node_modules`, as Node resolves it. A file of the project
 with that name (`paquete.chord` beside the importing file) wins over the package. Like a module of Node, what comes from
-it has no type and is not awaited on its own.
+it has no type.
 
 ## Modules of Node
 
 `importar { existsSync } desde "node:fs"` or `importar rutas desde "node:path"` import a module Node ships with, as it is.
-What comes from it has no type, so the compiler does not check how it is used, and it does not `await` it on its own: with
-a function that returns a promise (`node:fs/promises`), the result is the promise.
+What comes from it has no type, so the compiler does not check how it is used.
+
+The compiler cannot know which functions of a module of Node or a package return a promise, so it awaits every call that
+reaches one (`leer()`, `fs.promises.readFile()`), which does nothing to a value that is not a promise. It does not where the
+code cannot wait (a function without `@asincrono`), nor between the links of a chain (`pedir().then(...)` awaits the end,
+not `pedir()`).
 
 ## Error handling
 

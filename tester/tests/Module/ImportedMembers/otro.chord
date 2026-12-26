@@ -1,0 +1,22 @@
+@asincrono
+funcion cargar (ruta tipo texto, veces) {
+    devolver ruta
+}
+
+clase Persona {
+    Persona (nombre, edad) {
+        esta.nombre es nombre
+    }
+
+    @fijar
+    @asincrono
+    funcion crear (nombre, apellido) {
+        devolver nombre
+    }
+}
+
+exportar funcion saludar (txt) {
+    devolver txt
+}
+exportar cargar
+exportar Persona

@@ -58,6 +58,11 @@ export class CompilerMetadata {
     public static readonly CurrentClass = new MetadataKey<string>('currentClass');
 }
 
+export interface ImportedMember {
+    isAsync: boolean;
+    params: readonly ImportedParameter[] | undefined;
+}
+
 /** A parameter of an imported function. `optional` is whether a call may leave it out. */
 export interface ImportedParameter {
     name: string;
@@ -81,6 +86,10 @@ export interface Symbol {
         annotated?: boolean;
         /** For an imported function whose Chord source says them: its parameters, for a call that names them. */
         importedParams?: readonly ImportedParameter[];
+        /** For an import: the functions of a module imported without braces, or the `@fijar` methods of an imported class. */
+        importedMembers?: ReadonlyMap<string, ImportedMember>;
+        /** Whether it was imported from plain JavaScript (Node or a package), of which nothing is known. */
+        isForeign?: boolean;
     };
     /**
      * The symbol's resolved type, if any. Unlike `VariableNode.dataType` — which only ever holds

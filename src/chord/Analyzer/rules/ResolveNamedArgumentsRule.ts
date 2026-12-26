@@ -2,15 +2,16 @@ import { AnalysisRule } from "../AnalysisRule";
 import { CallTargetResolver } from "../utils/CallTargetResolver";
 import { ASTNode, BaseNode, CallNode, ImportedParameter, LiteralNode, SymbolKind, TokenType } from "../../model/types";
 import { PrimitiveDataType } from "../../model/DataType";
-import { isIdentificatorNode } from "../../ast.guards";
+import { isAccessNode, isIdentificatorNode } from "../../ast.guards";
 
 /**
  * Puts the arguments written with a name (`saludar(veces es 2)`) in the position of their
  * parameter, so the rules that follow and the generator only see positional calls. A parameter
  * skipped in the middle gets `indefinido`; the ones after the last argument given are left out.
  *
- * The names are those of the declaration the call resolves to in this file, or those of a function
- * imported with `{ }` from a module whose Chord source is at hand. A call to anything else, such as the
+ * The names are those of the declaration the call resolves to in this file, or those of what is imported
+ * from a module whose Chord source is at hand: a function, a class, its `@fijar` methods, or a function
+ * of a module imported without braces. A call to anything else, such as the
  * core library or a value without a type, cannot use them. The
  * arguments are evaluated in the order of the parameters, not in the one they were written in.
  */
@@ -36,7 +37,7 @@ export class ResolveNamedArgumentsRule<T extends string, N extends BaseNode<T>> 
 
         const target = this.parametersOf(call);
 
-        if (!target) this.fail("Los argumentos con nombre solo sirven al llamar a una función, método o constructor de este fichero, o a una función importada con '{ }' de un fichero .chord", call);
+        if (!target) this.fail("Los argumentos con nombre solo sirven al llamar a una función, método o constructor de este fichero, o a algo importado de un fichero .chord", call);
 
         const ordered: (ASTNode<T, N> | undefined)[] = [];
         let named = false;
@@ -88,11 +89,18 @@ export class ResolveNamedArgumentsRule<T extends string, N extends BaseNode<T>> 
             return { name: resolved.name, params };
         }
 
-        if (!isIdentificatorNode(call.object)) return undefined;
+        if (isIdentificatorNode(call.object)) {
+            const imported = this.context.symbolTable.lookup(call.object.value);
+            const params = imported?.kind === SymbolKind.Declaration ? imported.metadata.importedParams : undefined;
 
-        const imported = this.context.symbolTable.lookup(call.object.value);
-        const params = imported?.kind === SymbolKind.Declaration ? imported.metadata.importedParams : undefined;
+            return params && { name: call.object.value, params };
+        }
 
-        return params && { name: call.object.value, params };
+        if (!isAccessNode(call.object) || !isIdentificatorNode(call.object.object)) return undefined;
+
+        const owner = this.context.symbolTable.lookup(call.object.object.value);
+        const params = owner?.metadata.importedMembers?.get(call.object.property)?.params;
+
+        return params && { name: call.object.property, params };
     }
 }

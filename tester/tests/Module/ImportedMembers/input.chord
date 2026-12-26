@@ -1,0 +1,16 @@
+importar { Persona } desde "otro"
+importar todo desde "otro"
+importar fs desde "node:fs"
+importar { readFile } desde "node:fs/promises"
+
+var p es nuevo Persona(edad es 3, nombre es "Ana")
+var q es Persona.crear(apellido es "b", nombre es "a")
+var r es todo.cargar(veces es 2, ruta es "x")
+var s es todo.saludar(txt es "hola")
+var t es readFile("package.json", "utf8")
+var h es fs.existsSync("package.json")
+var u es fs.promises.readFile("package.json", "utf8").then(js("x => x.length"))
+funcion sinEspera () {
+    devolver fs.existsSync("package.json")
+}
+consola.imprimir(q, r, s, t.longitud, h, u, sinEspera())
