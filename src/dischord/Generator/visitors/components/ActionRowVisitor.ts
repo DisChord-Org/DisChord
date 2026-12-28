@@ -76,9 +76,9 @@ export default class ActionRowVisitor extends SubGenerator<DisChordNodeType, Dis
      * Resolves a single button-producing expression: an anonymous inline BDO gets wrapped via
      * `ButtonVisitor.visit()`, anything else (a reference to an already-declared button) is
      * passed through as-is.
-     * @private
+     * Also used for the button of a section of a container.
      */
-    private resolveButtonExpression (button: DisChordASTNode): string {
+    resolveButtonExpression (button: DisChordASTNode): string {
         return button.type === TokenType.BDO
             ? this.parent.get(ButtonVisitor).visit(button)
             : this.parent.visit(button);

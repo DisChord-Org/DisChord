@@ -1,0 +1,10 @@
+nuevo modal A {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+            minimo 5
+            maximo 2
+        }
+    }
+}

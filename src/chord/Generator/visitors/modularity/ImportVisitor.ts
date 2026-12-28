@@ -26,7 +26,7 @@ export class ImportVisitor<T extends string, N extends BaseNode<T>> extends SubG
      */
     public visit(node: ImportNode<T>): string {
         // a module of Node or an installed package is not a file of the project: Node resolves it as written
-        if (ImportSpecifier.isNode(node.path) || new ImportedModule(this.parent.context, node.path).isPackage()) return this.renderImportStatement(node, node.path);
+        if (node.verbatim || ImportSpecifier.isNode(node.path) || new ImportedModule(this.parent.context, node.path).isPackage()) return this.renderImportStatement(node, node.path);
 
         let path = node.path.replace(/\.chord$/, '');
 

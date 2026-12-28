@@ -181,6 +181,7 @@ export class BDOParser<T extends string, N extends BaseNode<T>> extends SubParse
         if (isBinaryOperator(next.type) && !this.startsNegativeValue(word, next)) return false;
 
         if (this.isWord(next) && this.peek(this.cursor + 2).type === TokenType.L_BRACE) return false;
+        if (mode === ODBMode.Intelligent && this.parent.isCustomStatementAhead()) return false;
 
         const touching = next.location.line === word.end.line && next.location.column === word.end.column;
         if (touching && (next.type === TokenType.L_PAREN || next.type === TokenType.L_SQUARE)) return false;

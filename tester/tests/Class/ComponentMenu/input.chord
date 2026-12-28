@@ -1,0 +1,6 @@
+nuevo componente menu Categoria {
+    enviar mensaje {
+        contenido "{valores}"
+        privado verdadero
+    }
+}

@@ -3,7 +3,7 @@ import { DeclaredNames } from "../../../chord/Analyzer/utils/DeclaredNames";
 import { SharedModuleImporter } from "../../../chord/Analyzer/utils/SharedModuleImporter";
 import { ExportNode, ImportNode, TokenType } from "../../../chord/model/types";
 import { GeneratedNames } from "../../Generator/names/GeneratedNames";
-import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { ComponentNode, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 
 /**
  * Rejects a declaration of the user's that takes a name the generated code declares or imports: it
@@ -76,6 +76,11 @@ export class ValidateGeneratedNamesRule extends AnalysisRule<DisChordNodeType, D
             }
 
             if (node.type === DisChordTokenType.EVENTO) GeneratedNames.SeyfertImports.event.forEach(name => names.add(name));
+
+            if (node.type === DisChordTokenType.CREAR_COMPONENTE) {
+                GeneratedNames.SeyfertImports.component.forEach(name => names.add(name));
+                names.add(GeneratedNames.componentClassName((node as ComponentNode).name));
+            }
 
             if (node.type === DisChordTokenType.ENCENDER_BOT) {
                 GeneratedNames.SeyfertImports.client.forEach(name => names.add(name));

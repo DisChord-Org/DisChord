@@ -1,0 +1,7 @@
+nuevo componente modal Motivo {
+    id "otro"
+
+    enviar mensaje {
+        contenido campos.razon
+    }
+}

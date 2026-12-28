@@ -1,0 +1,7 @@
+nuevo componente boton Abrir {
+    comoBot verdadero
+
+    crear canal {
+        nombre "ticket"
+    }
+}

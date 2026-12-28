@@ -1,0 +1,8 @@
+nuevo modal Modal {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}

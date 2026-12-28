@@ -1,9 +1,9 @@
-import { ClassDataType, DataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
+import { ArrayDataType, ClassDataType, DataType, PrimitiveDataType, UnionDataType } from "../../../chord/model/DataType";
 import { ASTNode, LiteralNode, PrimitiveTypeName, TokenType } from "../../../chord/model/types";
 import { literalStringValue } from "../../../chord/BDOSchema";
-import { DisChordTypeMap, eventParamNames, eventsMap, InjectedType, InjectedTypes, OptionValueTypes } from "../../tables/mappings";
+import { componentScopeNames, DisChordTypeMap, eventParamNames, eventsMap, InjectedType, InjectedTypes, OptionValueTypes } from "../../tables/mappings";
 import { CommandScopeNames } from "../../CommandScopeNames";
-import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, EventNode } from "../../types";
+import { ComponentNode, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, EventNode } from "../../types";
 
 /**
  * A name dischord puts in scope inside a command or an event.
@@ -111,6 +111,15 @@ export class InjectedNames {
                 hidden: CommandScopeNames.isHidden(name) && !options.includes(name),
                 dataType: options.includes(name) ? InjectedNames.optionType(body.blocks['opciones'] as DisChordODBNode, name) : InjectedNames.typeOf(name)
             }));
+        }
+
+        if (owner.type === DisChordTokenType.CREAR_COMPONENTE) {
+            const names = componentScopeNames((owner as ComponentNode).kind);
+
+            return [
+                ...names.map(name => ({ name, dataType: name === 'valores' ? ArrayDataType.of(PrimitiveDataType.Texto) : InjectedNames.typeOf(name) })),
+                ...[ 'contexto', ...CommandScopeNames.hiddenNames ].map(name => ({ name, hidden: true }))
+            ];
         }
 
         if (owner.type === DisChordTokenType.EVENTO) {

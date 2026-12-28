@@ -1,0 +1,31 @@
+nuevo modal Motivo {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    @asincrono
+    funcion abrir(pulsacion) {
+        mostrar modal Motivo
+    }
+
+    var m es enviar mensaje {
+        boton {
+            etiqueta "a"
+            estilo "azul"
+            id "a"
+        }
+    }
+
+    recolector m {
+        alPulsarId {
+            a abrir
+        }
+    }
+}

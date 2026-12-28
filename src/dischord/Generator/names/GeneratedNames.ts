@@ -14,14 +14,34 @@ export class GeneratedNames {
     public static readonly SeyfertImports = {
         command: [ 'Command', 'IgnoreCommand', 'Embed', 'ActionRow', 'Button', 'createStringOption' ],
         event: [ 'createEvent', 'Embed', 'ActionRow', 'Button' ],
-        client: [ 'Client' ]
+        client: [ 'Client' ],
+        component: [ 'ComponentCommand', 'ModalCommand', 'Embed', 'ActionRow', 'Button' ]
     } as const;
+
+    /** What a file that declares a `modal` imports besides. */
+    public static readonly ModalImports = [ 'Modal', 'TextInput', 'Label' ] as const;
+
+    /** What a file that writes a `contenedor` imports besides. */
+    public static readonly ContainerImports = [ 'Container', 'TextDisplay', 'Section', 'Thumbnail', 'Separator', 'MediaGallery', 'MediaGalleryItem' ] as const;
+
+    /** What a file with no handler imports to build messages. */
+    public static readonly MessageImports = [ 'Embed', 'ActionRow', 'Button' ] as const;
+
+    /** What a file that declares a `menu` imports besides. */
+    public static readonly MenuImports = [ 'StringSelectMenu', 'StringSelectOption' ] as const;
 
     /** The constant a command with options declares them in. */
     public static readonly OptionsConstantName = 'options';
 
     /** Appended to the name of a command to name its class (`Hola` is `HolaCommand`). */
     public static readonly CommandClassSuffix = 'Command';
+
+    /** Appended to the name of a component to name its class. */
+    public static readonly ComponentClassSuffix = 'Component';
+
+    public static componentClassName (componentName: string): string {
+        return `${componentName}${GeneratedNames.ComponentClassSuffix}`;
+    }
 
     /** The constant `encender bot` creates the client in. */
     public static readonly ClientConstantName = 'client';

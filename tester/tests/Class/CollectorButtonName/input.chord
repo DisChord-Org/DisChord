@@ -1,0 +1,21 @@
+nuevo boton AbrirTicket {
+    etiqueta "Abrir"
+    estilo "azul"
+}
+
+funcion pulsado (i) {
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    var m es enviar mensaje {
+        boton AbrirTicket
+    }
+
+    recolector m {
+        alPulsarId {
+            AbrirTicket pulsado
+        }
+    }
+}

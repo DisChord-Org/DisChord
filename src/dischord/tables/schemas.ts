@@ -26,3 +26,7 @@ export * from "./schema/message";
 export * from "./schema/channel";
 export * from "./schema/moderation";
 export * from "./schema/invitation";
+export * from "./schema/component";
+export * from "./schema/modal";
+export * from "./schema/menu";
+export * from "./schema/container";

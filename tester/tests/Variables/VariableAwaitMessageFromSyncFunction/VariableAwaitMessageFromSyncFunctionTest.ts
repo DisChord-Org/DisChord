@@ -18,5 +18,5 @@ export class VariableAwaitMessageFromSyncFunctionTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "'enviar mensaje' espera una respuesta y solo puede usarse dentro de un comando o un evento";
+    public readonly expectedError: string = "'enviar mensaje' espera una respuesta y solo puede usarse dentro de un comando, un evento o un componente";
 }

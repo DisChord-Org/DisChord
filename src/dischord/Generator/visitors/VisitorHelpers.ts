@@ -1,3 +1,4 @@
+import { JSFallback } from "../../../chord/BDOSchema";
 import { BDOResolver } from "../../../chord/Generator/BDOResolver";
 import { Generator } from "../../../chord/Generator/Generator";
 import { TokenType } from "../../../chord/model/types";
@@ -42,5 +43,9 @@ export class VisitorHelpers {
      */
     public static renderStatements (generator: Generator<DisChordNodeType, DisChordNode>, nodes: DisChordASTNode[]): string {
         return nodes.map(node => "    " + generator.visit(node) + ";").join('\n');
+    }
+    /** Whether an optional field of a resolved block was written. */
+    public static given (value: string | undefined): boolean {
+        return value !== undefined && value !== JSFallback.Undefined;
     }
 }

@@ -12,7 +12,7 @@ export class DisChordResolveAwaitedCallsRule extends ResolveAwaitedCallsRule<Dis
      * Why a dischord construct that is emitted as an `await` cannot go in a function that is not async. They all
      * need a command or an event around them, so that is where the advice to mark a function applies.
      */
-    private static readonly AwaitedWhere = "espera una respuesta y solo puede usarse dentro de un comando o un evento (en una función declarada dentro de ellos, márcala con @asincrono)";
+    private static readonly AwaitedWhere = "espera una respuesta y solo puede usarse dentro de un comando, un evento o un componente (o en una función marcada con @asincrono)";
 
     /**
      * The properties of a command and of a `recolector`: they end up in class fields and in callbacks that are not async.
@@ -30,6 +30,7 @@ export class DisChordResolveAwaitedCallsRule extends ResolveAwaitedCallsRule<Dis
      */
     protected override awaitingConstruct (node: DisChordASTNode): string | undefined {
         if (node.type === DisChordTokenType.CREAR_MENSAJE) return `'enviar mensaje' ${DisChordResolveAwaitedCallsRule.AwaitedWhere}`;
+        if (node.type === DisChordTokenType.MOSTRAR_MODAL) return `'mostrar modal' ${DisChordResolveAwaitedCallsRule.AwaitedWhere}`;
         if (node.type === DisChordTokenType.ACCION) return `'${node.action}' ${DisChordResolveAwaitedCallsRule.AwaitedWhere}`;
 
         return undefined;

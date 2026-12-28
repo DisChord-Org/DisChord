@@ -1,0 +1,12 @@
+nuevo modal Motivo {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}
+
+nuevo componente menu Categoria {
+    mostrar modal Motivo
+}

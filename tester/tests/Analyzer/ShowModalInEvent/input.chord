@@ -1,0 +1,12 @@
+nuevo modal Motivo {
+    titulo "t"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}
+
+nuevo evento canalCreado {
+    mostrar modal Motivo
+}

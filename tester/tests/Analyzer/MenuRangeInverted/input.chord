@@ -1,0 +1,8 @@
+nuevo menu A {
+    minimo 2
+    maximo 1
+    opciones [
+        { etiqueta "a" }
+        { etiqueta "b" }
+    ]
+}

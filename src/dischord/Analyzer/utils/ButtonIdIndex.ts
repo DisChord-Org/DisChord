@@ -1,6 +1,6 @@
 import { walkAST } from "../../../chord/walkAST";
 import { literalStringValue } from "../../../chord/BDOSchema";
-import { isIdentificatorNode, isVariableNode } from "../../../chord/ast.guards";
+import { isIdentificatorNode, isVariableNode, listItems } from "../../../chord/ast.guards";
 import { BinaryExpressionNode, ExpressionNode, IdentificatorNode, ListNode, LiteralNode, TokenType } from "../../../chord/model/types";
 import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType, MessageNode } from "../../types";
 
@@ -33,6 +33,7 @@ export interface MessageButtonIds {
  */
 export class ButtonIdIndex {
     private readonly declared: Map<string, DisChordODBNode> = new Map();
+    private readonly containers: Map<string, DisChordODBNode> = new Map();
 
     /**
      * @param {DisChordASTNode[]} nodes - The top-level nodes of the file, searched for button declarations.
@@ -42,7 +43,22 @@ export class ButtonIdIndex {
             if (isVariableNode(current) && current.value.type === DisChordTokenType.CREAR_BOTON) {
                 this.declared.set(current.id, current.value.body);
             }
+            if (isVariableNode(current) && current.value.type === DisChordTokenType.CREAR_CONTENEDOR) {
+                this.containers.set(current.id, current.value.body);
+            }
         }));
+    }
+
+    /** The fixed ids of the buttons of a declared container. */
+    public idsIn (container: DisChordODBNode): string[] {
+        return (this.inContainers(container) ?? []).flatMap(button => (button.blocks['id'] && literalStringValue(button.blocks['id'])) || []);
+    }
+
+    /** The fixed id of the button declared with this name, if there is one. */
+    public idOfName (name: string): string | undefined {
+        const id = this.declared.get(name)?.blocks['id'];
+
+        return id ? literalStringValue(id) : undefined;
     }
 
     /**
@@ -50,9 +66,11 @@ export class ButtonIdIndex {
      * @returns {DisChordODBNode[] | undefined} The BDO of each of its buttons (none if it has no `boton`), or `undefined` if some button can't be resolved.
      */
     private buttonsOf (message: MessageNode): DisChordODBNode[] | undefined {
-        const buttons = message.object.blocks['boton'];
+        const { boton, contenedor } = message.object.blocks;
 
-        return buttons ? this.resolve(buttons) : [];
+        if (contenedor) return this.inContainers(contenedor);
+
+        return boton ? this.resolve(boton) : [];
     }
 
     /**
@@ -95,6 +113,30 @@ export class ButtonIdIndex {
             }
             default: return '{…}';
         }
+    }
+
+    /** The button BDOs of the blocks of one container or a list of them, or `undefined` if something can't be resolved. */
+    private inContainers (value: DisChordASTNode): DisChordODBNode[] | undefined {
+        const items = listItems<DisChordNodeType, DisChordNode>(value);
+        const found: DisChordODBNode[] = [];
+
+        for (const item of items) {
+            const body = item.type === TokenType.BDO ? item as DisChordODBNode : isIdentificatorNode(item) ? this.containers.get(item.value) : undefined;
+            const blocks = body?.blocks['bloques'];
+            if (blocks?.type !== TokenType.LISTA) return undefined;
+
+            for (const block of (blocks as ListNode<DisChordNodeType, DisChordNode>).body) {
+                if (block.type !== TokenType.BDO) return undefined;
+
+                const { boton, botones } = (block as DisChordODBNode).blocks;
+                const inner = boton || botones ? this.resolve((boton ?? botones)!) : [];
+                if (!inner) return undefined;
+
+                found.push(...inner);
+            }
+        }
+
+        return found;
     }
 
     /**

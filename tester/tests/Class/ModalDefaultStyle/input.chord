@@ -1,0 +1,14 @@
+nuevo modal Motivo {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    mostrar modal Motivo
+}

@@ -1,0 +1,2 @@
+var componente es 1
+consola.imprimir(componente)

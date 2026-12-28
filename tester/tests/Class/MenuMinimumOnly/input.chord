@@ -1,0 +1,8 @@
+nuevo menu A {
+    minimo 2
+    opciones [
+        { etiqueta "a" }
+        { etiqueta "b" }
+        { etiqueta "c" }
+    ]
+}

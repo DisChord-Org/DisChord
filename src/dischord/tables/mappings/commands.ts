@@ -1,3 +1,4 @@
+import type { ComponentNode } from "../../types";
 import { PrimitiveTypeName } from "../../../chord/model/types";
 import { ApplicationIntegrationType, DiscordOptionType, IgnoreCommandType, InteractionContextType } from "../../types";
 import { dictionary } from "./dictionary";
@@ -118,3 +119,25 @@ export const IgnoreCommandTypes: Readonly<Record<string, IgnoreCommandType>> = d
     "Mensajes": IgnoreCommandType.Message,
     "Slashs": IgnoreCommandType.Slash
 } as const);
+
+
+/**
+ * The names the code of a `componente` finds in scope, each with the expression it is initialized with from the
+ * `contexto` of the handler. `campos` (what was written in the form) is only a modal's.
+ */
+export const ComponentScope = {
+    cliente: 'contexto.client',
+    interaccion: 'contexto.interaction',
+    usuario: 'contexto.interaction.user',
+    miembro: 'contexto.interaction.member',
+    canal: 'contexto.interaction.channel',
+    servidorId: 'contexto.interaction.guildId',
+    campos: 'Object.fromEntries(contexto.components.map(({ component }) => [ component.customId, component.value ?? component.values ]))',
+    valores: 'contexto.interaction.values'
+} as const;
+
+/** The names of {@link ComponentScope} a component of this kind has. */
+export function componentScopeNames (kind: ComponentNode['kind']): (keyof typeof ComponentScope)[] {
+    return (Object.keys(ComponentScope) as (keyof typeof ComponentScope)[])
+        .filter(name => (name !== 'campos' || kind === 'modal') && (name !== 'valores' || kind === 'menu'));
+}

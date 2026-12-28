@@ -1,0 +1,15 @@
+nuevo boton AbrirTicket {
+    etiqueta "Abrir"
+    estilo "azul"
+}
+
+nuevo boton VerFAQ {
+    etiqueta "FAQ"
+    estilo "azul"
+}
+
+nuevo boton Propio {
+    id "voto-{1}"
+    etiqueta "v"
+    estilo "azul"
+}

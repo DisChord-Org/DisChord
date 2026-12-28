@@ -1,0 +1,16 @@
+nuevo modal Motivo {
+    titulo "T"
+    campos {
+        razon {
+            etiqueta "Que pasa"
+            estilo "parrafo"
+            maximo 500
+        }
+    }
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    mostrar modal Motivo
+}

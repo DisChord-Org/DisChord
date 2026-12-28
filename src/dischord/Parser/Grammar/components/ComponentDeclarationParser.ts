@@ -1,4 +1,5 @@
-import { ButtonDeclarationNode, DisChordNode, DisChordNodeType, EmbedDeclarationNode } from "../../../types";
+import { MenuDeclarationNode, ContainerDeclarationNode, ModalDeclarationNode, ButtonDeclarationNode, DisChordNode, DisChordNodeType, EmbedDeclarationNode } from "../../../types";
+import { defaultCustomId } from "../utils/defaultCustomId";
 import { TokenType, TokenTypeUnion } from "../../../../chord/model/types";
 import { SubParser } from "../../../../chord/Parser/SubParser";
 
@@ -12,7 +13,7 @@ import { SubParser } from "../../../../chord/Parser/SubParser";
  * to a reusable name; that's `DisChordStatementParser`'s job, since only it knows whether this was
  * reached from a top-level statement position or nested as an expression value.
  */
-export default abstract class ComponentDeclarationParser<D extends EmbedDeclarationNode | ButtonDeclarationNode> extends SubParser<DisChordNodeType, DisChordNode> {
+export default abstract class ComponentDeclarationParser<D extends EmbedDeclarationNode | ButtonDeclarationNode | ModalDeclarationNode | ContainerDeclarationNode | MenuDeclarationNode> extends SubParser<DisChordNodeType, DisChordNode> {
     /** Recognized by its word, not by a reserved token. */
     static triggerToken: DisChordNodeType | undefined = undefined;
 
@@ -30,6 +31,9 @@ export default abstract class ComponentDeclarationParser<D extends EmbedDeclarat
     /** The error when the name is missing. */
     protected abstract readonly missingNameMessage: string;
 
+    /** Whether a body with no `id` takes the one of its name. */
+    protected readonly defaultsId: boolean = false;
+
     /**
      * Parses the declaration.
      * @returns {D} The AST node representing the component.
@@ -40,6 +44,9 @@ export default abstract class ComponentDeclarationParser<D extends EmbedDeclarat
         const name = this.declare(this.declarationKind, this.consume(TokenType.IDENTIFICADOR, this.missingNameMessage));
         const body = this.parseBDO();
 
-        return this.createNode<EmbedDeclarationNode | ButtonDeclarationNode>({ type: this.nodeType, name, body }, start) as D;
+        const node = this.createNode<EmbedDeclarationNode | ButtonDeclarationNode | ModalDeclarationNode | ContainerDeclarationNode | MenuDeclarationNode>({ type: this.nodeType, name, body }, start) as D;
+        if (this.defaultsId) defaultCustomId(node.body, node.name, node);
+
+        return node;
     }
 }

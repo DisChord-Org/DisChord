@@ -56,8 +56,10 @@ export class ContextRuntime {
     public static renderReason (): string {
         return `    // who ordered the action, for the audit log (the bot is the one that acts)
     const describeReason = (ctx, reason) => {
-        const { contexto } = ctx;
-        const prefix = contexto
+        const { contexto, componente } = ctx;
+        const prefix = componente
+            ? "[DisChord] componente " + componente.customId + " por " + componente.interaction.user.id
+            : contexto
             ? "[DisChord] comando " + (contexto.command && contexto.command.name ? contexto.command.name : "") + " por " + (contexto.author ? contexto.author.id : "?")
             : "[DisChord] evento";
 

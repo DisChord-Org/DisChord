@@ -270,6 +270,11 @@ export class Parser<T extends string, N extends BaseNode<T>> extends ParserConte
         return null;
     }
 
+    /** Whether a statement of the dialect that does not end in a block is next, so `BDOParser` does not read it as a property. */
+    public isCustomStatementAhead (): boolean {
+        return false;
+    }
+
     /**
      * Parses a single statement, polymorphic over dialect overrides (e.g. `DisChordParser`
      * routes this through `DisChordStatementParser` to apply its own statement-level handling —

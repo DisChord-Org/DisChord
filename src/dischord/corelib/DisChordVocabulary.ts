@@ -1,6 +1,8 @@
+import { ComponentKinds } from "../types";
 import { BDOSchema, fieldKeys, FieldSpec, NestedSpec } from "../../chord/BDOSchema";
 import { CommandContextParameter, CommandScope, EmbedColors, eventParamNames, eventsMap } from "../tables/mappings";
 import {
+    ComponentSchema, ContainerBlockSchema, ContainerSchema, MenuOptionSchema, MenuSchema, ModalFieldSchema, ModalSchema,
     ButtonSchema, CollectorSchema, CommandSchema, EmbedAuthorSchema, EmbedFieldSchema, EmbedFooterSchema, EmbedSchema, MessageSchema, OptionSchema, StartBotSchema
 } from "../tables/schemas";
 import { UnreservedComponentDeclarations } from "../Parser/Grammar/UnreservedComponentDeclarations";
@@ -86,6 +88,13 @@ export class DisChordVocabulary {
         'pie': EmbedFooterSchema,
         'recolector': CollectorSchema,
         'mensaje': MessageSchema,
+        'modal': ModalSchema,
+        'campo de modal': ModalFieldSchema,
+        'menu': MenuSchema,
+        'opcion de menu': MenuOptionSchema,
+        'contenedor': ContainerSchema,
+        'componente': ComponentSchema,
+        'bloque': ContainerBlockSchema,
         ...DisChordVocabulary.namedAfter(Object.values(DiscordActions.rows).map(row => row.schema))
     };
 
@@ -101,10 +110,13 @@ export class DisChordVocabulary {
         const blocks = Object.entries(DisChordVocabulary.blockSchemas);
 
         return {
-            declarations: UnreservedComponentDeclarations.map(declaration => ({
-                keyword: declaration.keyword,
-                block: this.blockOf(declaration.keyword)
-            })),
+            declarations: [
+                ...UnreservedComponentDeclarations.map(declaration => ({
+                    keyword: declaration.keyword,
+                    block: this.blockOf(declaration.keyword)
+                })),
+                ...ComponentKinds.map(kind => ({ keyword: `componente ${kind}`, block: 'componente' }))
+            ],
             events: Object.entries(eventsMap).map(([name, event]) => ({ name, params: eventParamNames(event) })),
             blocks: blocks.map(([name, schema]) => this.describeBlock(name, schema)),
             scopes: [

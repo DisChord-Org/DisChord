@@ -1,0 +1,7 @@
+nuevo componente boton CerrarTicket {
+    filtro canal.nombre.empiezaCon("ticket-")
+
+    enviar mensaje {
+        contenido "adios {usuario.nombre}"
+    }
+}

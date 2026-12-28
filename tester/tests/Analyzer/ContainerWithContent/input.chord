@@ -1,0 +1,12 @@
+nuevo comando x {
+    descripcion "d"
+
+    enviar mensaje {
+        contenido "a"
+        contenedor {
+            bloques [
+                { texto "b" }
+            ]
+        }
+    }
+}

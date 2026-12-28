@@ -45,6 +45,7 @@ export class ValidateCollectorRule extends AnalysisRule<DisChordNodeType, DisCho
             this.validator.validate(methods, CollectorSchema);
 
             const pulseIdNode = methods.blocks['alPulsarId'];
+            if (pulseIdNode?.type === TokenType.BDO) this.resolveButtonNames(pulseIdNode as DisChordODBNode, buttons ??= new ButtonIdIndex(nodes));
             if (pulseIdNode && pulseIdNode.type !== TokenType.BDO) this.fail(
                 `Se esperaba un BDO con las ids y sus funciones asociadas después de 'alPulsarId'`,
                 pulseIdNode.location
@@ -58,6 +59,11 @@ export class ValidateCollectorRule extends AnalysisRule<DisChordNodeType, DisCho
                 if (message) this.validatePulseIds(name, message, pulseIdNode as DisChordODBNode, buttons ??= new ButtonIdIndex(nodes));
             }
         });
+    }
+
+    /** A key may be the name of a declared button (a hyphenated id cannot be written as a key): it becomes its id. */
+    private resolveButtonNames (pulseIds: DisChordODBNode, buttons: ButtonIdIndex): void {
+        pulseIds.blocks = Object.fromEntries(Object.entries(pulseIds.blocks).map(([ key, handler ]) => [ buttons.idOfName(key) ?? key, handler ]));
     }
 
     /**

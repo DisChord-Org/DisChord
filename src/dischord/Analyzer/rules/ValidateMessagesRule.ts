@@ -20,16 +20,21 @@ export class ValidateMessagesRule extends AnalysisRule<DisChordNodeType, DisChor
     /** How many commands or events enclose the node being visited. */
     private enclosing = 0;
 
+    /** How many events enclose it: they have no interaction to answer in private. */
+    private events = 0;
+
     /**
      * @override
      */
     check (nodes: DisChordASTNode[]): void {
         this.walkScoped(nodes, current => {
                 if (NodePredicates.isScopeOwner(current)) this.enclosing++;
+                if (current.type === DisChordTokenType.EVENTO) this.events++;
                 if (current.type === DisChordTokenType.CREAR_MENSAJE) this.validate(current as MessageNode);
             },
             current => {
                 if (NodePredicates.isScopeOwner(current)) this.enclosing--;
+                if (current.type === DisChordTokenType.EVENTO) this.events--;
             }
         );
     }
@@ -40,9 +45,17 @@ export class ValidateMessagesRule extends AnalysisRule<DisChordNodeType, DisChor
     private validate (node: MessageNode): void {
         this.validator.validate(node.object, MessageSchema);
 
-        if (this.enclosing === 0) this.fail(
-            "'enviar mensaje' solo puede usarse dentro de un comando o un evento: necesita el cliente y el contexto donde responder",
+        if (this.enclosing === 0 && !node.loose) this.fail(
+            "'enviar mensaje' solo puede usarse dentro de un comando, un evento o un componente: necesita el cliente y el contexto donde responder",
             node.location
         );
+
+        const hidden = node.object.blocks['privado'];
+        if (!hidden) return;
+
+        if (this.events > 0) this.fail("'privado' solo vale al responder a un comando o a un componente: en un evento no hay a quién contestar en privado", hidden.location);
+
+        const target = [ 'canal', 'usuario' ].find(key => node.object.blocks[key]);
+        if (target) this.fail(`Un mensaje 'privado' es la respuesta a quien ejecuta: no admite '${target}'`, hidden.location);
     }
 }

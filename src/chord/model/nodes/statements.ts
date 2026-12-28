@@ -117,6 +117,8 @@ export interface ImportNode<T extends string> extends BaseNode<T> {
     path: string;
     /** Specifies whether the module inclusion strategy applies destructuring patterns */
     isDestructured: boolean;
+    /** An import the compiler adds of a package it knows the bot runs with: written as it is, installed or not. */
+    verbatim?: boolean;
 }
 
 /**

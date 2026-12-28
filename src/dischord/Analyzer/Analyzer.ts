@@ -1,3 +1,7 @@
+import { ValidateMenuRule } from "./rules/ValidateMenuRule";
+import { ValidateContainerRule } from "./rules/ValidateContainerRule";
+import { ValidateShowModalRule } from "./rules/ValidateShowModalRule";
+import { ValidateModalRule } from "./rules/ValidateModalRule";
 import { Analyzer } from "../../chord/Analyzer/Analyzer";
 import { AnalysisRuleClass } from "../../chord/Analyzer/AnalysisRule";
 import { DisChordNode, DisChordNodeType, DisChordTokenType } from "../types";
@@ -7,9 +11,11 @@ import { ValidateHandlerFolderRule } from "./rules/ValidateHandlerFolderRule";
 import { ValidateStartBotRule } from "./rules/ValidateStartBotRule";
 import { ValidateEventRule } from "./rules/ValidateEventRule";
 import { ValidateCommandRule } from "./rules/ValidateCommandRule";
+import { ValidateComponentRule } from "./rules/ValidateComponentRule";
 import { ValidateCollectorRule } from "./rules/ValidateCollectorRule";
 import { ValidateButtonsRule } from "./rules/ValidateButtonsRule";
 import { ValidateEmbedsRule } from "./rules/ValidateEmbedsRule";
+import { RequiresBuildersRule } from "./rules/RequiresBuildersRule";
 import { RequiresMessageHelperRule } from "./rules/RequiresMessageHelperRule";
 import { ValidateMessagesRule } from "./rules/ValidateMessagesRule";
 import { RequiresActionHelpersRule } from "./rules/RequiresActionHelpersRule";
@@ -46,14 +52,20 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         ValidateHandlerFolderRule,
         ValidateStartBotRule,
         ValidateCommandRule,
+        ValidateComponentRule,
         ValidateCollectorRule,
         ValidateButtonsRule,
         ValidateEmbedsRule,
+        ValidateModalRule,
+        ValidateContainerRule,
+        ValidateMenuRule,
+        ValidateShowModalRule,
         ValidateMessagesRule,
         ValidateActionsRule,
         ValidateMessageDeletionRule,
         ValidateOptionalInjectedRule,
         RequiresMessageHelperRule,
+        RequiresBuildersRule,
         RequiresActionHelpersRule,
         RequiresChannelExtensionsRule,
         ...PatchedMembersRules.build(),
@@ -69,6 +81,7 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
         // command and event bodies get their own scope, declared before chord's rules bind anything.
         this.context.symbolTable.registerScopeOwner(DisChordTokenType.CREAR_COMANDO, { asyncBody: true });
         this.context.symbolTable.registerScopeOwner(DisChordTokenType.EVENTO, { asyncBody: true });
+        this.context.symbolTable.registerScopeOwner(DisChordTokenType.CREAR_COMPONENTE, { asyncBody: true });
 
         super.registerRules();
 

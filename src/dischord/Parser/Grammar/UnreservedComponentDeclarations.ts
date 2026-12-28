@@ -1,3 +1,6 @@
+import MenuDeclarationParser from "./components/MenuDeclarationParser";
+import ContainerDeclarationParser from "./components/ContainerDeclarationParser";
+import ModalDeclarationParser from "./components/ModalDeclarationParser";
 import { SubParserClass } from "../../../chord/Parser/SubParser";
 import { DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
 import EmbedDeclarationParser from "./components/EmbedDeclarationParser";
@@ -20,9 +23,12 @@ export interface UnreservedComponentDeclaration {
  * Every unreserved-keyword component declaration DisChord recognizes. The single source of truth
  * both `DisChordParser.parseCustomStatement` (dispatch) and `DisChordStatementParser` (deciding
  * whether to bind the result to a reusable name) read from — adding a new one (e.g. a future
- * `menu <Nombre> { ... }`) means adding a row here, not touching either of those files' logic.
+ * selector of another kind) means adding a row here, not touching either of those files' logic.
  */
 export const UnreservedComponentDeclarations: UnreservedComponentDeclaration[] = [
     { keyword: DisChordTokenType.Embed, nodeType: DisChordTokenType.CREAR_EMBED, ParserClass: EmbedDeclarationParser },
-    { keyword: DisChordTokenType.Boton, nodeType: DisChordTokenType.CREAR_BOTON, ParserClass: ButtonDeclarationParser }
+    { keyword: DisChordTokenType.Boton, nodeType: DisChordTokenType.CREAR_BOTON, ParserClass: ButtonDeclarationParser },
+    { keyword: DisChordTokenType.Modal, nodeType: DisChordTokenType.CREAR_MODAL, ParserClass: ModalDeclarationParser },
+    { keyword: DisChordTokenType.Contenedor, nodeType: DisChordTokenType.CREAR_CONTENEDOR, ParserClass: ContainerDeclarationParser },
+    { keyword: DisChordTokenType.Menu, nodeType: DisChordTokenType.CREAR_MENU, ParserClass: MenuDeclarationParser }
 ];

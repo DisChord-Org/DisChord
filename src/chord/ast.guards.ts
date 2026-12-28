@@ -1,4 +1,4 @@
-import { AccessNode, ASTNode, BaseNode, CallNode, ClassNode, FunctionNode, IdentificatorNode, ImportNode, PropertyNode, SyntaxFunction, TokenType, VariableNode } from "./model/types";
+import { AccessNode, ASTNode, BaseNode, CallNode, ClassNode, FunctionNode, IdentificatorNode, ImportNode, ListNode, PropertyNode, SyntaxFunction, TokenType, VariableNode } from "./model/types";
 
 /**
  * Type guards for `ASTNode`. `ASTNode` is a union that ends in the extensible `N`, whose `type`
@@ -76,4 +76,12 @@ export function isVariableNode<T extends string, N extends BaseNode<T>> (node: A
  */
 export function isPropertyNode<T extends string, N extends BaseNode<T>> (node: ASTNode<T, N>): node is PropertyNode<T, N> {
     return node.type === TokenType.PROPIEDAD;
+}
+
+/**
+ * @param {ASTNode<T, N>} node - A value that is written once or as a list.
+ * @returns {ASTNode<T, N>[]} Its values: the ones of the list, or itself.
+ */
+export function listItems<T extends string, N extends BaseNode<T>> (node: ASTNode<T, N>): ASTNode<T, N>[] {
+    return node.type === TokenType.LISTA ? (node as ListNode<T, N>).body : [ node ];
 }

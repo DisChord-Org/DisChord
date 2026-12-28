@@ -1,3 +1,8 @@
+import MenuDeclarationVisitor from "./visitors/components/MenuDeclarationVisitor";
+import ContainerVisitor from "./visitors/components/ContainerVisitor";
+import ShowModalVisitor from "./visitors/features/ShowModalVisitor";
+import ModalDeclarationVisitor from "./visitors/components/ModalDeclarationVisitor";
+import ComponentVisitor from "./visitors/architectural/ComponentVisitor";
 import { DisChordASTNode, DisChordNode, DisChordNodeType } from "../types";
 
 import { Generator } from "../../chord/Generator/Generator";
@@ -28,10 +33,11 @@ export class DisChordGenerator extends Generator<DisChordNodeType, DisChordNode>
      * Adding a class here will register it into the all system.
      */
     private static readonly DisChordSubGenerators: SubGeneratorClass<DisChordNodeType, DisChordNode>[] = [
-        ClientInitVisitor, CommandVisitor, EventVisitor,
+        ClientInitVisitor, CommandVisitor, EventVisitor, ComponentVisitor,
         ButtonVisitor, ButtonDeclarationVisitor, ActionRowVisitor,
         CommandOptionVisitor, EmbedVisitor, EmbedDeclarationVisitor,
-        CollectorVisitor, MessageVisitor, ActionVisitor
+        CollectorVisitor, MessageVisitor, ActionVisitor,
+        ModalDeclarationVisitor, ShowModalVisitor, ContainerVisitor, MenuDeclarationVisitor
     ];
 
     /**

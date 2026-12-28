@@ -1,9 +1,7 @@
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordODBNode, DisChordTokenType } from "../../../types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
 import { SubGenerator } from "../../../../chord/Generator/SubGenerator";
 import { VisitorHelpers } from "../VisitorHelpers";
 import { TokenTypeUnion } from "../../../../chord/model/types";
-import { BDOVisitor } from "../../../../chord/Generator/visitors/expressions/BDOVisitor";
-import ActionRowVisitor from "./ActionRowVisitor";
 import { ButtonSchema } from "../../../tables/schemas";
 
 /**
@@ -16,28 +14,6 @@ export default class ButtonVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @static
      */
     public static triggerToken: TokenTypeUnion<DisChordTokenType> | undefined = undefined;
-
-    /**
-     * Helper method to generate the ActionRow and Button structure by searching
-     * for the 'boton' property within a given ODBNode.
-     *
-     * The property's value can be a single button (inline BDO or a reference to an already
-     * declared one, e.g. `boton Confirmar`), a flat list of several, or a list of lists for
-     * manually laid-out rows — see `ActionRowVisitor.visit`, which owns turning any of
-     * those into the actual `new ActionRow()...` call(s), including Discord's 5-per-row limit.
-     * @param node The parent ODBNode that may contain a 'boton' definition.
-     * @returns A string representing the 'components array or an empty string if no button property is defined.
-     */
-    visitIfNodeExists (node: DisChordODBNode | undefined): string {
-        if (!node) return '';
-
-        const button = this.parent.get(BDOVisitor).getODBProperty(node, 'boton');
-        if (!button) return '';
-
-        const rows = this.parent.get(ActionRowVisitor).visit(button);
-
-        return `, components: [ ${rows} ] `;
-    }
 
     /**
      * Entry point for button code generation.

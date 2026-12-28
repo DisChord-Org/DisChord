@@ -1,3 +1,4 @@
+import { ComponentKinds } from "../../../../src/dischord/types";
 import { Test } from "../../../Test";
 import { CorelibCommand, CorelibDocument } from "../../../../src/cli/commands/CorelibCommand";
 import { eventsMap, CommandScope, EmbedColors } from "../../../../src/dischord/tables/mappings";
@@ -226,7 +227,8 @@ export class CorelibCatalogTest extends Test {
      */
     private assertDisChordVocabulary (document: CorelibDocument): void {
         if (document.events.map(entry => entry.name).join() !== Object.keys(eventsMap).join()) throw new Error('The events differ from eventsMap');
-        if (document.declarations.map(entry => entry.keyword).join() !== UnreservedComponentDeclarations.map(entry => entry.keyword).join()) throw new Error('The declarations differ from the parser\'s');
+        const declarations = [ ...UnreservedComponentDeclarations.map(entry => entry.keyword), ...ComponentKinds.map(kind => `componente ${kind}`) ];
+        if (document.declarations.map(entry => entry.keyword).join() !== declarations.join()) throw new Error('The declarations differ from the parser\'s');
 
         const encendido = document.events.find(entry => entry.name === 'encendido');
         if (encendido?.params.join() !== 'usuario,cliente') throw new Error('The ready event does not list its identifiers');

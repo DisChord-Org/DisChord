@@ -1,0 +1,15 @@
+nuevo menu Categoria {
+    ejemplo "Elige"
+    opciones [
+        { etiqueta "Soporte" valor "soporte" }
+        { etiqueta "Ventas" }
+    ]
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    enviar mensaje {
+        menu Categoria
+    }
+}

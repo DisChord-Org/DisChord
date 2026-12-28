@@ -46,13 +46,16 @@ export const createMessageModule: SharedModule = {
     };
 
     export const ${createMessageHelperName} = async (channel, options, interactionContext, ctx, user) => {
-        const { cliente, contexto, mensaje } = ctx || {};
+        const { cliente, contexto, mensaje, componente } = ctx || {};
 
         // the route takes the id: a channel gives its own
         const channelId = channel?.id ?? channel;
 
         // Discord takes a text: a number is sent as written
         if (typeof options.content === 'number') options.content = String(options.content);
+
+        // only the answer to an interaction can be private: never send it in public instead
+        const isPrivate = ((options.flags ?? 0) & 64) !== 0;
 
         // if user (direct message), alongside the channel when both are given
         if (user) {
@@ -67,7 +70,7 @@ export const createMessageModule: SharedModule = {
         }
 
         // if we're inside an interaction (a component, or a slash command): its answer, then follow-ups
-        const replyContext = interactionContext?.interaction ? interactionContext : contexto;
+        const replyContext = interactionContext?.interaction ? interactionContext : contexto ?? componente;
 
         const interaction = replyContext?.interaction;
 
@@ -78,11 +81,17 @@ export const createMessageModule: SharedModule = {
                     if (interaction.replied && !interaction.deferred) return await interaction.followup(options);
 
                     // deferring first makes the edit hand back a message that can be deleted; best effort, a failed defer falls through to the edit
-                    if (!interaction.replied) await replyContext.deferReply().catch(() => {});
-                    return await replyContext.editOrReply(options, true);
+                    // whether a reply is private is decided by the defer: the edit cannot change it
+                    if (isPrivate && interaction.deferred) throw new Error("DisChord Error: No se pudo responder en privado: la respuesta ya estaba diferida en público.");
+                    if (!interaction.replied) await replyContext.deferReply(isPrivate).catch(() => {});
+                    return await replyContext.editOrReply(isPrivate ? { ...options, flags: options.flags & ~64 } : options, true);
                 },
                 () => interaction.followup(options)
             );
+        }
+
+        if (isPrivate) {
+            throw new Error("DisChord Error: No se pudo responder en privado: solo se puede al responder a un comando slash o a un componente.");
         }
 
         // if we're inside a prefix command: a reply with no placeholder (or the edit of one it deferred), then new messages

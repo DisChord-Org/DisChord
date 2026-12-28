@@ -3,7 +3,7 @@ import { CatchNode, LoopNode, TokenType } from "../../../chord/model/types";
 import { isFunctionNode, isVariableNode } from "../../../chord/ast.guards";
 import { InjectedNames } from "../utils/InjectedNames";
 import { NodePredicates } from "../utils/NodePredicates";
-import { CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
+import { ComponentNode, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
 
 /** A command or event being walked: how to name it in a message, and the names it defines for its body. */
 interface InjectedOwner {
@@ -38,9 +38,12 @@ export class ValidateInjectedNamesRule extends AnalysisRule<DisChordNodeType, Di
     }
 
     private ownerOf (node: DisChordASTNode): InjectedOwner {
-        const isCommand = node.type === DisChordTokenType.CREAR_COMANDO;
+        const defined = InjectedNames.namesOf(node);
 
-        return { kind: isCommand ? 'el comando' : 'el evento', name: isCommand ? (node as CommandNode).value : (node as EventNode).name, defined: InjectedNames.namesOf(node) };
+        if (node.type === DisChordTokenType.CREAR_COMANDO) return { kind: 'el comando', name: (node as CommandNode).value, defined };
+        if (node.type === DisChordTokenType.CREAR_COMPONENTE) return { kind: 'el componente', name: (node as ComponentNode).name, defined };
+
+        return { kind: 'el evento', name: (node as EventNode).name, defined };
     }
 
     private enter (node: DisChordASTNode): void {

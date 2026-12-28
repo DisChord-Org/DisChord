@@ -1,0 +1,6 @@
+nuevo menu A {
+    maximo 3
+    opciones [
+        { etiqueta "a" }
+    ]
+}

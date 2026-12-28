@@ -1,0 +1,29 @@
+nuevo boton AbrirTicket {
+    etiqueta "Abrir"
+    estilo "azul"
+}
+
+nuevo contenedor Panel {
+    color "Verde"
+    bloques [
+        { texto "# Soporte" }
+        {
+            texto ["a", "b"]
+            boton AbrirTicket
+        }
+        {
+            separador verdadero
+            separacion "grande"
+        }
+        { galeria ["https://x/y.png"] }
+        { botones [AbrirTicket] }
+    ]
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    enviar mensaje {
+        contenedor Panel
+    }
+}

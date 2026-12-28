@@ -2,7 +2,7 @@ import { AnalysisRule } from "../../../chord/Analyzer/AnalysisRule";
 import { TokenType } from "../../../chord/model/types";
 import { DisChordMetadata } from "../../DisChordMetadata";
 import { fieldKeys } from "../../../chord/BDOSchema";
-import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, CommandNode, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../types";
+import { ActionCheckScope, ActionFamilySpec, ActionNode, ActionProperty, ActionSpec, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode, HandlerNode } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 import { NodePredicates } from "../utils/NodePredicates";
 import { CommandGuildSource, eventGuildSource } from "../../tables/mappings";
@@ -28,7 +28,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
     private readonly validator = this.createBDOValidator();
 
     /** The command or event enclosing the node being visited, innermost last. */
-    private readonly enclosing: (CommandNode | EventNode)[] = [];
+    private readonly enclosing: HandlerNode[] = [];
 
     /** How many loops enclose the node being visited. */
     private loops = 0;
@@ -39,8 +39,8 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
     check (nodes: DisChordASTNode[]): void {
         this.walkScoped(nodes, current => {
                 if (NodePredicates.isScopeOwner(current)) {
-                    this.enclosing.push(current as CommandNode | EventNode);
-                    this.markContextServer(current as CommandNode | EventNode);
+                    this.enclosing.push(current);
+                    this.markContextServer(current);
                 }
 
                 if (current.type === TokenType.BUCLE) this.loops++;
@@ -68,8 +68,8 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
 
         const context = this.enclosing[this.enclosing.length - 1];
 
-        if (!context) this.fail(
-            `'${name}' solo puede usarse dentro de un comando o un evento: necesita el cliente y el servidor de su contexto`,
+        if (!context && !node.loose) this.fail(
+            `'${name}' solo puede usarse dentro de un comando, un evento o un componente: necesita el cliente y el servidor de su contexto`,
             node.location
         );
 
@@ -77,7 +77,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
         if (spec.writes) {
             if (this.loops > 0) this.fail(`'${name}' no puede usarse dentro de un bucle: ${family.loopPattern}`, node.location);
 
-            this.assertNotSelfTriggering(context, node, spec);
+            if (context) this.assertNotSelfTriggering(context, node, spec);
         }
 
         const scope: ActionCheckScope = {
@@ -92,7 +92,8 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
 
         const contextServer = this.context.symbolTable.getMetadata(DisChordMetadata.ContextServer);
 
-        if (this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && contextServer === undefined) this.fail(
+        // a loose function gets the server from whoever calls it: the runtime refuses it without one
+        if (!node.loose && this.requiresServer(spec, node) && !node.object.blocks[ActionProperty.Servidor] && contextServer === undefined) this.fail(
             `El evento '${(context as EventNode).name}' no trae un servidor: indica 'servidor' en '${name}'`,
             node.location
         );
@@ -102,7 +103,7 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
      * An event that performs the action which triggers it (or undoes what set it off) would run again for its own effect.
      * @private
      */
-    private assertNotSelfTriggering (context: CommandNode | EventNode, node: ActionNode, spec: ActionSpec): void {
+    private assertNotSelfTriggering (context: HandlerNode, node: ActionNode, spec: ActionSpec): void {
         if (context.type !== DisChordTokenType.EVENTO) return;
 
         const event = (context as EventNode).name;
@@ -128,8 +129,10 @@ export class ValidateActionsRule extends AnalysisRule<DisChordNodeType, DisChord
      * scope, which is the current one, for the generator and for the check of the actions that need one.
      * @private
      */
-    private markContextServer (context: CommandNode | EventNode): void {
-        const guild = context.type === DisChordTokenType.CREAR_COMANDO ? CommandGuildSource : eventGuildSource((context as EventNode).name);
+    private markContextServer (context: HandlerNode): void {
+        const guild = context.type === DisChordTokenType.CREAR_COMANDO ? CommandGuildSource
+            : context.type === DisChordTokenType.CREAR_COMPONENTE ? 'servidorId'
+            : eventGuildSource((context as EventNode).name);
 
         if (guild !== undefined) this.context.symbolTable.setMetadata(DisChordMetadata.ContextServer, guild);
     }

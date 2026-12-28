@@ -30,6 +30,35 @@ export class SharedModuleImporter<T extends string> {
     }
 
     /**
+     * Puts in front of `nodes` the import of names from a package (`import { a } from 'seyfert';`), skipping the
+     * ones the file already imports from it, which would be declared twice.
+     * @param {ASTNode<T, N>[]} nodes - The top-level AST nodes of the file.
+     * @param {string} module - The package, written as it is.
+     * @param {readonly string[]} identifiers - The names imported from it.
+     */
+    public insertPackage<N extends BaseNode<T>> (nodes: ASTNode<T, N>[], module: string, identifiers: readonly string[]): void {
+        const imported = new Set(nodes
+            .filter(node => node.type === TokenType.Importar && (node as unknown as ImportNode<T>).path === module && (node as unknown as ImportNode<T>).isDestructured)
+            .flatMap(node => (node as unknown as ImportNode<T>).identificators));
+
+        const missing = identifiers.filter(name => !imported.has(name));
+
+        if (!missing.length) return;
+
+        const importNode: ImportNode<T> = {
+            type: TokenType.Importar,
+            identificators: missing,
+            isDestructured: true,
+            verbatim: true,
+            path: module,
+            location: { line: 0, column: 0 }
+        };
+
+        SharedModuleImporter.inserted.add(importNode);
+        nodes.unshift(importNode);
+    }
+
+    /**
      * @param {CompilationContext<T>} context - The active compilation context.
      */
     constructor (private readonly context: CompilationContext<T>) {}

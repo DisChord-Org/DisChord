@@ -1,11 +1,13 @@
+import ShowModalParser from "./Grammar/features/ShowModalParser";
 import { Token, TokenType } from '../../chord/model/types';
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from '../types';
+import { ComponentKinds, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from '../types';
 
 import { Parser } from '../../chord/Parser/Parser';
 import { SubParserClass } from '../../chord/Parser/SubParser';
 import { KeyWords } from '../../chord/KeywordsManager';
 
 import CommandParser from './Grammar/architectural/CommandParser';
+import ComponentParser from "./Grammar/architectural/ComponentParser";
 import MessageParser from './Grammar/features/MessageParser';
 import CollectorParser from './Grammar/features/CollectorParser';
 import ClientParser from './Grammar/architectural/ClientParser';
@@ -134,6 +136,34 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
     }
 
     /**
+     * `componente <boton|menu|modal> <Nombre> {`, or `nuevo componente ...` written wrong, so it says why. The word
+     * is not reserved: `componente` stays a name (`var componente`, `nuevo componente()`).
+     * @private
+     */
+    private isComponentAhead (): boolean {
+        const word = this.stream.peek();
+        const kind = this.stream.peek('next');
+
+        if (word.type !== TokenType.IDENTIFICADOR || word.value !== DisChordTokenType.Componente) return false;
+        if (kind.type !== TokenType.IDENTIFICADOR && kind.type !== DisChordTokenType.Boton) return false;
+
+        // after `nuevo` any word is taken for the kind, so a forgotten or wrong one is said
+        if (this.stream.peek('prev').type === TokenType.Nuevo) return true;
+
+        const isKind = ComponentKinds.some(known => known === kind.value);
+
+        return isKind && this.stream.peek(this.stream.cursor + 2)?.type === TokenType.IDENTIFICADOR && this.stream.peek(this.stream.cursor + 3)?.type === TokenType.L_BRACE;
+    }
+
+    /** `mostrar modal <Nombre>`, none of them reserved. */
+    override isCustomStatementAhead (): boolean {
+        const [ verb, object, name ] = [ this.stream.peek(), this.stream.peek('next'), this.stream.peek(this.stream.cursor + 2) ];
+
+        return verb.value === DisChordTokenType.Mostrar && object?.value === DisChordTokenType.Modal && name?.type === TokenType.IDENTIFICADOR
+            && verb.location.line === name.location.line;
+    }
+
+    /**
      * Detects and parses an unreserved-keyword action: `<verbo> <objeto> { ... }` — a verb and a
      * fixed object word that stay ordinary identifiers everywhere else (`crear canal {`), told
      * apart from any other use of those words by the whole shape. Unlike a declaration, an action
@@ -173,6 +203,10 @@ export class DisChordParser extends Parser<DisChordNodeType, DisChordNode> {
 
         const componentDeclaration = this.tryParseUnreservedComponentDeclaration(UnreservedComponentDeclarations);
         if (componentDeclaration) return componentDeclaration;
+
+        if (this.isComponentAhead()) return new ComponentParser(this).parse();
+
+        if (this.isCustomStatementAhead()) return new ShowModalParser(this).parse();
 
         const action = this.tryParseUnreservedAction();
         if (action) return action;

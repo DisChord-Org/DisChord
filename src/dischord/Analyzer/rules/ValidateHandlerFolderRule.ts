@@ -23,7 +23,8 @@ export class ValidateHandlerFolderRule extends AnalysisRule<DisChordNodeType, Di
      */
     private static readonly Folders: Partial<Record<DisChordNodeType, { folder: string; noun: string }>> = {
         [DisChordTokenType.CREAR_COMANDO]: { folder: SeyfertLocations.commands, noun: 'comando' },
-        [DisChordTokenType.EVENTO]: { folder: SeyfertLocations.events, noun: 'evento' }
+        [DisChordTokenType.EVENTO]: { folder: SeyfertLocations.events, noun: 'evento' },
+        [DisChordTokenType.CREAR_COMPONENTE]: { folder: SeyfertLocations.components, noun: 'componente' }
     };
 
     /**

@@ -1,0 +1,25 @@
+nuevo modal Motivo {
+    titulo "T"
+    campos {
+        a {
+            etiqueta "a"
+        }
+    }
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    @asincrono
+    funcion fin(razon) {
+        mostrar modal Motivo
+    }
+
+    var m es enviar mensaje {
+        contenido "a"
+    }
+
+    recolector m {
+        alFinalizar fin
+    }
+}

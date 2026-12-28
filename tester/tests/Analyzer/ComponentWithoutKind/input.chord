@@ -1,0 +1,3 @@
+nuevo componente Abrir {
+    consola.imprimir(1)
+}

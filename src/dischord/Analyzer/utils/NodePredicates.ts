@@ -1,5 +1,5 @@
 import { LiteralNode, ODBNode, TokenType } from "../../../chord/model/types";
-import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../types";
+import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, HandlerNode } from "../../types";
 
 /**
  * Questions the DisChord rules ask about a node of the tree.
@@ -7,11 +7,11 @@ import { DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType } fr
 export class NodePredicates {
     /**
      * @param {DisChordASTNode} node - Any node of the tree.
-     * @returns {boolean} Whether it is a command or an event: the two constructs whose body is a
+     * @returns {boolean} Whether it is a command, an event or a component: the constructs whose body is a
      * scope of its own, with the names `InjectedNames` lists in it.
      */
-    public static isScopeOwner (node: DisChordASTNode): boolean {
-        return node.type === DisChordTokenType.CREAR_COMANDO || node.type === DisChordTokenType.EVENTO;
+    public static isScopeOwner (node: DisChordASTNode): node is DisChordASTNode & HandlerNode {
+        return node.type === DisChordTokenType.CREAR_COMANDO || node.type === DisChordTokenType.EVENTO || node.type === DisChordTokenType.CREAR_COMPONENTE;
     }
 
     /**

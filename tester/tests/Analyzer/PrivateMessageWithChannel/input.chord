@@ -1,0 +1,9 @@
+nuevo comando x {
+    descripcion "d"
+
+    enviar mensaje {
+        canal "1"
+        contenido "a"
+        privado verdadero
+    }
+}
