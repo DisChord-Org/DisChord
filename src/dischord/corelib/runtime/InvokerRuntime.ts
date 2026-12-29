@@ -101,7 +101,7 @@ export class InvokerRuntime {
 
     // whether an access sees a channel, as Discord computes it: the permissions of the server, then the
     // overwrites of @everyone, of the roles of the member all together and of the member, in that order
-    const canSee = (access, overwrites, guildId) => {
+    const canSee = (access, overwrites, guildId, needed = VIEW_CHANNEL) => {
         if (access.all) return true;
         if (!overwrites) return false;
 
@@ -123,7 +123,7 @@ export class InvokerRuntime {
         apply(overwrites.filter(overwrite => overwrite.type === 0 && !sameId(overwrite.id, guildId) && roles.some(role => sameId(role, overwrite.id))));
         apply(overwrites.filter(overwrite => overwrite.type === 1 && sameId(overwrite.id, access.member.id)));
 
-        return (bits & VIEW_CHANNEL) === VIEW_CHANNEL;
+        return (bits & needed) === needed;
     };
 
     // inside a command, whether whoever ran it can see a channel of the server the command runs in,
@@ -135,7 +135,7 @@ export class InvokerRuntime {
         const access = await invokerAccess(cliente, contexto);
         const overwrites = overwritesOf(cliente, contexto.guildId);
 
-        return async (channel) => canSee(access, await overwrites(channel.id), contexto.guildId);
+        return async (channel, needed) => canSee(access, await overwrites(channel.id), contexto.guildId, needed);
     };`;
     }
 }

@@ -128,7 +128,7 @@ export class ActionTableTest extends Test {
 
         const outside = this.compileSource(project, `${ActionTableTest.block(action, spec)}\n`, 'suelto.chord');
 
-        if (!outside?.includes(`'${action}' solo puede usarse dentro de un comando o un evento`)) throw new Error(`'${action}' outside a command or an event should be rejected, got: ${outside}`);
+        if (!outside?.includes(`'${action}' solo puede usarse dentro de un comando, un evento o un componente`)) throw new Error(`'${action}' outside a command or an event should be rejected, got: ${outside}`);
 
         const error = this.compileSource(project, ActionTableTest.inLoop(action, spec));
 

@@ -5,7 +5,7 @@ import {
 } from "../types";
 import {
     BanMemberSchema, CreateChannelSchema, DeleteChannelSchema, EditChannelSchema, GetChannelSchema, GiveRoleSchema, KickMemberSchema, ListChannelsSchema,
-    RemoveRoleSchema, UnbanUserSchema, DeleteRoleSchema, CreateInviteSchema, ListInvitesSchema, DeleteInviteSchema
+    RemoveRoleSchema, UnbanUserSchema, ReadMessagesSchema, DeleteRoleSchema, CreateInviteSchema, ListInvitesSchema, DeleteInviteSchema
 } from "./schemas";
 import { ActionChecks } from "./actionChecks";
 
@@ -135,6 +135,15 @@ export class DiscordActions {
             requiresServer: true,
             result: ActionResult.Canales,
             phrase: 'listar los canales'
+        },
+        [DiscordAction.LeerMensajes]: {
+            family: ActionFamily.Canal,
+            schema: ReadMessagesSchema,
+            helper: 'readMessages',
+            args: [ { property: ChannelProperty.Canal }, { property: ChannelProperty.Limite }, ActionArgument.ContextServer ],
+            writes: false,
+            requiresServer: false,
+            phrase: 'leer los mensajes'
         },
         [DiscordAction.BanearMiembro]: {
             family: ActionFamily.Moderacion,

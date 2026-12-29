@@ -101,6 +101,15 @@ export const DeleteChannelSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
     ]
 };
 
+/** `leer mensajes { ... }`: the channel to read and how many of its last messages. */
+export const ReadMessagesSchema: BDOSchema<DisChordNodeType, DisChordNode> = {
+    name: DiscordAction.LeerMensajes,
+    fields: [
+        SchemaFields.required(ChannelProperty.Canal, SchemaFields.TextOrObject),
+        SchemaFields.value(ChannelProperty.Limite, JSFallback.Undefined, PrimitiveDataType.Numero)
+    ]
+};
+
 /**
  * `obtener canal { ... }`: the channel to read, by `id` or by `nombre` (exactly one of them, which
  * its row of `DiscordActions` checks). `tipo` and `categoria` narrow a search by name, and

@@ -17,6 +17,7 @@ export const DiscordAction = {
     BorrarCanal: 'borrar canal',
     ObtenerCanal: 'obtener canal',
     ListarCanales: 'listar canales',
+    LeerMensajes: 'leer mensajes',
     BanearMiembro: 'banear miembro',
     DesbanearUsuario: 'desbanear usuario',
     ExpulsarMiembro: 'expulsar miembro',
@@ -117,9 +118,13 @@ export const ChannelProperty = {
     Id: 'id',
     Nombre: 'nombre',
     Permisos: 'permisos',
+    Limite: 'limite',
     Servidor: ActionProperty.Servidor,
     Razon: ActionProperty.Razon
 } as const;
+
+/** How many messages `leer mensajes` reads: by default, and at most. */
+export const ReadMessagesLimits = { Default: 100, Min: 1, Max: 1000 } as const;
 
 /**
  * The properties of one entry of `permisos`: whose it is (`rol` or `miembro`) and what it gives or takes away.

@@ -70,7 +70,12 @@ export class MissingIntentsCheck {
                 `Los comandos con prefijo no funcionarán: sin 'ContenidoDelMensaje' el texto de los mensajes llega vacío y el bot no ve el prefijo (salvo si mencionan al bot o llegan por privado).${MissingIntentsCheck.PrivilegedHint}`)
             : [];
 
-        return [ ...eventWarnings, ...prefixWarnings ];
+        const reader = files.find(facts => facts.readsMessages);
+        const readWarnings = reader && !startBot.intents.has('ContenidoDelMensaje')
+            ? [ this.warning(reader.file, reader.readsMessages!, `'leer mensajes' traerá los mensajes sin texto (salvo los del bot y los que lo mencionan): ${botName} no pide 'ContenidoDelMensaje'.${MissingIntentsCheck.PrivilegedHint}`) ]
+            : [];
+
+        return [ ...eventWarnings, ...prefixWarnings, ...readWarnings ];
     }
 
     /**

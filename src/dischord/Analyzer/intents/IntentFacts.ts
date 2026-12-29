@@ -1,7 +1,8 @@
+import { walkAST } from "../../../chord/walkAST";
 import { literalStringValue } from "../../../chord/BDOSchema";
 import { Location, TokenType } from "../../../chord/model/types";
 import { File } from "../../../utils/File";
-import { CommandNode, DisChordASTNode, DisChordTokenType, EventNode, IgnoreCommandType, StartBotNode } from "../../types";
+import { CommandNode, DiscordAction, DisChordASTNode, DisChordNode, DisChordNodeType, DisChordTokenType, EventNode, IgnoreCommandType, StartBotNode } from "../../types";
 import { EventName, IgnoreCommandTypes, IntentName } from "../../tables/mappings";
 import { startBotPrefixes } from "../../tables/schemas";
 
@@ -39,7 +40,9 @@ export class IntentFacts {
         public readonly file: File,
         public readonly events: readonly EventUse[],
         public readonly hasPrefixCommands: boolean,
-        public readonly startBot?: StartBotFacts
+        public readonly startBot?: StartBotFacts,
+        /** Where the file reads the messages of a channel, if it does. */
+        public readonly readsMessages?: Location
     ) {}
 
     /**
@@ -61,7 +64,13 @@ export class IntentFacts {
 
         const startBot = nodes.find((node): node is StartBotNode => node.type === DisChordTokenType.ENCENDER_BOT);
 
-        return new IntentFacts(file, events, hasPrefixCommands, startBot && IntentFacts.startBotFacts(startBot));
+        let readsMessages: Location | undefined;
+
+        nodes.forEach(node => walkAST<DisChordNodeType, DisChordNode>(node, current => {
+            if (current.type === DisChordTokenType.ACCION && current.action === DiscordAction.LeerMensajes) readsMessages ??= current.location;
+        }));
+
+        return new IntentFacts(file, events, hasPrefixCommands, startBot && IntentFacts.startBotFacts(startBot), readsMessages);
     }
 
     /**

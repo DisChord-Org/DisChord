@@ -1,0 +1,10 @@
+nuevo componente boton Cerrar {
+    var mensajes es leer mensajes {
+        canal canal
+        limite 200
+    }
+
+    para (m en mensajes) {
+        consola.imprimir(m.contenido)
+    }
+}

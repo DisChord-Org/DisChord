@@ -14,6 +14,7 @@ const FLAGS: Record<string, bigint> = {
     ManageGuild: BigInt(0x20),
     ViewChannel: BigInt(0x400),
     SendMessages: BigInt(0x800),
+    ReadMessageHistory: BigInt(0x10000),
     ManageRoles: BigInt(0x10000000)
 };
 

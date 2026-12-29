@@ -121,17 +121,21 @@ ${InvokerRuntime.renderVisibility()}
             throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". El canal no pertenece al servidor del contexto.");
         }
 
+        let sees;
+
         if (ctx.contexto) {
             if (!sameId(guildId, ctx.contexto.guildId)) {
                 throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". El canal no pertenece al servidor del contexto.");
             }
 
-            if (!(await (await viewerOf(ctx))(channel))) {
+            sees = await viewerOf(ctx);
+
+            if (!(await sees(channel))) {
                 throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Quien ejecuta el comando no puede ver ese canal.");
             }
         }
 
-        return { channel, guildId: guildId ?? expectedGuildId };
+        return { channel, guildId: guildId ?? expectedGuildId, sees };
     };
 
     export const ${DiscordActions.rows[DiscordAction.CrearCanal].helper} = async (ctx, guild, body, permisos) => {

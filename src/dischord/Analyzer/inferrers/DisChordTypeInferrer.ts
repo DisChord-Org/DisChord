@@ -2,6 +2,7 @@ import { TypeInferrer } from "../../../chord/Analyzer/inferrers/TypeInferrer";
 import { SubInferrerClass } from "../../../chord/Analyzer/inferrers/SubInferrer";
 import { DisChordNode, DisChordNodeType } from "../../types";
 import { MessageInferrer } from "./MessageInferrer";
+import { ActionInferrer } from "./ActionInferrer";
 
 /**
  * The type inferrer of DisChord: the one of chord, plus the node shapes of the Discord layer that give
@@ -15,7 +16,8 @@ export class DisChordTypeInferrer extends TypeInferrer<DisChordNodeType, DisChor
      * @static
      */
     private static readonly DisChordSubInferrers: SubInferrerClass<DisChordNodeType, DisChordNode>[] = [
-        MessageInferrer
+        MessageInferrer,
+        ActionInferrer
     ];
 
     /**

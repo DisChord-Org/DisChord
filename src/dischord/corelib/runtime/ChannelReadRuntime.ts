@@ -1,4 +1,4 @@
-import { ChannelPayload, ChannelProperty, DiscordAction } from "../../types";
+import { ChannelPayload, ChannelProperty, DiscordAction, ReadMessagesLimits } from "../../types";
 import { DiscordActions } from "../../tables/actions";
 
 /**
@@ -47,7 +47,8 @@ export class ChannelReadRuntime {
         if (!ctx.contexto) return channels;
 
         const sees = await viewerOf(ctx);
-        const visible = await Promise.all(channels.map(sees));
+        // called with the channel alone: a second argument would be taken for the permissions to ask for
+        const visible = await Promise.all(channels.map(channel => sees(channel)));
 
         return channels.filter((_, index) => visible[index]);
     };
@@ -117,6 +118,45 @@ export class ChannelReadRuntime {
         }
 
         return found;
+    };
+
+    // the bits of ViewChannel and ReadMessageHistory, fixed by Discord
+    const READ_HISTORY = 0x400n | 0x10000n;
+
+    export const ${DiscordActions.rows[DiscordAction.LeerMensajes].helper} = async (ctx, channel, limit, contextGuild) => {
+        const action = '${DiscordActions.verbOf(DiscordAction.LeerMensajes)}';
+        const cliente = requireClient(ctx, action);
+
+        const channelId = await requireId(channel, '${ChannelProperty.Canal}', action);
+        const wanted = await limit ?? ${ReadMessagesLimits.Default};
+
+        if (!Number.isInteger(wanted) || wanted < ${ReadMessagesLimits.Min} || wanted > ${ReadMessagesLimits.Max}) {
+            throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". 'limite' debe ser un número entero de ${ReadMessagesLimits.Min} a ${ReadMessagesLimits.Max}.");
+        }
+
+        const { channel: target, sees } = await fetchOwnChannel(ctx, cliente, channelId, await idOf(contextGuild), action);
+
+        if (!target.guildId) {
+            throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Solo se leen canales de un servidor.");
+        }
+
+        if (ctx.contexto && !(await sees(target, READ_HISTORY))) {
+            throw new Error("DisChord Error: No se pudo " + WHAT[action] + ". Quien ejecuta el comando no puede leer el historial de ese canal.");
+        }
+
+        // Discord gives them in pages of 100, the newest first
+        const messages = [];
+
+        while (messages.length < wanted) {
+            const page = Math.min(100, wanted - messages.length);
+            const before = messages.length ? { before: messages[messages.length - 1].id } : {};
+            const found = await cliente.messages.list(channelId, { limit: page, ...before });
+
+            messages.push(...found);
+            if (found.length < page) break;
+        }
+
+        return messages.reverse();
     };
 
     export const ${DiscordActions.rows[DiscordAction.ListarCanales].helper} = async (ctx, guild, filters) => {
