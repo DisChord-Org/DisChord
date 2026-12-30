@@ -1,4 +1,5 @@
 import './lib/messageExtensions.js';
+import './lib/memberExtensions.js';
 import './lib/userExtensions.js';
 import './lib/consoleRuntime.js';
 

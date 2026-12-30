@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { Test } from "../../../Test";
 import { consoleRuntimeModule, runtimeHelpersModule } from "../../../../src/chord/corelib";
 import {
-    channelsModule, channelExtensionsModule, createMessageModule, messageExtensionsModule, moderationModule, userExtensionsModule
+    channelsModule, channelExtensionsModule, createMessageModule, memberExtensionsModule, messageExtensionsModule, moderationModule, userExtensionsModule
 } from "../../../../src/dischord/corelib";
 import { ActionFamily } from "../../../../src/dischord/types";
 import { QuotaRuntime } from "../../../../src/dischord/corelib/runtime/QuotaRuntime";
@@ -41,6 +41,7 @@ export class RuntimeSyntaxTest extends Test {
             channels: channelsModule.content,
             channelExtensions: channelExtensionsModule.content,
             createMessage: createMessageModule.content,
+            memberExtensions: memberExtensionsModule.content,
             messageExtensions: messageExtensionsModule.content,
             moderation: moderationModule.content,
             userExtensions: userExtensionsModule.content,

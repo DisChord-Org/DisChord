@@ -1,0 +1,6 @@
+nuevo evento entradaMiembro {
+    var roles tipo texto[] es miembro.roles
+    var tiene tipo booleano es miembro.tieneRol("123456789012345678")
+    var inicio tipo Fecha|indefinido es miembro.premiumDesde
+    var impulsor tipo booleano es miembro.esImpulsor
+}

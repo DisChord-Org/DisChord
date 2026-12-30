@@ -12,6 +12,7 @@ Helpers de `runtime/runtimeHelpers.ts`:
 - `chordLlamar(receptor, nombre, nativo, ...args)`: el método propio `nombre` si es función; si no, el nativo; si ninguno lo es, `TypeError`. Cubre cualquier nombre traducido sin helper propio.
 - `chordTiene`, `chordLimpiar`, `chordAgregar`: el método propio primero; después `Map`/`Set`; después `includes`, `trim` o `push`.
 - `chordLongitud` y `chordTamano`: leen `longitud` o `tamano` propios; si no, `length` o `size`.
+- `chordRoles`: devuelve los roles propios de un miembro (`_roles`, sin `@everyone`) cuando el valor tiene el gestor `roles` de Seyfert; si no, deja el campo `roles` propio.
 - `chordIterable`: lo que recorre un `para` sin `rango`.
 
 ```js

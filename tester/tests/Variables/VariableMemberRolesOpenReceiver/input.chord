@@ -1,0 +1,6 @@
+funcion rolesDe(persona) {
+    devolver persona.roles
+}
+
+var datos es { roles [ "r1", "r2" ] }
+consola.imprimir(rolesDe(datos))

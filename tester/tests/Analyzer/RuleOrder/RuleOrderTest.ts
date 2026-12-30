@@ -114,6 +114,7 @@ export class RuleOrderTest extends Test {
         'RequiresActionHelpersRule',
         'RequiresChannelExtensionsRule',
         'RequiresUserExtensionsRule',
+        'RequiresMemberExtensionsRule',
         'RequiresMessageExtensionsRule',
         'ValidateGeneratedNamesRule'
     ];

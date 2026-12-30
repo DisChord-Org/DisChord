@@ -5,9 +5,9 @@ import { CoreLibMember } from "../../../chord/corelib/corelib.types";
 import { CoreLibMembers } from "../../../chord/corelib/CoreLibMembers";
 
 /**
- * The data of a Seyfert `User` under Spanish names. `GuildMember` has none of its own: the runtime module
- * patches it with these same getters, delegating to its `user`, so `Usuario` and `Miembro` share them.
- * Every member is `runtime` (see the note on `Usuario`).
+ * The data of a Seyfert `User` under Spanish names. A `GuildMember` shares these through its `user`:
+ * the runtime module patches it with these same getters, delegating to `this.user`; its own roles and
+ * boost data live in `memberData`. Every member is `runtime` (see the note on `Usuario`).
  * @type {Record<string, CoreLibMember>}
  */
 export const userData: Record<string, CoreLibMember> = {
