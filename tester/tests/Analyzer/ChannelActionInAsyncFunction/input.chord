@@ -1,7 +1,9 @@
-@asincrono
-funcion limpiar() {
-    borrar canal {
-        canal "1"
-        razon "limpieza"
+clase Ayudante {
+    @asincrono
+    funcion limpiar() {
+        borrar canal {
+            canal "1"
+            razon "limpieza"
+        }
     }
 }

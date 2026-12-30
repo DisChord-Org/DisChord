@@ -1,9 +1,10 @@
+import { providingContext } from "../VisitorContext";
 import { DisChordNode, DisChordNodeType, DisChordTokenType, EventNode } from "../../../types";
 import { GeneratedNames } from "../../names/GeneratedNames";
 import { SubGenerator } from '../../../../chord/Generator/SubGenerator';
 import { TokenTypeUnion } from '../../../../chord/model/types';
 import { VisitorHelpers } from "../VisitorHelpers";
-import { eventParamNames, eventParamSignature, eventsMap } from '../../../tables/mappings';
+import { eventParamNames, eventParamSignature, eventGuildSource, eventsMap } from '../../../tables/mappings';
 
 /**
  * Generator class responsible for generating code related to listeners in DisChord.
@@ -33,6 +34,8 @@ export default class EventVisitor extends SubGenerator<DisChordNodeType, DisChor
         const data = event.once ? `{ name: '${event.name}', once: true }` : `{ name: '${event.name}' }`;
 
         const ctxParams = eventParamNames(event).filter(param => param === 'cliente' || param === 'mensaje');
+        const server = eventGuildSource(node.name);
+        const handled = providingContext(node.providesContext, body, `evento: '${node.name}'${server ? `, servidor: ${server}` : ''}`);
         const ctxDeclaration = `const ctx = { ${ctxParams.join(', ')} };`;
 
         const eventBody: string = `
@@ -45,7 +48,7 @@ export default class EventVisitor extends SubGenerator<DisChordNodeType, DisChor
                 ${derived}
                 ${normalized}
                 ${ctxDeclaration}
-                ${body}
+                ${handled}
                 }
             });
         `;

@@ -128,6 +128,136 @@ si (saldo < precio) {
 A text or a number becomes an `Error` with it as its message; an error (the one of a `capturar`, a `nuevo Error`) is thrown
 as it is. `lanzar` is a reserved word, like `devolver`: a method or a key can be called that, a function or a variable cannot.
 
+## Buttons, modals and containers
+
+A declared button may leave out its `id`: it comes from its name (`AbrirTicket` is `abrir-ticket`). Writing it is still
+possible, also with braces. In `alPulsarId` a button can be named (`AbrirTicket funcion`).
+
+A `componente` is what answers a button, a menu or a modal for as long as the bot exists, one per file of `src/componentes/`:
+
+```
+nuevo componente boton CerrarTicket {
+    filtro canal.nombre.empiezaCon("ticket-")      // optional
+
+    borrar canal {
+        canal canal
+        razon "cerrado por {usuario.id}"
+    }
+}
+```
+
+Its `id` also comes from the name and may be written (a fixed text). It finds `usuario`, `miembro`, `canal`,
+`servidorId`, `interaccion`, `cliente` and, in a modal, `campos`. Anyone who can press it runs it, but **its actions ask
+of whoever pressed the same permissions a command asks of whoever runs it** (`Gestionar canales` to create one, seeing the
+channel to read it...). A refused action is logged and the press is only acknowledged. When the point is that anyone may,
+as in a button that opens a ticket, write `comoBot verdadero`: the bot then acts alone, as in an event, so check who it
+is yourself.
+
+```
+nuevo componente boton AbrirTicket {
+    comoBot verdadero
+
+    abrirTicket(usuario.nombre)
+}
+```
+
+A press that `filtro` turns down, or that the code does not answer, is acknowledged and nothing else happens: use a `si`
+to explain. Two `componente` of the same kind with the same `id` are an error.
+
+`componente` is not a reserved word.
+
+A modal is a form of 1 to 5 text fields, shown with `mostrar modal` from a slash command, a button or menu component,
+`evento interaccion` or the `alPulsarId` function of a collector, which takes the interaction as its first parameter:
+
+```
+nuevo modal Motivo {
+    titulo "Abrir ticket"
+    campos {
+        razon {
+            etiqueta "¿Qué pasa?"
+            estilo "parrafo"      // or "corto", the default
+            // requerido falso, ejemplo "...", valor "...", minimo 1, maximo 500
+        }
+    }
+}
+
+nuevo componente boton AbrirTicket {
+    mostrar modal Motivo
+}
+```
+
+`nuevo componente modal Motivo { ... }` receives it, with what was written in `campos.razon`.
+
+A `contenedor` is a container of Discord's components v2. A message with one has no `contenido`, `embed` nor `boton`:
+
+```
+nuevo contenedor Panel {
+    color "Verde"
+    bloques [
+        { texto "# Soporte" }
+        {
+            texto ["Abre un ticket", "Respondemos pronto"]      // with miniatura "url" or boton X beside it
+            boton AbrirTicket
+        }
+        {
+            separador verdadero      // with or without a line
+            separacion "grande"      // or "pequeno"
+        }
+        { galeria ["https://..."] }
+        { botones [AbrirTicket] }
+    ]
+}
+
+enviar mensaje {
+    canal canal
+    contenedor Panel
+}
+```
+
+A selection menu is declared like a button and answered by a `componente menu`, which finds what was picked in `valores`:
+
+```
+nuevo menu Categoria {
+    ejemplo "Elige una categoría"
+    opciones [
+        { etiqueta "Soporte" valor "soporte" descripcion "Algo no va" }
+        { etiqueta "Ventas" }          // without valor, the label is the value
+    ]
+    // minimo 1, maximo 2                (with only minimo, maximo is the number of options)
+}
+
+enviar mensaje {
+    canal canal
+    menu Categoria                     // or a list; each menu takes a row. Also { menu Categoria } in bloques
+}
+
+nuevo componente menu Categoria {
+    enviar mensaje {
+        contenido "Has elegido {valores}"
+        privado verdadero
+    }
+}
+```
+
+`privado verdadero` answers so that only whoever ran the command or used the component sees it. It takes no `canal` nor
+`usuario`, does not work in an event, and fails with a prefix command rather than send it in public.
+
+`leer mensajes { canal canal limite 100 }` (one property per line) gives the last messages of a channel of the server,
+oldest first: 100 by default, up to 1000. A command needs whoever runs it to see the channel and its history. Without the
+`ContenidoDelMensaje` intent they come without text.
+
+## Actions in functions
+
+An `@asincrono` function outside every command, event and component may perform actions and `enviar mensaje`, also from
+another file (`exportar @asincrono funcion abrirTicket (nombre) { ... }`). It acts with the context of whoever called it:
+the same permission, server and quota checks, and the same refusal in the event the action would set off. It has no
+injected names (pass `canal` or `usuario` as arguments). Called with no handler behind it, as from a `recolector` or at
+start, it fails. Calling it inside a loop is rejected for functions of the same file, and so is one that changes the
+server and calls itself; between files only the quota limits it.
+
+Compiling the whole project, a button or a modal that nothing answers is an error: a `componente`, an `alPulsarId` key or,
+for any of them, an `evento interaccion`. Dynamic ids are not checked.
+
 ## Names on values without a type
 
 On a value without a type (a parameter, what comes from `js(...)`...), the compiler cannot know which JavaScript name a

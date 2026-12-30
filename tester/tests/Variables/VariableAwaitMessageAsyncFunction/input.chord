@@ -1,6 +1,8 @@
-@asincrono
-funcion f() {
-    enviar mensaje {
-        contenido "hola"
+clase Ayudante {
+    @asincrono
+    funcion limpiar() {
+        enviar mensaje {
+            contenido "hola"
+        }
     }
 }

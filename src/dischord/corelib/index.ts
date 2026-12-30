@@ -2,6 +2,7 @@ export * from "./corelib.data";
 export * from "./corelib.types";
 export * from "./DisChordCoreLibUtils";
 export * from "./runtime/createMessage";
+export * from "./runtime/looseContext";
 export * from "./extensions/userExtensions";
 export * from "./runtime/channels";
 export * from "./extensions/channelExtensions";

@@ -54,3 +54,10 @@ La barrera es sobre el rol, no sobre quien lo recibe o lo pierde (`RoleRuntime`)
 En compilación, `ValidateActionsRule` exige que la acción esté dentro de un comando o un evento y rechaza dentro de un bucle las que escriben; `ActionChecks` añade las de cada acción (`editar canal` necesita algo que cambiar, `obtener canal` pide `id` o `nombre` pero no los dos, `borrarMensajes` entre 0 y 604800 segundos); `ValidateMessageDeletionRule` rechaza `mensaje.borrar()` dentro de un bucle.
 
 Límites conocidos ([referencia](../referencia.md), sección Safety): las barreras no cubren `js("...")` ni el uso directo de `cliente`, `contexto` y los objetos de Seyfert, y una acción dentro de una función que un bucle llama no se ve como dentro de un bucle.
+
+## Componentes, funciones sueltas y `leer mensajes`
+
+- En un `componente` se piden a quien pulsa los mismos permisos que en un comando a quien lo ejecuta: el `ctx` lleva `contexto`, que es lo que miran las barreras. Con `comoBot verdadero` (literal) no lo lleva y el bot actúa solo, como en un evento. Una acción rechazada solo queda en el log.
+- El `filtro` que da falso reconoce la pulsación y no ejecuta nada. Dos `componente` del mismo tipo e id son un error al compilar el proyecto.
+- Una función `@asincrono` de fuera de comandos y eventos toma, al ejecutarse, el contexto de quien la llama (`lib/context.js`): mismas comprobaciones de quien ejecuta, de servidor y de cuota. Se niega dentro del evento que la acción dispararía y sin contexto (recolectores, arranque). El veto de bucles solo sigue las llamadas dentro de un fichero, y una función que cambia el servidor no puede llamarse a sí misma.
+- `leer mensajes` solo lee canales del servidor del contexto. En un comando, quien lo ejecuta tiene que ver el canal y tener *Leer el historial*. El resultado es una lista de `Mensaje`, así que `borrar` sigue vetado en bucles.

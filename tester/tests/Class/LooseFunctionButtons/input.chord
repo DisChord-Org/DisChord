@@ -1,0 +1,12 @@
+exportar @asincrono
+funcion avisar (destino) {
+    enviar mensaje {
+        canal destino
+        contenido "a"
+        boton {
+            id "cerrar"
+            etiqueta "Cerrar"
+            estilo "rojo"
+        }
+    }
+}

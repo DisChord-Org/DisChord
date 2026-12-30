@@ -28,7 +28,8 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
     visit (node: ActionNode): string {
         const spec = DiscordActions.of(node.action);
         const properties = VisitorHelpers.resolverFor(this.parent).resolve(node.object, spec.schema);
-        const args = [ 'ctx', ...this.render(spec.args, node, properties) ];
+        const ctx = node.loose ? `contextFor(${JSON.stringify(spec.setsOff ?? [])})` : 'ctx';
+        const args = [ ctx, ...this.render(spec.args, node, properties) ];
 
         return `await ${spec.helper}(${args.join(', ')})`;
     }
@@ -40,7 +41,7 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
     private render (args: readonly ActionArgumentSpec[], node: ActionNode, properties: Record<string, string>): string[] {
         return args.flatMap(arg => {
             if (arg === ActionArgument.Server) return [ this.server(node, properties) ];
-            if (arg === ActionArgument.ContextServer) return [ `${this.contextServer()}` ];
+            if (arg === ActionArgument.ContextServer) return [ `${this.contextServer(node)}` ];
             if (arg === ActionArgument.Body) return [ this.body(node, properties) ];
             if (arg === ActionArgument.Overwrites) return [ this.overwrites(node) ];
             if ('property' in arg) return [ `${properties[arg.property]}` ];
@@ -83,14 +84,16 @@ export default class ActionVisitor extends SubGenerator<DisChordNodeType, DisCho
      * @private
      */
     private server (node: ActionNode, properties: Record<string, string>): string {
-        return `${node.object.blocks[ActionProperty.Servidor] ? properties[ActionProperty.Servidor] : this.contextServer()!}`;
+        return `${node.object.blocks[ActionProperty.Servidor] ? properties[ActionProperty.Servidor] : this.contextServer(node)!}`;
     }
 
     /**
      * The expression the enclosing command or event reads its server from, as the analyzer left it.
      * @private
      */
-    private contextServer (): string | undefined {
+    private contextServer (node: ActionNode): string | undefined {
+        if (node.loose) return 'contextFor().servidor';
+
         return this.parent.context.symbolTable.getMetadata(DisChordMetadata.ContextServer);
     }
 

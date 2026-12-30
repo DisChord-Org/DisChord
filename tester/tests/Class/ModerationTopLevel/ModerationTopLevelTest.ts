@@ -18,5 +18,5 @@ export class ModerationTopLevelTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "solo puede usarse dentro de un comando o un evento";
+    public readonly expectedError: string = "solo puede usarse dentro de un comando, un evento o un componente";
 }

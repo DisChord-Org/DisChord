@@ -2,7 +2,7 @@ import { Test } from "../../../Test";
 
 /**
  * @class ChannelActionInAsyncFunctionTest
- * @description Validates that even an `@asincrono` function, which may await, is rejected: the context a channel action needs is only the command's or the event's.
+ * @description Validates that a method of a class is rejected even when it may await: only a function takes the context of whoever calls it.
  */
 export class ChannelActionInAsyncFunctionTest extends Test {
     /**
@@ -18,5 +18,5 @@ export class ChannelActionInAsyncFunctionTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "solo puede usarse dentro de un comando o un evento";
+    public readonly expectedError: string = "solo puede usarse dentro de un comando, un evento o un componente";
 }

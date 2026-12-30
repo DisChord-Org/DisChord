@@ -1,0 +1,13 @@
+exportar @asincrono
+funcion llenar(n) {
+    crear canal {
+        nombre "a"
+    }
+
+    otra(n)
+}
+
+@asincrono
+funcion otra(n) {
+    llenar(n)
+}

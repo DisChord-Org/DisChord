@@ -2,7 +2,7 @@ import { Test } from "../../../Test";
 
 /**
  * @class VariableAwaitMessageAsyncFunctionTest
- * @description Validates that `enviar mensaje` inside an `@asincrono` function is rejected even though the function may await: it has no `ctx`.
+ * @description Validates that `enviar mensaje` inside a method of a class is rejected: only a function takes the context of whoever calls it.
  */
 export class VariableAwaitMessageAsyncFunctionTest extends Test {
     /**
@@ -18,5 +18,5 @@ export class VariableAwaitMessageAsyncFunctionTest extends Test {
     /**
      * @type {string}
      */
-    public readonly expectedError: string = "solo puede usarse dentro de un comando o un evento";
+    public readonly expectedError: string = "solo puede usarse dentro de un comando, un evento o un componente";
 }

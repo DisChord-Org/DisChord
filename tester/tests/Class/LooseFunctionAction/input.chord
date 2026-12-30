@@ -1,0 +1,12 @@
+@asincrono
+funcion abrir (nombre) {
+    crear canal {
+        nombre nombre
+    }
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    abrir("a")
+}

@@ -1,3 +1,4 @@
+import { providingContext } from "../VisitorContext";
 import { CommandNode, DisChordNode, DisChordNodeType, DisChordTokenType } from "../../../types";
 import { GeneratedNames } from "../../names/GeneratedNames";
 import { SubGenerator } from '../../../../chord/Generator/SubGenerator';
@@ -5,7 +6,7 @@ import { VisitorHelpers } from "../VisitorHelpers";
 import { TokenTypeUnion } from '../../../../chord/model/types';
 import CommandOptionVisitor from '../components/CommandOptionVisitor';
 import { CommandSchema } from '../../../tables/schemas';
-import { CommandContextParameter, CommandScope } from '../../../tables/mappings';
+import { CommandContextParameter, CommandGuildSource, CommandScope } from '../../../tables/mappings';
 import { slugifyCommandName } from '../../names/commandNames';
 import { CommandScopeNames } from '../../../CommandScopeNames';
 
@@ -48,6 +49,8 @@ export default class CommandVisitor extends SubGenerator<DisChordNodeType, DisCh
 
         const body = VisitorHelpers.renderStatements(this.parent, node.body.body);
 
+        const handled = providingContext(node.providesContext, body, `servidor: ${CommandGuildSource}`);
+
         const commandBody: string = `
             ${GeneratedNames.importStatement('command')}
 
@@ -63,7 +66,7 @@ export default class CommandVisitor extends SubGenerator<DisChordNodeType, DisCh
 
                     ${optionsConstExtraction}
 
-                    ${body}
+                    ${handled}
                 }
             }
         `;

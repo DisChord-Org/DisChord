@@ -1,3 +1,4 @@
+import { BindLooseContextRule } from "./rules/BindLooseContextRule";
 import { ValidateMenuRule } from "./rules/ValidateMenuRule";
 import { ValidateContainerRule } from "./rules/ValidateContainerRule";
 import { ValidateShowModalRule } from "./rules/ValidateShowModalRule";
@@ -50,6 +51,7 @@ export class DisChordAnalyzer extends Analyzer<DisChordNodeType, DisChordNode> {
 
         SingleWholeFileDeclarationRule,
         ValidateHandlerFolderRule,
+        BindLooseContextRule,
         ValidateStartBotRule,
         ValidateCommandRule,
         ValidateComponentRule,

@@ -12,17 +12,17 @@ import { ExitCode } from '../ExitCode';
 import { FileCompiler, FileCompilation } from './FileCompiler';
 import { EmitPhase } from './EmitPhase';
 import { RunCommand } from './RunCommand';
-import { IntentWarning, MissingIntentsCheck } from '../../dischord/Analyzer/intents/MissingIntentsCheck';
-import { IntentFacts } from '../../dischord/Analyzer/intents/IntentFacts';
+import { IntentWarning } from '../../dischord/Analyzer/intents/MissingIntentsCheck';
+import { DisChordProjectChecks, ProjectFacts } from '../../dischord/Analyzer/project/DisChordProjectChecks';
 
 /**
  * What compiling a whole project gathers: the content to write by absolute path, the directories
- * to create, and what each file tells about the Gateway Intents of the bot.
+ * to create, and what each file tells the checks across the files.
  */
 type Compilation = {
     outputs: Map<string, string>;
     extraDirectories: Set<string>;
-    intentFacts: IntentFacts[];
+    projectFacts: ProjectFacts[];
 };
 
 /** What compiling one file gives: where its output belongs and what the compilation produced. */
@@ -101,12 +101,12 @@ export class CompileCommand {
 
         this.log(options, `Compilando proyecto: ${config.projectRoot}`);
 
-        const { outputs, extraDirectories, intentFacts } = this.compileAll(files, config, options);
+        const { outputs, extraDirectories, projectFacts } = this.compileAll(files, config, options);
 
         // a file checked alone (`--stdin` always is one) is not the whole bot: its events would be judged against no `encender bot`
         const wholeBot = !(options.check && config.input instanceof File);
 
-        if (wholeBot) this.warn(new MissingIntentsCheck(config.projectRoot).warnings(intentFacts), config, options);
+        if (wholeBot) this.warn(DisChordProjectChecks.run(config.projectRoot, projectFacts), config, options);
 
         if (options.check) return undefined;
 
@@ -133,18 +133,18 @@ export class CompileCommand {
      * @param {GlobalCLIOptions} options - Parsed Commander options.
      * @returns {Compilation} The content to write
      * keyed by absolute path (the compiled files first, then the extra files: an extra file wins a clash),
-     * the directories the compilation asked for and the intent facts of each file, in order.
+     * the directories the compilation asked for and the project facts of each file, in order.
      */
     private compileAll(files: File[], config: CompilerConfig, options: GlobalCLIOptions): Compilation {
         const outputs = new Map<string, string>();
         const extraFiles = new Map<string, string>();
         const extraDirectories = new Set<string>();
-        const intentFacts: IntentFacts[] = [];
+        const projectFacts: ProjectFacts[] = [];
 
         for (const file of files) {
             const { target, compiled } = this.compileFile(file, config, options);
 
-            intentFacts.push(compiled.intentFacts);
+            projectFacts.push(compiled.projectFacts);
 
             outputs.set(target, compiled.output);
             compiled.extraFiles.forEach((content, absolutePath) => extraFiles.set(absolutePath, content));
@@ -153,7 +153,7 @@ export class CompileCommand {
 
         extraFiles.forEach((content, absolutePath) => outputs.set(absolutePath, content));
 
-        return { outputs, extraDirectories, intentFacts };
+        return { outputs, extraDirectories, projectFacts };
     }
 
     /**

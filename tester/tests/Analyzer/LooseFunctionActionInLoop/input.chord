@@ -1,0 +1,19 @@
+@asincrono
+funcion abrir () {
+    crear canal {
+        nombre "a"
+    }
+}
+
+@asincrono
+funcion otra () {
+    abrir()
+}
+
+nuevo comando x {
+    descripcion "d"
+
+    para (i en [1, 2]) {
+        otra()
+    }
+}
