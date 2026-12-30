@@ -198,6 +198,19 @@ export const runtimeHelpersModule: SharedModule = {
     export function chordLimitar(value, min, max) {
         return Math.min(Math.max(value, Math.min(min, max)), Math.max(min, max));
     }
+
+    export function chordFormatearNumero(value) {
+        return Math.round(value * 100) / 100;
+    }
+
+    export function chordFormatearConPuntos(value) {
+        if (value === null || value === undefined || value === '') return '';
+
+        const number = Number(value);
+        if (Number.isNaN(number)) return '';
+
+        return chordFormatearNumero(number).toLocaleString('es-ES');
+    }
 `
 };
 

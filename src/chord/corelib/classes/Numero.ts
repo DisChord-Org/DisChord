@@ -14,6 +14,8 @@ export const numeroClass = {
             CoreLibMembers.number('base', { optional: true })
         ], 'Convierte un texto en un número entero.'),
         aDecimal: CoreLibMembers.staticMethod('parseFloat', PrimitiveDataType.Numero, [ CoreLibMembers.text('texto') ], 'Convierte un texto en un número decimal.'),
+        formatear: CoreLibMembers.staticMethod('chordFormatearNumero', PrimitiveDataType.Numero, [ CoreLibMembers.number('valor') ], 'Redondea el número a dos decimales.'),
+        formatearConPuntos: CoreLibMembers.staticMethod('chordFormatearConPuntos', PrimitiveDataType.Texto, [ CoreLibMembers.any('valor') ], 'Redondea a dos decimales y devuelve el texto con puntos de miles y coma decimal (es-ES); si está vacío o no es un número, devuelve un texto vacío.'),
         aFijo: CoreLibMembers.method('toFixed', PrimitiveDataType.Texto, [ CoreLibMembers.number('decimales', { optional: true }) ], 'Texto con la cantidad de decimales dada.'),
         aPrecision: CoreLibMembers.method('toPrecision', PrimitiveDataType.Texto, [ CoreLibMembers.number('precision', { optional: true }) ], 'Texto con la cantidad de cifras significativas dada.'),
         aExponencial: CoreLibMembers.method('toExponential', PrimitiveDataType.Texto, [ CoreLibMembers.number('decimales', { optional: true }) ], 'Texto en notación exponencial con la cantidad de decimales dada.'),

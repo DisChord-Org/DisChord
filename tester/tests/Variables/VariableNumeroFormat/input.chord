@@ -1,0 +1,11 @@
+var a tipo numero es Numero.formatear(1234.567)
+var b tipo texto es Numero.formatearConPuntos(1234.567)
+var c tipo texto es Numero.formatearConPuntos("1234.5")
+var d tipo texto es Numero.formatearConPuntos("")
+var e tipo texto es Numero.formatearConPuntos("no")
+
+consola.imprimir(a)
+consola.imprimir(b)
+consola.imprimir(c)
+consola.imprimir(d)
+consola.imprimir(e)

@@ -1,0 +1,12 @@
+import { chordFormatearConPuntos, chordFormatearNumero } from './lib/runtimeHelpers.js';
+import './lib/consoleRuntime.js';
+let a = chordFormatearNumero(1234.567);
+let b = chordFormatearConPuntos(1234.567);
+let c = chordFormatearConPuntos('1234.5');
+let d = chordFormatearConPuntos('');
+let e = chordFormatearConPuntos('no');
+console.log(a);
+console.log(b);
+console.log(c);
+console.log(d);
+console.log(e);
