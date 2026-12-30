@@ -246,6 +246,19 @@ nuevo componente menu Categoria {
 oldest first: 100 by default, up to 1000. A command needs whoever runs it to see the channel and its history. Without the
 `ContenidoDelMensaje` intent they come without text.
 
+## Members and messages
+
+Besides what a `Usuario` has, a `Miembro` (the member of a server event, `mensaje.miembro`...) has:
+
+- `miembro.roles`: the ids of its roles, without `@everyone`; `miembro.tieneRol(rolId)` asks for one of them.
+- `miembro.esImpulsor` and `miembro.premiumDesde`: whether it boosts the server, and since when (a `Fecha`, or
+  `indefinido`).
+
+A `Mensaje` has its `fecha` (a `Fecha`), its `embeds` and `autorInteraccion`: who used the command or component the
+message answers to, or `indefinido`. Each embed is read with `titulo`, `descripcion`, `url`, `imagen` and `miniatura`
+(these two are the link), any of which may be `indefinido`. Without the `ContenidoDelMensaje` intent, the embeds of other
+people's messages come empty.
+
 ## Actions in functions
 
 An `@asincrono` function outside every command, event and component may perform actions and `enviar mensaje`, also from
