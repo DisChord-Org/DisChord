@@ -8,6 +8,7 @@ export * from "./extensions/memberExtensions";
 export * from "./runtime/channels";
 export * from "./extensions/channelExtensions";
 export * from "./extensions/messageExtensions";
+export * from "./extensions/embedExtensions";
 export * from "./extensions/patchedExtensions";
 export * from "./runtime/moderation";
 export * from "./runtime/invitations";

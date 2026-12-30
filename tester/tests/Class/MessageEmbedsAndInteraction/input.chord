@@ -1,0 +1,15 @@
+nuevo evento mensajeCreado {
+    var fecha tipo Fecha es mensaje.fecha
+    var autor tipo Usuario|indefinido es mensaje.autorInteraccion
+    var embeds tipo EmbedLeido[] es mensaje.embeds
+    para (embed en mensaje.embeds) {
+        var titulo tipo texto|indefinido es embed.titulo
+        var descripcion tipo texto|indefinido es embed.descripcion
+        var enlace tipo texto|indefinido es embed.url
+        var imagen tipo texto|indefinido es embed.imagen
+        var miniatura tipo texto|indefinido es embed.miniatura
+    }
+    si (autor) {
+        consola.imprimir(autor.nombre)
+    }
+}

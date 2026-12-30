@@ -30,7 +30,8 @@ export const asyncRuntimeHelperNames: ReadonlySet<string> = new Set([
  * The shared runtime helpers module: raw JavaScript for the helpers that have no one-to-one JavaScript
  * equivalent (`esperar`, `Aleatorio.*`, `Mates.limitar`) and the three that dispatch on the receiver at
  * run time (`chordTiene`, `chordLimpiar`, `chordAgregar`, see `CoreLibDispatch.resolveUnionDispatch`; and
- * `chordLongitud`/`chordTamano` for reading `longitud`/`tamano`, `chordRoles` for `roles` on a member, see
+ * `chordLongitud`/`chordTamano` for reading `longitud`/`tamano`, `chordRoles` for `roles` on a member,
+ * `chordEmbeds` for `embeds` on a message and `chordUrl` for `url` on an embed, see
  * `CoreLibDispatch.resolveUnknownPropertyDispatch`; and
  * `chordIterable`, which picks what a `para` walks, see `LoopVisitor`), and `chordLlamar`, for every other
  * translated method name on an open receiver (see `OpenReceiver`). All of them give the receiver's own
@@ -188,6 +189,14 @@ export const runtimeHelpersModule: SharedModule = {
         if (Array.isArray(receiver._roles) && receiver.roles && Array.isArray(receiver.roles.keys)) return receiver._roles;
 
         return receiver.roles;
+    }
+
+    export function chordEmbeds(receiver) {
+        return receiver.embeds;
+    }
+
+    export function chordUrl(receiver) {
+        return receiver.url;
     }
 
     // what "lanzar" throws: a text or a number becomes an Error, so "capturar" always reads its message

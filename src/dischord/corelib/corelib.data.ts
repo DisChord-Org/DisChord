@@ -8,6 +8,7 @@ import { usuarioClass } from "./classes/Usuario";
 import { miembroClass } from "./classes/Miembro";
 import { mensajeClass } from "./classes/Mensaje";
 import { canalClass } from "./classes/Canal";
+import { embedLeidoClass } from "./classes/EmbedLeido";
 
 export { DisChordClassesEnum };
 
@@ -30,7 +31,8 @@ export const corelib: DisChordCoreLib = {
         [DisChordClassesEnum.Usuario]: usuarioClass,
         [DisChordClassesEnum.Miembro]: miembroClass,
         [DisChordClassesEnum.Mensaje]: mensajeClass,
-        [DisChordClassesEnum.Canal]: canalClass
+        [DisChordClassesEnum.Canal]: canalClass,
+        [DisChordClassesEnum.EmbedLeido]: embedLeidoClass
     },
     functions: {
         ...chordCorelib.functions,

@@ -116,6 +116,7 @@ export class RuleOrderTest extends Test {
         'RequiresUserExtensionsRule',
         'RequiresMemberExtensionsRule',
         'RequiresMessageExtensionsRule',
+        'RequiresEmbedExtensionsRule',
         'ValidateGeneratedNamesRule'
     ];
 

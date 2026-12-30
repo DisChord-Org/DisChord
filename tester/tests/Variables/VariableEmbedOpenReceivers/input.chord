@@ -1,0 +1,12 @@
+funcion embedsDe(mensaje) {
+    devolver mensaje.embeds
+}
+
+funcion enlaceDe(embed) {
+    devolver embed.url
+}
+
+var datos es { embeds [ 1, 2 ] }
+var tarjeta es { url "https://example.com" }
+consola.imprimir(embedsDe(datos))
+consola.imprimir(enlaceDe(tarjeta))

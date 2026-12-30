@@ -16,6 +16,8 @@ export interface ExtensionModuleSpec {
     readonly path: string;
     /** The classes patched; all of them are imported from `seyfert`. */
     readonly targets: readonly ExtensionTarget[];
+    /** Other classes imported from `seyfert` for the module's own accessors (`User` in `messageExtensions`). */
+    readonly extraImports?: readonly string[];
     /** The name of the `Map` of accessors the module builds. */
     readonly mapName: string;
     /** The parameter of each accessor. */
@@ -39,13 +41,17 @@ export interface ExtensionModuleSpec {
  */
 export class ExtensionModules {
     /**
-     * The Spanish properties of a core library class and the real Seyfert member each one reads.
+     * The runtime properties of a core library class and the real Seyfert member each one reads.
+     * Properties without `runtime` are left out: they are already called that in Seyfert (`embeds`)
+     * or translated by another module, and a getter of the same name would hide or break them.
      * @param {DisChordClassesEnum} className - A class of the core library.
      * @returns {Readonly<Record<string, string>>} Spanish property name -> what it transpiles to.
      */
     public static propertyNamesOf (className: DisChordClassesEnum): Readonly<Record<string, string>> {
         return Object.fromEntries(
-            Object.entries(corelib.classes[className].properties ?? {}).map(([spanish, member]) => [spanish, member.transpile])
+            Object.entries(corelib.classes[className].properties ?? {})
+                .filter(([, member]) => member.runtime)
+                .map(([spanish, member]) => [spanish, member.transpile])
         );
     }
 
@@ -105,7 +111,7 @@ ${definitions}
      * @returns {SharedModule} The module, its source being plain JavaScript.
      */
     public static create (spec: ExtensionModuleSpec): SharedModule {
-        const imports = spec.targets.map(target => target.className).join(', ');
+        const imports = [ ...new Set([ ...spec.targets.map(target => target.className), ...(spec.extraImports ?? []) ]) ].join(', ');
         const before = spec.before ? `${spec.before}\n\n` : '';
         const after = spec.after ? `\n\n${spec.after}` : '';
         const definitions = spec.targets

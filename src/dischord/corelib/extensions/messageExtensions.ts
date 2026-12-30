@@ -26,8 +26,13 @@ export const messagePropertyNames: Readonly<Record<string, string>> = ExtensionM
 export const messageExtensionsModule: SharedModule = ExtensionModules.create({
     path: 'lib/messageExtensions.js',
     targets: [ { className: 'BaseMessage', receiver: 'this' } ],
+    extraImports: [ 'User' ],
     mapName: 'messageAccessors',
     receiver: 'm',
     names: messagePropertyNames,
-    methods: corelib.classes[DisChordClassesEnum.Mensaje].methods
+    methods: corelib.classes[DisChordClassesEnum.Mensaje].methods,
+    after: `    messageAccessors.set('autorInteraccion', (m) => {
+        const user = m.interactionMetadata?.user ?? m.interaction?.user;
+        return user ? new User(m.client, user) : undefined;
+    });`
 });

@@ -7,5 +7,6 @@ export enum DisChordClassesEnum {
     Usuario = 'Usuario',
     Miembro = 'Miembro',
     Mensaje = 'Mensaje',
-    Canal = 'Canal'
+    Canal = 'Canal',
+    EmbedLeido = 'EmbedLeido'
 }

@@ -2,6 +2,7 @@ import { SharedModule } from "../../../chord/model/SharedModule";
 import { userExtensionsModule, userPropertyNames } from "./userExtensions";
 import { memberExtensionsModule, memberPropertyNames } from "./memberExtensions";
 import { messageExtensionsModule, messagePropertyNames } from "./messageExtensions";
+import { embedExtensionsModule, embedPropertyNames } from "./embedExtensions";
 import { ExtensionModules } from "./ExtensionModules";
 import { DisChordClassesEnum } from "../corelib.data";
 
@@ -48,5 +49,10 @@ export const patchedExtensions: readonly PatchedExtension[] = [
         name: 'Message',
         patchedNames: { ...messagePropertyNames, ...ExtensionModules.methodNamesOf(DisChordClassesEnum.Mensaje) },
         module: messageExtensionsModule
+    },
+    {
+        name: 'Embed',
+        patchedNames: embedPropertyNames,
+        module: embedExtensionsModule
     }
 ];

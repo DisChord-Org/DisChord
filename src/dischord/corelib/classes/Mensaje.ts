@@ -3,13 +3,15 @@ import { CoreLibClass } from "../../../chord/corelib/corelib.types";
 import { ArrayDataType, ClassDataType, PrimitiveDataType, UnionDataType, VoidDataType } from "../../../chord/model/DataType";
 import { PrimitiveType } from "../../../chord/model/types";
 import { DisChordClassesEnum } from "./DisChordClassesEnum";
+import { ClassesEnum } from "../../../chord/corelib/classes/ClassesEnum";
 import { CoreLibMembers } from "../../../chord/corelib/CoreLibMembers";
 
 /**
  * Seyfert message data under Spanish names, for the message of an event or of a reply
  * (`Message` and `WebhookMessage`, which share `BaseMessage`). Like `Usuario`, patched at runtime
- * onto the real class (every member is `runtime`); `transpile` is the expression each getter reads.
- * `fecha` is left out (the language has no date type to give it), and so are the embeds.
+ * onto the real class (all but `embeds` are `runtime`); `transpile` is the expression each getter
+ * reads. `embeds` is already called that in Seyfert and its `BaseMessage` constructor assigns it,
+ * so it has no getter: it is read as is, and its items are `EmbedLeido` objects.
  *
  * Its methods are patched the same way: `transpile` is the Seyfert call each one makes on the message,
  * written over the names of its `params`. They are `async` and have their arguments checked. `responder`
@@ -45,6 +47,9 @@ export const mensajeClass: CoreLibClass = {
         enlace: CoreLibMembers.property('url', PrimitiveDataType.Texto, 'Enlace al mensaje.', { runtime: true }),
         fijado: CoreLibMembers.property('pinned', PrimitiveDataType.Booleano, 'Indica si el mensaje está fijado.', { runtime: true }),
         adjuntos: CoreLibMembers.property('attachments.map(adjunto => adjunto.url)', ArrayDataType.of(PrimitiveDataType.Texto), 'Enlaces de los archivos adjuntos del mensaje.', { runtime: true }),
-        menciones: CoreLibMembers.property('mentions.users', ArrayDataType.of(ClassDataType.of(DisChordClassesEnum.Usuario)), 'Usuarios mencionados en el mensaje.', { runtime: true })
+        menciones: CoreLibMembers.property('mentions.users', ArrayDataType.of(ClassDataType.of(DisChordClassesEnum.Usuario)), 'Usuarios mencionados en el mensaje.', { runtime: true }),
+        embeds: CoreLibMembers.property('embeds', ArrayDataType.of(ClassDataType.of(DisChordClassesEnum.EmbedLeido)), 'Embeds del mensaje.'),
+        fecha: CoreLibMembers.property('createdAt', ClassDataType.of(ClassesEnum.Fecha), 'Fecha de creación del mensaje.', { runtime: true }),
+        autorInteraccion: CoreLibMembers.property('interactionMetadata', UnionDataType.ofTypes([ClassDataType.of(DisChordClassesEnum.Usuario), PrimitiveDataType.Indefinido]), 'Usuario que hizo la interacción asociada al mensaje, si la hay.', { runtime: true })
     }
 };
