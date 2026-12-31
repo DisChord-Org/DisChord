@@ -253,6 +253,12 @@ nuevo componente menu Categoria {
 oldest first: 100 by default, up to 1000. A command needs whoever runs it to see the channel and its history. Without the
 `ContenidoDelMensaje` intent they come without text.
 
+## The bot's servers
+
+`cliente.servidores()` gives every server the bot is in, each with its `id` and `nombre`, asking Discord for as many
+pages as it takes. It is asynchronous, also on a parameter that holds the client (`funcion f(cli) { cli.servidores() }`),
+so the function that calls it has to be `@asincrono`.
+
 ## Today's date
 
 `Fecha.diaActual()` and `Fecha.semanaActual()` number today and this week since 1970, in UTC; a week starts on Monday.

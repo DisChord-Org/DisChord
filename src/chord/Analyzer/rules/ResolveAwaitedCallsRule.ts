@@ -127,6 +127,15 @@ export class ResolveAwaitedCallsRule<T extends string, N extends BaseNode<T>> ex
     }
 
     /**
+     * Hook for a dialect: a method it adds that is async whatever holds the object, so a call to it on a value of
+     * unknown type is awaited too. Not asked when a class of the file declares a method of that name.
+     * @protected
+     */
+    protected isAsyncOnAnyReceiver (method: string): boolean {
+        return false;
+    }
+
+    /**
      * Hook for a dialect: the parts of a node that are settings and not code, emitted where JavaScript
      * cannot wait (the description of a command). Calls into plain JavaScript there are left as written.
      * @protected
@@ -214,6 +223,8 @@ export class ResolveAwaitedCallsRule<T extends string, N extends BaseNode<T>> ex
         if (type && !(type instanceof AnyDataType)) return false;
 
         const candidates = symbolTable.classes.membersNamed(access.property);
-        return candidates.length > 0 && candidates.every(symbol => symbol.metadata.isAsync);
+        if (candidates.length === 0) return this.isAsyncOnAnyReceiver(access.property);
+
+        return candidates.every(symbol => symbol.metadata.isAsync);
     }
 }

@@ -1,7 +1,7 @@
 import { OptionalTypes } from "./OptionalTypes";
 import { CoreLibClass } from "../../../chord/corelib/corelib.types";
 import { CoreLibMembers } from "../../../chord/corelib/CoreLibMembers";
-import { PrimitiveDataType, VoidDataType } from "../../../chord/model/DataType";
+import { AnyDataType, ArrayDataType, PrimitiveDataType, VoidDataType } from "../../../chord/model/DataType";
 import { PrimitiveType } from "../../../chord/model/types";
 
 /**
@@ -17,7 +17,8 @@ export const clienteClass: CoreLibClass = {
             CoreLibMembers.any('paquete'),
             CoreLibMembers.number('fragmento'),
             CoreLibMembers.param('usarCache', PrimitiveDataType.Booleano, { optional: true })
-        ], 'Reproduce un paquete de la puerta de enlace a través de los manejadores de eventos: recibe el nombre del evento de Discord (p. ej. "MESSAGE_CREATE"), el cliente, el paquete en bruto, el fragmento (shard) y, opcionalmente, si debe actualizar la caché. Devuelve una promesa.')
+        ], 'Reproduce un paquete de la puerta de enlace a través de los manejadores de eventos: recibe el nombre del evento de Discord (p. ej. "MESSAGE_CREATE"), el cliente, el paquete en bruto, el fragmento (shard) y, opcionalmente, si debe actualizar la caché. Devuelve una promesa.'),
+        servidores: CoreLibMembers.staticMethod('cliente.servidores', ArrayDataType.of(AnyDataType.Any), [], 'Todos los servidores en los que está el bot, cada uno con su id y su nombre.', { async: true })
     },
     properties: {
         id: CoreLibMembers.staticProperty('cliente.me.id', PrimitiveDataType.Texto, 'Identificador del bot.'),

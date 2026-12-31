@@ -1,0 +1,18 @@
+encender bot {
+    token "token"
+    prefijo "!"
+    intenciones ["Servidores"]
+}
+
+nuevo evento entradaMiembro {
+    var servidores es cliente.servidores()
+    para (servidor en servidores) {
+        consola.imprimir(servidor.nombre)
+    }
+}
+
+@asincrono
+funcion contarServidores(cli) {
+    var lista es cli.servidores()
+    devolver lista.longitud
+}

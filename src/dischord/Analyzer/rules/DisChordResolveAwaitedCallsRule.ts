@@ -15,6 +15,14 @@ export class DisChordResolveAwaitedCallsRule extends ResolveAwaitedCallsRule<Dis
     private static readonly AwaitedWhere = "espera una respuesta y solo puede usarse dentro de un comando, un evento o un componente (o en una función marcada con @asincrono)";
 
     /**
+     * `servidores` is patched onto the client, which a function receives under any name.
+     * @override
+     */
+    protected override isAsyncOnAnyReceiver (method: string): boolean {
+        return method === 'servidores';
+    }
+
+    /**
      * The properties of a command and of a `recolector`: they end up in class fields and in callbacks that are not async.
      * @override
      */

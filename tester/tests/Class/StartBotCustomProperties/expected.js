@@ -1,3 +1,4 @@
+import './lib/clientExtensions.js';
 import './lib/embedExtensions.js';
 import './lib/messageExtensions.js';
 import './lib/memberExtensions.js';

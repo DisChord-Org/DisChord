@@ -3,6 +3,7 @@ import { userExtensionsModule, userPropertyNames } from "./userExtensions";
 import { memberExtensionsModule, memberPropertyNames } from "./memberExtensions";
 import { messageExtensionsModule, messagePropertyNames } from "./messageExtensions";
 import { embedExtensionsModule, embedPropertyNames } from "./embedExtensions";
+import { clientExtensionsModule, clientMethodNames } from "./clientExtensions";
 import { ExtensionModules } from "./ExtensionModules";
 import { DisChordClassesEnum } from "../corelib.data";
 
@@ -54,5 +55,10 @@ export const patchedExtensions: readonly PatchedExtension[] = [
         name: 'Embed',
         patchedNames: embedPropertyNames,
         module: embedExtensionsModule
+    },
+    {
+        name: 'Client',
+        patchedNames: clientMethodNames,
+        module: clientExtensionsModule
     }
 ];
