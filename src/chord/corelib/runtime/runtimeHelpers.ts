@@ -215,6 +215,15 @@ export const runtimeHelpersModule: SharedModule = {
         return Math.min(Math.max(value, Math.min(min, max)), Math.max(min, max));
     }
 
+    export function chordDiaActual() {
+        return Math.floor(Date.now() / 86400000);
+    }
+
+    // day 0 of 1970 was a Thursday: with 3 more days the weeks start on Monday
+    export function chordSemanaActual() {
+        return Math.floor((chordDiaActual() + 3) / 7);
+    }
+
     export function chordFormatearNumero(value) {
         return Math.round(value * 100) / 100;
     }

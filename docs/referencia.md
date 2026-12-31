@@ -253,6 +253,11 @@ nuevo componente menu Categoria {
 oldest first: 100 by default, up to 1000. A command needs whoever runs it to see the channel and its history. Without the
 `ContenidoDelMensaje` intent they come without text.
 
+## Today's date
+
+`Fecha.diaActual()` and `Fecha.semanaActual()` number today and this week since 1970, in UTC; a week starts on Monday.
+They are numbers to compare with each other or to save, not the day of the month (`fecha.dia()`).
+
 ## Members and messages
 
 Besides what a `Usuario` has, a `Miembro` (the member of a server event, `mensaje.miembro`...) has:

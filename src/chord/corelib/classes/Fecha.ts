@@ -8,6 +8,8 @@ export const fechaClass = {
     constructs: 'Date',
     methods: {
         ahora: CoreLibMembers.staticMethod('Date.now', PrimitiveDataType.Numero, [], 'Marca de tiempo actual, en milisegundos.'),
+        diaActual: CoreLibMembers.staticMethod('chordDiaActual', PrimitiveDataType.Numero, [], 'Número del día de hoy: los días pasados desde 1970, en UTC.'),
+        semanaActual: CoreLibMembers.staticMethod('chordSemanaActual', PrimitiveDataType.Numero, [], 'Número de la semana actual desde 1970, en UTC; cambia los lunes a las 00:00.'),
         parsear: CoreLibMembers.staticMethod('Date.parse', PrimitiveDataType.Numero, [ CoreLibMembers.text('texto') ], 'Convierte un texto de fecha en una marca de tiempo.'),
         año: CoreLibMembers.method('getFullYear', PrimitiveDataType.Numero, [], 'Año de la fecha.'),
         mes: CoreLibMembers.method('getMonth', PrimitiveDataType.Numero, [], 'Mes de la fecha, de 0 a 11.'),

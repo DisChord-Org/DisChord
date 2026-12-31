@@ -1,0 +1,2 @@
+var dia tipo numero es Fecha.diaActual()
+var semana tipo numero es Fecha.semanaActual()
