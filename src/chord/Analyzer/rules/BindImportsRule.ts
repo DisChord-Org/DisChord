@@ -2,6 +2,7 @@ import { AnalysisRule } from "../AnalysisRule";
 import { isImportNode } from "../../ast.guards";
 import { ASTNode, BaseNode, SymbolKind } from "../../model/types";
 import { ImportedModule } from "../../ImportedModule";
+import { ImportSpecifier } from "../../../utils/ImportSpecifier";
 
 /**
  * Pass 1 of the Analyzer's binding model ("Imports"): walks the complete AST and registers every
@@ -27,7 +28,7 @@ export class BindImportsRule<T extends string, N extends BaseNode<T>> extends An
 
             current.identificators.forEach(name => {
                 // with braces a name is one declaration of the module; without them it is the whole module
-                const declaration = current.isDestructured ? declarations.get(name) : undefined;
+                const declaration = current.isDestructured ? declarations.get(ImportSpecifier.exportedName(current.originals, name)) : undefined;
 
                 this.context.symbolTable.register(name, {
                     name,

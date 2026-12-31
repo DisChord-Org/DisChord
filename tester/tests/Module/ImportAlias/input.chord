@@ -1,0 +1,8 @@
+importar { enviar como publicar, format como formatear, toString, constructor } desde "node:util"
+importar { buscar como hallar } desde "./otro.chord"
+
+@asincrono
+funcion probar() {
+    publicar(formatear("a"))
+    var encontrado es hallar(nombre es "x")
+}

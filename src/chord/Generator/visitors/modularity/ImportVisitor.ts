@@ -51,19 +51,24 @@ export class ImportVisitor<T extends string, N extends BaseNode<T>> extends SubG
 
     /**
      * Renders the final `import ...` statement text for an already-resolved module specifier.
-     * @param {Pick<ImportNode<T>, 'identificators' | 'isDestructured'>} node - The import's identifiers and form.
+     * @param {Pick<ImportNode<T>, 'identificators' | 'isDestructured' | 'originals'>} node - The import's identifiers and form.
      * @param {string} specifier - The already-resolved module specifier (e.g. `"./lib/foo.mjs"`).
      * @returns {string} The fully compiled inline ESM import statement.
      * @private
      */
-    private renderImportStatement (node: Pick<ImportNode<T>, 'identificators' | 'isDestructured'>, specifier: string): string {
+    private renderImportStatement (node: Pick<ImportNode<T>, 'identificators' | 'isDestructured' | 'originals'>, specifier: string): string {
         // if the import has no identifiers, it's a side-effect-only import.
         if (node.identificators.length === 0) {
             return `import "${specifier}"`;
         }
 
         if (node.isDestructured) {
-            const ids = node.identificators.join(', ');
+            const ids = node.identificators
+                .map(name => {
+                    const exported = ImportSpecifier.exportedName(node.originals, name);
+                    return exported === name ? name : `${exported} as ${name}`;
+                })
+                .join(', ');
             return `import { ${ids} } from "${specifier}"`;
         }
 

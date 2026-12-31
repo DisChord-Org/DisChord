@@ -80,6 +80,13 @@ goes in parentheses: `f((x es 5))`.
 with that name (`paquete.chord` beside the importing file) wins over the package. Like a module of Node, what comes from
 it has no type.
 
+## Importing under another name
+
+`importar { enviar como publicar, peticion } desde "lib:internet"` imports `enviar` and calls it `publicar` in this file.
+The exported name may be a reserved word, which is then only importable with `como`; the new name may not. What the
+compiler knows of the original (that it is `@asincrono`, its parameters) goes with the new name. `como` means this only
+between the braces of an import, so it stays free as a name everywhere else.
+
 ## Modules of Node
 
 `importar { existsSync } desde "node:fs"` or `importar rutas desde "node:path"` import a module Node ships with, as it is.

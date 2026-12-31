@@ -10,6 +10,14 @@ import { PosixPath } from "./PosixPath";
  */
 export class ImportSpecifier {
     /**
+     * The name a module exports what a file calls `local` with: another one only for a name imported with `como`.
+     * Asked of its own entries, since `toString` or `constructor` are names a module may export too.
+     */
+    static exportedName (originals: Readonly<Record<string, string>> | undefined, local: string): string {
+        return originals && Object.prototype.hasOwnProperty.call(originals, local) ? originals[local] : local;
+    }
+
+    /**
      * What an `importar` path starts with to name an installed library (`lib:ent`) instead of a file.
      */
     public static readonly LIB_PREFIX = 'lib:';

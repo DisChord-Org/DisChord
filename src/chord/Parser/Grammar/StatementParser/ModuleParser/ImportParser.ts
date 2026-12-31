@@ -1,8 +1,10 @@
 import { SubParser } from "../../../SubParser";
-import { BaseNode, DeclarationKind, ImportNode, TokenType, TokenTypeUnion } from "../../../../model/types";
+import { BaseNode, DeclarationKind, ImportNode, Token, TokenType, TokenTypeUnion } from "../../../../model/types";
+import { TokenStream } from "../../../utils/TokenStream";
 
 /*
 importar { foo, bar } desde "./module.chord"
+importar { enviar como publicar } desde "lib:internet" // con otro nombre; el original puede ser una palabra reservada
 importar foo desde "./module.chord"
 importar "./module.chord" // solo efectos secundarios
 
@@ -25,11 +27,15 @@ export class ImportParser<T extends string, N extends BaseNode<T>> extends SubPa
         const keyword = this.consume(TokenType.Importar);
 
         const identificators: string[] = [];
+        const originals: Record<string, string> = {};
         const isDestructured = this.match(TokenType.L_BRACE);
 
         if (isDestructured) {
             this.parseDelimited(TokenType.R_BRACE, () => {
-                identificators.push(this.declare(DeclarationKind.Import, this.consume(TokenType.IDENTIFICADOR, "Se esperaba un nombre para importar")));
+                const { local, original } = this.parseSpecifier();
+
+                identificators.push(local);
+                if (original !== undefined) originals[local] = original;
             }, true);
             this.consume(TokenType.R_BRACE);
         } else {
@@ -49,7 +55,31 @@ export class ImportParser<T extends string, N extends BaseNode<T>> extends SubPa
             type: TokenType.Importar,
             identificators,
             path,
-            isDestructured
+            isDestructured,
+            ...(Object.keys(originals).length > 0 && { originals })
         }, keyword);
+    }
+
+    /**
+     * Parses one name between the braces: `nombre` or `nombre como alias`. `como` is not a reserved word, it
+     * only means that here. A reserved word can be imported, since the module chose its name, but only
+     * under an alias: by itself it could not be written again.
+     * @returns The name the file uses and, with `como`, the one the module exports.
+     */
+    private parseSpecifier (): { local: string; original?: string } {
+        const next = this.peek();
+        const isKeyword = TokenStream.isKeywordWord(next);
+        const name: Token<T> = this.consume(isKeyword ? next.type : TokenType.IDENTIFICADOR, "Se esperaba un nombre para importar");
+
+        if (this.peek().type !== TokenType.IDENTIFICADOR || this.peek().value !== 'como') {
+            if (isKeyword) this.fail(`'${name.value}' es una palabra reservada: impórtala con otro nombre, como en { ${name.value} como otroNombre }`, name);
+
+            return { local: this.declare(DeclarationKind.Import, name) };
+        }
+
+        this.consume(TokenType.IDENTIFICADOR);
+        const alias = this.consume(TokenType.IDENTIFICADOR, "Se esperaba un nombre tras 'como'");
+
+        return { local: this.declare(DeclarationKind.Import, alias), original: name.value };
     }
 }

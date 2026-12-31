@@ -1,0 +1,3 @@
+exportar @asincrono funcion buscar(nombre tipo texto) {
+    devolver nombre
+}

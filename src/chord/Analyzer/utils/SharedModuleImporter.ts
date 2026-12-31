@@ -39,7 +39,12 @@ export class SharedModuleImporter<T extends string> {
     public insertPackage<N extends BaseNode<T>> (nodes: ASTNode<T, N>[], module: string, identifiers: readonly string[]): void {
         const imported = new Set(nodes
             .filter(node => node.type === TokenType.Importar && (node as unknown as ImportNode<T>).path === module && (node as unknown as ImportNode<T>).isDestructured)
-            .flatMap(node => (node as unknown as ImportNode<T>).identificators));
+            .flatMap(node => {
+                const { identificators, originals } = node as unknown as ImportNode<T>;
+
+                // a name imported under another one does not bring in the one asked for
+                return identificators.filter(name => ImportSpecifier.exportedName(originals, name) === name);
+            }));
 
         const missing = identifiers.filter(name => !imported.has(name));
 

@@ -113,6 +113,8 @@ export interface ImportNode<T extends string> extends BaseNode<T> {
     type: typeof TokenType.Importar;
     /** Target symbol string identifier arrays requested into internal scope names spaces */
     identificators: string[];
+    /** For the names imported with `como`: local name -> the name the module exports it with. */
+    originals?: Readonly<Record<string, string>>;
     /** Relative system string path location mapping package target files layout */
     path: string;
     /** Specifies whether the module inclusion strategy applies destructuring patterns */
